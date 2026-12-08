@@ -1,4 +1,5 @@
 import { createUniqueId } from "solid-js";
+import { t } from "~/i18n";
 import "./ConnectionInterrupted.css";
 
 export function ConnectionInterrupted() {
@@ -29,7 +30,7 @@ export function ConnectionInterrupted() {
           </clipPath>
         </defs>
       </svg>
-      <span class="chat-connection-caption">нет подключения</span>
+      <span class="chat-connection-caption">{t("common.noConnection")}</span>
     </div>
   );
 }

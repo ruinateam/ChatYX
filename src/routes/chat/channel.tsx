@@ -38,6 +38,10 @@ function parsePreviewDemoKind(raw: string | null): PreviewDemoKind {
   return raw === "emote" ? "emote" : "pasta";
 }
 
+// A brief reconnect should not flash the "no connection" overlay, so the icon
+// only appears once the chat has stayed disconnected for this long.
+const CONNECTION_ICON_DELAY_MS = 10_000;
+
 declare global {
   interface Window {
     chatyxDebug?: {
@@ -119,9 +123,29 @@ export default function ChatOverlay() {
     return `ChatYX • ${channelDisplayName() || channel || initialConfig.youtubeChannel || initialConfig.kickChannel}`;
   });
   const chatVisible = createMemo(() => !isLoading() || loadingProgress() >= 100);
-  const connectionInterrupted = createMemo(
+  const connectionInterruptedRaw = createMemo(
     () => debugDisconnected() || (wasConnected() && !isConnected()),
   );
+  const [connectionInterrupted, setConnectionInterrupted] = createSignal(false);
+  let connectionTimer: ReturnType<typeof setTimeout> | undefined;
+  createEffect(() => {
+    const interrupted = connectionInterruptedRaw();
+    if (connectionTimer !== undefined) {
+      clearTimeout(connectionTimer);
+      connectionTimer = undefined;
+    }
+    if (!interrupted) {
+      setConnectionInterrupted(false);
+      return;
+    }
+    connectionTimer = setTimeout(
+      () => setConnectionInterrupted(true),
+      CONNECTION_ICON_DELAY_MS,
+    );
+  });
+  onCleanup(() => {
+    if (connectionTimer !== undefined) clearTimeout(connectionTimer);
+  });
 
   const showPredictionsBar = createMemo(
     () => Boolean((config() ?? runtimeConfig).showPredictions) && Boolean(channel),

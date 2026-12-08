@@ -34,6 +34,7 @@ export const dictionary = {
     hue: "Оттенок",
     opacity: "Прозрачность",
     hex: "HEX-код цвета",
+    noConnection: "нет подключения",
   },
   setup: {
     localFontsAvailable: "Можно загрузить локальные шрифты через {{browser}}.",

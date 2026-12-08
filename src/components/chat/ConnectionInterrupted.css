@@ -28,8 +28,8 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 240px;
-  height: 240px;
+  width: 168px;
+  height: 168px;
 }
 
 .chat-disconnect-icon path {

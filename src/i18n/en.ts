@@ -40,6 +40,7 @@ export const dictionary: Dictionary = {
     hue: "Hue",
     opacity: "Opacity",
     hex: "HEX color code",
+    noConnection: "no connection",
   },
   setup: {
     messageRemovalAnimation: "Message removal animation",
