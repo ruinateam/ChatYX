@@ -106,7 +106,7 @@ cycles. Two exceptions are recorded in the test and here:
 | `rteCosmeticsService.clear()` had no caller and in-flight loads could repopulate it | `liveRuntime.destroy()` clears it; the service carries a `GenerationGate`; deferred-promise test added. |
 | `requestJson` cleared its abort timer at response headers, leaving body reads unbounded | `withAbortTimeout` wraps the whole request + JSON read; test with a stalled body. |
 | Boundary guard missed dynamic `import()` | Pattern now scans static and dynamic imports; root → routes bootstrap edge recorded. |
-| A 7TV connect that outlived `destroy()` could arm a retry timer or leave a socket | `connect7TVEventAPI` checks the generation after connect/failure; the socket service has its own connection generation so a late connect cannot attach to or disconnect a newer owner. Tests for both layers. |
+| A 7TV connect that outlived `destroy()` could arm a retry timer or leave a socket | `connect7TVEventAPI` checks the generation after connect/failure; the socket service has its own connection generation, and its `message`/`error`/`close` handlers ignore a socket that is no longer current. The integration only disconnects a socket it owns. Tests for both layers. |
 | `chatyx.setup.templates.v1` was outside `SETUP_STORAGE_KEYS` | Added to the registry and used by `setupTemplates`; contract test covers all five keys. |
 | `ChatMessage.emotes` / `emoteSnapshot` were `any` | `ChatEmote` and `ChatEmotes` in `types/chat`; renderer accepts the minimal contract, service type stays assignable. |
 
@@ -228,9 +228,10 @@ functions, four `isTwitchUserId` copies and four `isRecord` copies.
 | 24 | `28a6d30` refactor(chat): type the emote map and snapshot | lint, typecheck, 532 tests, build |
 | 25 | `95764ec` refactor(chat): type presentation emote lookups | lint, typecheck, 532 tests, build |
 | 26 | `ebc481e` fix(seven-tv): scope connect completion to its own connection | lint, typecheck, 533 tests, build |
+| 27 | `fc491bc` fix(seven-tv): make socket handlers and disconnect ownership generation-aware | lint, typecheck, 535 tests, build |
 
 Final verification for this record: `bun run check` — lint 0 warnings/0 errors,
-typecheck 0 (app, node, tests, youtube service), 533 tests pass, build ok.
+typecheck 0 (app, node, tests, youtube service), 535 tests pass, build ok.
 
 ---
 
