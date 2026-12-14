@@ -1,3 +1,4 @@
+import { SEVEN_TV_API } from "~/config/providerEndpoints";
 // Presentation services shared by the live overlay and preview.
 
 import { emoteService } from "./assets/emoteService";
@@ -191,7 +192,7 @@ export class ChatPresentationService {
   private async get7TVUserId(channelName: string): Promise<string | null> {
     try {
       const response = await fetch(
-        `https://7tv.io/v3/users/twitch/${channelName}`,
+        SEVEN_TV_API.twitchUser(channelName),
       );
       if (!response.ok) return null;
 

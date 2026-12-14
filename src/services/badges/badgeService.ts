@@ -1,4 +1,5 @@
 import { TWITCH_CONFIG, IVR_API } from "~/config/twitch";
+import { BTTV_API, FFZ_API, SEVEN_TV_API } from "~/config/providerEndpoints";
 import { fetchTwitchWithFallback } from "~/services/network/twitchApiFallback";
 import { twitchGqlService, type TwitchGqlBadge } from "~/services/chat/twitch/twitchGqlService";
 import { log, LOG_CATEGORIES } from "~/utils/logger";
@@ -448,11 +449,11 @@ class BadgeService {
 
           if (ffzRoomData.room?.moderator_badge) {
             this.badgeData.badges["moderator:1"] =
-              networkClient.resolveHttpUrl(`https://cdn.frankerfacez.com/room-badge/mod/${channelName}/4/rounded`, "rte");
+              networkClient.resolveHttpUrl(FFZ_API.roomBadgeMod(channelName), "rte");
           }
           if (ffzRoomData.room?.vip_badge) {
             this.badgeData.badges["vip:1"] =
-              networkClient.resolveHttpUrl(`https://cdn.frankerfacez.com/room-badge/vip/${channelName}/4`, "rte");
+              networkClient.resolveHttpUrl(FFZ_API.roomBadgeVip(channelName), "rte");
           }
 
           if (ffzRoomData.room?.user_badges) {
@@ -473,7 +474,7 @@ class BadgeService {
     // Загружаем все баджи параллельно для оптимизации
     const results = await Promise.allSettled([
       // FFZ badges (for bot/other global user badges)
-      networkClient.request("https://api.frankerfacez.com/v1/badges/ids", { route: "rte" }).then((r) =>
+      networkClient.request(FFZ_API.BADGE_IDS, { route: "rte" }).then((r) =>
         r.ok ? r.json() : null,
       ),
       // FFZ:AP badges stay on the RTE path when the proxy is enabled.
@@ -481,7 +482,7 @@ class BadgeService {
         .then((r) => (r.ok ? r.json() : []))
         .catch(() => []),
       // BTTV баджи
-      networkClient.request("https://api.betterttv.net/3/cached/badges", { route: "rte" }).then((r) =>
+      networkClient.request(BTTV_API.BADGES, { route: "rte" }).then((r) =>
         r.ok ? r.json() : [],
       ),
       // Chatterino баджи
@@ -794,7 +795,7 @@ class BadgeService {
   private async loadMissingBadge(badgeId: string): Promise<void> {
     const generation = this.generation.capture();
     try {
-      const response = await networkClient.request("https://7tv.io/v3/gql", {
+      const response = await networkClient.request(SEVEN_TV_API.gql, {
         route: "rte",
         init: {
           method: "POST",

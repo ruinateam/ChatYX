@@ -1,3 +1,4 @@
+import { BTTV_API } from "~/config/providerEndpoints";
 /**
  * BTTV Badge Service
  * Loads badges for BTTV Pro users
@@ -71,7 +72,7 @@ export class BTTVBadgeService {
     try {
       // BTTV API endpoint (unofficial)
       const response = await networkClient.request(
-        `https://api.betterttv.net/3/cached/users/twitch/${userId}`,
+        BTTV_API.userEmotes(userId),
         { route: "rte" },
       );
       if (!response.ok) {

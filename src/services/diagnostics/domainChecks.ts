@@ -4,6 +4,7 @@ import {
   TWITCH_GQL_ENDPOINT,
   TWITCH_WEB_CLIENT_ID,
 } from "~/config/twitch";
+import { BTTV_API, FFZ_API, SEVEN_TV_API } from "~/config/providerEndpoints";
 
 export type DomainCheckState = "checking" | "ok" | "slow" | "error";
 
@@ -55,9 +56,9 @@ export function getDomainChecks(
   return [
     { id: "chatyx", label: "ChatYX", url: `${origin}/` },
     { id: "twitch", label: "Twitch GQL", url: TWITCH_GQL_ENDPOINT, init: twitchProbeInit() },
-    { id: "seven-tv", label: "7TV API", url: "https://7tv.io/v3/emote-sets/global?limit=1" },
-    { id: "bttv", label: "BetterTTV API", url: "https://api.betterttv.net/3/cached/emotes/global" },
-    { id: "ffz", label: "FrankerFaceZ API", url: "https://api.frankerfacez.com/v1/set/global" },
+    { id: "seven-tv", label: "7TV API", url: `${SEVEN_TV_API.globalEmoteSet}?limit=1` },
+    { id: "bttv", label: "BetterTTV API", url: BTTV_API.GLOBAL_EMOTES },
+    { id: "ffz", label: "FrankerFaceZ API", url: FFZ_API.GLOBAL_SET },
     { id: "ivr", label: "IVR API", url: IVR_API.user("twitch") },
     { id: "youtube", label: "YouTube bridge", url: "https://ytwss.ruina.team/health" },
     { id: "chatterino", label: "Chatterino API", url: "https://api.chatterino.com/badges" },
@@ -67,7 +68,7 @@ export function getDomainChecks(
     { id: "chatterino-cdn", label: "Chatterino CDN", url: "https://fourtf.com/chatterino/badges/topd.png", init: { mode: "no-cors" } },
     { id: "homies-cdn", label: "Homies CDN", url: "https://cdn.chatterinohomies.com/badges/90b5d49e-b5fd-4a0a-bc92-6a74408bee82/18.webp", init: { mode: "no-cors" } },
     { id: "itzalex-cdn", label: "itzalex CDN", url: "https://itzalex.github.io/badgesusers/dev/badge.png", init: { mode: "no-cors" } },
-    { id: "seven-tv-ws", label: "7TV EventAPI", url: "wss://events.7tv.io/v3", kind: "websocket" },
+    { id: "seven-tv-ws", label: "7TV EventAPI", url: SEVEN_TV_API.EVENT_API_WS, kind: "websocket" },
     { id: "youtube-ws", label: "YouTube bridge WS", url: "wss://ytwss.ruina.team/c/twitch", kind: "websocket" },
     {
       id: "rte-proxy",

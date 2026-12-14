@@ -1,3 +1,4 @@
+import { SEVEN_TV_API } from "~/config/providerEndpoints";
 import { log, LOG_CATEGORIES } from "~/utils/logger";
 import { networkClient } from "../../network/networkClient";
 import { GenerationGate } from "~/utils/generation";
@@ -102,7 +103,7 @@ export class SevenTVCosmeticsService {
     private async loadChannelUserPaints(channelId: string): Promise<void> {
         const generation = this.generation.capture();
         try {
-            const response = await networkClient.request(`https://7tv.io/v3/users/twitch/${channelId}`, { route: "rte" });
+            const response = await networkClient.request(SEVEN_TV_API.twitchUser(channelId), { route: "rte" });
 
             if (response.ok) {
                 const data = await response.json();
@@ -150,7 +151,7 @@ export class SevenTVCosmeticsService {
         const generation = this.generation.capture();
 
         try {
-            const response = await networkClient.request(`https://7tv.io/v3/users/twitch/${userId}`, { route: "rte" });
+            const response = await networkClient.request(SEVEN_TV_API.twitchUser(userId), { route: "rte" });
 
             if (response.ok) {
                 const data = await response.json();
@@ -196,7 +197,7 @@ export class SevenTVCosmeticsService {
 
     private async loadPaintCatalog(): Promise<void> {
         const generation = this.generation.capture();
-        const response = await networkClient.request("https://7tv.io/v3/gql", {
+        const response = await networkClient.request(SEVEN_TV_API.gql, {
             route: "rte",
             init: {
               method: "POST",

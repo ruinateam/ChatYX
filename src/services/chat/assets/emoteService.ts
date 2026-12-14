@@ -1,5 +1,6 @@
 import { log, LOG_CATEGORIES } from "~/utils/logger";
 import { TWITCH_CONFIG } from "~/config/twitch";
+import { BTTV_API, FFZ_API, SEVEN_TV_API } from "~/config/providerEndpoints";
 import { fetchTwitchWithFallback } from "~/services/network/twitchApiFallback";
 import { networkClient } from "../../network/networkClient";
 import { GenerationGate } from "~/utils/generation";
@@ -250,7 +251,7 @@ class EmoteService {
       // Канальные 7TV эмодзи - use specific set ID if provided to avoid race conditions
       if (emoteSetId) {
         const setResponse = await networkClient.request(
-          `https://7tv.io/v3/emote-sets/${emoteSetId}`,
+          SEVEN_TV_API.emoteSet(emoteSetId),
           { route: "rte" },
         );
         if (!this.generation.isCurrent(generation)) return;
@@ -282,7 +283,7 @@ class EmoteService {
       } else {
         // Fall back to user endpoint if no set ID provided
         const channelResponse = await networkClient.request(
-          `https://7tv.io/v3/users/twitch/${channelId}`,
+          SEVEN_TV_API.twitchUser(channelId),
           { route: "rte" },
         );
         if (!this.generation.isCurrent(generation)) return;
@@ -316,7 +317,7 @@ class EmoteService {
   private async load7TVGlobalEmotes(): Promise<void> {
     const generation = this.generation.capture();
     try {
-      const globalResponse = await networkClient.request("https://7tv.io/v3/emote-sets/global", { route: "rte" });
+      const globalResponse = await networkClient.request(SEVEN_TV_API.globalEmoteSet, { route: "rte" });
       if (!this.generation.isCurrent(generation)) return;
       if (!globalResponse.ok) return;
       const globalData = await globalResponse.json();
@@ -360,7 +361,7 @@ class EmoteService {
     const generation = this.generation.capture();
     try {
       const response = await networkClient.request(
-        "https://api.betterttv.net/3/cached/frankerfacez/" + endpoint,
+        FFZ_API.viaBetterTtvCache(endpoint),
         { route: "rte" },
       );
       if (!this.generation.isCurrent(generation)) return;
@@ -425,7 +426,7 @@ class EmoteService {
     const generation = this.generation.capture();
     try {
       const response = await networkClient.request(
-        "https://api.betterttv.net/3/cached/" + endpoint,
+        BTTV_API.cached(endpoint),
         { route: "rte" },
       );
       if (!this.generation.isCurrent(generation)) return;
@@ -453,7 +454,7 @@ class EmoteService {
           this.emoteData.emotes[emote.code] = {
             id: emote.id,
             name: emote.code,
-            url: networkClient.resolveHttpUrl("https://cdn.betterttv.net/emote/" + emote.id + "/3x", "rte"),
+            url: networkClient.resolveHttpUrl(BTTV_API.emoteAsset(emote.id), "rte"),
             source: "bttv",
             zero_width: bttvZerowidth.includes(emote.id),
             width: emote.width,
@@ -465,7 +466,7 @@ class EmoteService {
           this.emoteData.channelEmotes[channelId][emote.code] = {
             id: emote.id,
             name: emote.code,
-            url: networkClient.resolveHttpUrl("https://cdn.betterttv.net/emote/" + emote.id + "/3x", "rte"),
+            url: networkClient.resolveHttpUrl(BTTV_API.emoteAsset(emote.id), "rte"),
             source: "bttv",
             zero_width: bttvZerowidth.includes(emote.id),
             width: emote.width,

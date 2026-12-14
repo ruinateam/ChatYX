@@ -1,4 +1,5 @@
 import { IVR_API, TWITCH_GQL_ENDPOINT, TWITCH_WEB_CLIENT_ID } from "~/config/twitch";
+import { BTTV_API, FFZ_API, SEVEN_TV_API } from "~/config/providerEndpoints";
 import { networkClient } from "~/services/network/networkClient";
 import { normalizeLogin } from "./logins";
 
@@ -169,7 +170,7 @@ async function loadTwitchEmoteCount(login: string): Promise<number> {
 async function loadSevenTvEmoteCount(channelId: string): Promise<number> {
   try {
     const data = await networkClient.requestJson(
-      `https://7tv.io/v3/users/twitch/${encodeURIComponent(channelId)}`,
+      SEVEN_TV_API.twitchUser(channelId),
       { timeoutMs: 10000 },
     );
     return countArray((data as any)?.emote_set?.emotes);
@@ -181,7 +182,7 @@ async function loadSevenTvEmoteCount(channelId: string): Promise<number> {
 async function loadBttvEmoteCount(channelId: string): Promise<number> {
   try {
     const data = await networkClient.requestJson(
-      `https://api.betterttv.net/3/cached/users/twitch/${encodeURIComponent(channelId)}`,
+      BTTV_API.userEmotes(channelId),
       { timeoutMs: 10000 },
     );
     return (
@@ -196,7 +197,7 @@ async function loadBttvEmoteCount(channelId: string): Promise<number> {
 async function loadFfzEmoteCount(channelId: string): Promise<number> {
   try {
     const data = await networkClient.requestJson(
-      `https://api.frankerfacez.com/v1/room/id/${encodeURIComponent(channelId)}`,
+      FFZ_API.roomById(channelId),
       { timeoutMs: 10000 },
     );
     const sets = (data as any)?.sets;

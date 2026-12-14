@@ -1,3 +1,4 @@
+import { FFZ_API } from "~/config/providerEndpoints";
 /**
  * FFZ:AP (FrankerFaceZ Add-On Pack) Badge Service
  * Loads badges for supporters, donors, etc.
@@ -38,7 +39,7 @@ export class FFZAPBadgeService {
             log.info(LOG_CATEGORIES.INTEGRATION, 'Loading FFZ:AP badges...');
             
             // Load global badge definitions
-            const response = await networkClient.request('https://api.frankerfacez.com/v1/badges', { route: "rte" });
+            const response = await networkClient.request(FFZ_API.BADGES, { route: "rte" });
             if (!response.ok) {
                 throw new Error(`Failed to load FFZ:AP badges: ${response.status}`);
             }

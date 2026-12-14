@@ -1,3 +1,4 @@
+import { SEVEN_TV_API } from "~/config/providerEndpoints";
 import { emoteService } from "../assets/emoteService";
 import { networkClient } from "../../network/networkClient";
 import { createSevenTVBadgeUrl, parseSevenTVCosmeticCatalog } from "./cosmeticCatalog";
@@ -131,7 +132,7 @@ export class SevenTVEventApiService {
 
     try {
       const response = await networkClient.request(
-        `https://7tv.io/v3/users/twitch/${channelId}`,
+        SEVEN_TV_API.twitchUser(channelId),
         { route: "rte", init: { signal: controller.signal } },
       );
       if (!response.ok) {
@@ -176,7 +177,7 @@ export class SevenTVEventApiService {
     for (const id of pending) this.requestedCosmetics.add(id);
 
     try {
-      const response = await networkClient.request("https://7tv.io/v3/gql", {
+      const response = await networkClient.request(SEVEN_TV_API.gql, {
         route: "rte",
         init: {
           method: "POST",
@@ -224,7 +225,7 @@ export class SevenTVEventApiService {
     }
 
     const ws = new WebSocket(
-      networkClient.resolveWebSocketUrl("wss://events.7tv.io/v3", "rte"),
+      networkClient.resolveWebSocketUrl(SEVEN_TV_API.EVENT_API_WS, "rte"),
     );
     this.ws = ws;
 
@@ -466,7 +467,7 @@ export class SevenTVEventApiService {
               const normalizedEmote = {
                 id: emoteData.id,
                 name: emoteName,
-                url: networkClient.resolveHttpUrl(`https://cdn.7tv.app/emote/${emoteData.id}/4x.webp`, "rte"),
+                url: networkClient.resolveHttpUrl(SEVEN_TV_API.emoteAsset(emoteData.id), "rte"),
                 source: "7tv" as const,
                 zero_width: (emoteData.flags & 256) !== 0,
               };
@@ -761,7 +762,7 @@ export class SevenTVEventApiService {
 
     try {
       // Fetch user data from 7TV
-      const response = await networkClient.request(`https://7tv.io/v3/users/${actorId}`, { route: "rte" });
+      const response = await networkClient.request(SEVEN_TV_API.user(actorId), { route: "rte" });
       if (!response.ok) return null;
 
       const userData = await response.json();
@@ -797,7 +798,7 @@ export class SevenTVEventApiService {
   ): Promise<void> {
     try {
       const response = await networkClient.request(
-        `https://7tv.io/v3/emote-sets/${emoteSetId}`,
+        SEVEN_TV_API.emoteSet(emoteSetId),
         { route: "rte" },
       );
       if (!response.ok) {
@@ -820,7 +821,7 @@ export class SevenTVEventApiService {
         const normalizedEmote = {
           id: emote.id,
           name: activeName,
-          url: networkClient.resolveHttpUrl(`https://cdn.7tv.app/emote/${emote.id}/4x.webp`, "rte"),
+          url: networkClient.resolveHttpUrl(SEVEN_TV_API.emoteAsset(emote.id), "rte"),
           source: "7tv" as const,
           zero_width: (emote.flags & 256) !== 0, // EmoteFlagsZeroWidth = 256
           original_name: activeName !== originalName ? originalName : undefined,
