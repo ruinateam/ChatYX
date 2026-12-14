@@ -2,7 +2,11 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { badgeService } from "../src/services/badges/badgeService";
 import { emoteService } from "../src/services/chat/assets/emoteService";
 import { sevenTVCosmeticsService } from "../src/services/chat/seven-tv/cosmeticsService";
-import { chatFeatureIntegration } from "../src/services/chat/chatFeatureIntegration";
+import {
+  ChatFeatureIntegrationService,
+  chatFeatureIntegration,
+} from "../src/services/chat/chatFeatureIntegration";
+import { sevenTVEventApi } from "../src/services/chat/seven-tv/eventApi";
 import { ffzapBadgeService } from "../src/services/badges/ffzapBadgeService";
 import { twitchGqlService } from "../src/services/chat/twitch/twitchGqlService";
 import { networkClient } from "../src/services/network/networkClient";
@@ -343,4 +347,89 @@ describe("chat feature integration teardown", () => {
       ffzapBadgeService.loadBadges = originalLoadBadges;
     }
   });
+  test("a 7TV connect that rejects after destroy does not schedule a retry", async () => {
+    const service = new ChatFeatureIntegrationService({
+      showFFZAPBadges: false,
+      showBTTVBadges: false,
+      showChatterinoBadges: false,
+      showChatisBadges: false,
+      enableBits: false,
+      enable7TVEventAPI: true,
+    });
+    const originalConnect = sevenTVEventApi.connect;
+    const originalDisconnect = sevenTVEventApi.disconnect;
+    let rejectConnect!: (error: Error) => void;
+    let markStarted!: () => void;
+    const started = new Promise<void>((resolve) => {
+      markStarted = resolve;
+    });
+    let disconnects = 0;
+
+    sevenTVEventApi.connect = (() => {
+      markStarted();
+      return new Promise<void>((_resolve, reject) => {
+        rejectConnect = reject;
+      });
+    }) as typeof sevenTVEventApi.connect;
+    sevenTVEventApi.disconnect = (() => {
+      disconnects += 1;
+    }) as typeof sevenTVEventApi.disconnect;
+
+    try {
+      const initialization = service.initialize("123");
+      await started;
+      service.destroy();
+      rejectConnect(new Error("HTTP 503"));
+      await initialization;
+
+      expect((service as any).sevenTvRetryTimer).toBeNull();
+      expect(disconnects).toBe(1);
+    } finally {
+      sevenTVEventApi.connect = originalConnect;
+      sevenTVEventApi.disconnect = originalDisconnect;
+    }
+  });
+
+  test("a 7TV connect that resolves after destroy is disconnected again", async () => {
+    const service = new ChatFeatureIntegrationService({
+      showFFZAPBadges: false,
+      showBTTVBadges: false,
+      showChatterinoBadges: false,
+      showChatisBadges: false,
+      enableBits: false,
+      enable7TVEventAPI: true,
+    });
+    const originalConnect = sevenTVEventApi.connect;
+    const originalDisconnect = sevenTVEventApi.disconnect;
+    let resolveConnect!: () => void;
+    let markStarted!: () => void;
+    const started = new Promise<void>((resolve) => {
+      markStarted = resolve;
+    });
+    let disconnects = 0;
+
+    sevenTVEventApi.connect = (() => {
+      markStarted();
+      return new Promise<void>((resolve) => {
+        resolveConnect = resolve;
+      });
+    }) as typeof sevenTVEventApi.connect;
+    sevenTVEventApi.disconnect = (() => {
+      disconnects += 1;
+    }) as typeof sevenTVEventApi.disconnect;
+
+    try {
+      const initialization = service.initialize("123");
+      await started;
+      service.destroy();
+      resolveConnect();
+      await initialization;
+
+      expect(disconnects).toBe(2);
+    } finally {
+      sevenTVEventApi.connect = originalConnect;
+      sevenTVEventApi.disconnect = originalDisconnect;
+    }
+  });
+
 });

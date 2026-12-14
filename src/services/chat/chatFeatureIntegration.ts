@@ -150,6 +150,7 @@ export class ChatFeatureIntegrationService {
       return;
     }
 
+    const generation = this.generation.capture();
     try {
       this.clearSevenTvRetryTimer();
       await sevenTVEventApi.connect(channelId, (event) => {
@@ -157,8 +158,17 @@ export class ChatFeatureIntegrationService {
         onEvent?.(event);
       });
 
+      if (!this.generation.isCurrent(generation)) {
+        // destroy() already disconnected; a connect that completed afterwards
+        // must not leave a live socket or start publishing to the old owner.
+        sevenTVEventApi.disconnect();
+        return;
+      }
+
       log.info(LOG_CATEGORIES.INTEGRATION, "7TV EventAPI connected");
     } catch (error) {
+      if (!this.generation.isCurrent(generation)) return;
+
       log.error(LOG_CATEGORIES.INTEGRATION, "Failed to connect 7TV EventAPI", error);
       log.error(
         LOG_CATEGORIES.INTEGRATION,
