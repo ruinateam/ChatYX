@@ -533,7 +533,7 @@ export class SevenTVCosmeticsService {
     try {
       const url = new URL(value, window.location.origin);
       if (url.protocol !== "https:" && url.protocol !== "http:") return "";
-      return url.href.replace(/"/g, "%22");
+      return networkClient.resolveHttpUrl(url.href, "rte").replace(/"/g, "%22");
     } catch {
       return "";
     }

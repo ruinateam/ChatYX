@@ -748,7 +748,12 @@ export class SevenTVEventApiService {
           source: "7tv",
           id: id,
           title: cosmetic.tooltip || cosmetic.name || "7TV Badge",
-          url: createSevenTVBadgeUrl(cosmetic.host.url),
+          // Badge images live on cdn.7tv.app, which is just as blocked on some
+          // networks as the API. Route them through RTE when the proxy is on.
+          url: networkClient.resolveHttpUrl(
+            createSevenTVBadgeUrl(cosmetic.host.url),
+            "rte",
+          ),
         });
       }
     }

@@ -6,6 +6,7 @@ import { badgeService, type Badge } from "../badges/badgeService";
 import { generateSevenTVPaintCSS, type Paint } from "./seven-tv/paintService";
 import { sevenTVEventApi } from "./seven-tv/eventApi";
 import { sevenTVCosmeticsService } from "./seven-tv/cosmeticsService";
+import { networkClient } from "../network/networkClient";
 import { BotFilterService } from "../../utils/botFilter";
 import {
   MessageFadeManager,
@@ -372,7 +373,7 @@ export class ChatPresentationService {
     try {
       const url = new URL(value, window.location.origin);
       if (url.protocol !== "https:" && url.protocol !== "http:") return "";
-      return url.href.replace(/"/g, "%22");
+      return networkClient.resolveHttpUrl(url.href, "rte").replace(/"/g, "%22");
     } catch {
       return "";
     }
