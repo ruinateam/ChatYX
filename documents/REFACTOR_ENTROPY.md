@@ -106,7 +106,7 @@ cycles. Two exceptions are recorded in the test and here:
 | `rteCosmeticsService.clear()` had no caller and in-flight loads could repopulate it | `liveRuntime.destroy()` clears it; the service carries a `GenerationGate`; deferred-promise test added. |
 | `requestJson` cleared its abort timer at response headers, leaving body reads unbounded | `withAbortTimeout` wraps the whole request + JSON read; test with a stalled body. |
 | Boundary guard missed dynamic `import()` | Pattern now scans static and dynamic imports; root → routes bootstrap edge recorded. |
-| A 7TV connect that outlived `destroy()` could arm a retry timer or leave a socket | `connect7TVEventAPI` checks the generation after connect/failure; the socket service has its own connection generation, and its `message`/`error`/`close` handlers ignore a socket that is no longer current. The integration only disconnects a socket it owns. Tests for both layers. |
+| A 7TV connect that outlived `destroy()` could arm a retry timer or leave a socket | `connect7TVEventAPI` checks the generation after connect/failure and tracks the connect-in-flight window, so destroy invalidates a pending connect. The socket service has its own connection generation; its handlers ignore a socket that is no longer current, and a new connect closes the previous one. Tests cover both layers. |
 | `chatyx.setup.templates.v1` was outside `SETUP_STORAGE_KEYS` | Added to the registry and used by `setupTemplates`; contract test covers all five keys. |
 | `ChatMessage.emotes` / `emoteSnapshot` were `any` | `ChatEmote` and `ChatEmotes` in `types/chat`; renderer accepts the minimal contract, service type stays assignable. |
 
@@ -123,6 +123,7 @@ cycles. Two exceptions are recorded in the test and here:
 | Tailwind/Panda/Ark migration | Deferred | Explicitly outside this work by `documents/REFACTORING_FOLLOWUP.md` §4/§51. |
 | Three WebSocket reconnect loops (Twitch IRC, 7TV EventAPI, external bridge) | Deferred | Different protocols, heartbeat rules and close semantics. A shared retry abstraction would leak provider detail. |
 | `services/chat/seven-tv/eventApi.ts` and `cosmeticsService.ts` size | Accepted | Each owns one provider capability (realtime events vs cosmetics catalogue); no duplicated responsibility found in this pass. |
+| Two live `ChatFeatureIntegrationService` instances sharing one 7TV socket | Deferred | Production has one module singleton per document and tests instantiate separate instances without overlapping. A structural per-socket owner token would be needed only if concurrent instances become real. |
 | Three paint CSS dialects | Deferred | `generateSevenTVPaintCSS` (inline), `ChatPresentationService.generate7TVPaintCSS` (EventAPI inline; rgba/filter/`!important`) and `SevenTVCosmeticsService.updatePaintStyle` (global stylesheet keyed by `data-seventv-paint-id`) look similar but emit different declarations. Unifying them changes rendered paint appearance and needs visual verification first. |
 
 ### 2.3 Task pool
@@ -229,9 +230,10 @@ functions, four `isTwitchUserId` copies and four `isRecord` copies.
 | 25 | `95764ec` refactor(chat): type presentation emote lookups | lint, typecheck, 532 tests, build |
 | 26 | `ebc481e` fix(seven-tv): scope connect completion to its own connection | lint, typecheck, 533 tests, build |
 | 27 | `fc491bc` fix(seven-tv): make socket handlers and disconnect ownership generation-aware | lint, typecheck, 535 tests, build |
+| 28 | `7d99e80` fix(seven-tv): invalidate an in-flight connect on destroy | lint, typecheck, 536 tests, build |
 
 Final verification for this record: `bun run check` — lint 0 warnings/0 errors,
-typecheck 0 (app, node, tests, youtube service), 535 tests pass, build ok.
+typecheck 0 (app, node, tests, youtube service), 536 tests pass, build ok.
 
 ---
 
