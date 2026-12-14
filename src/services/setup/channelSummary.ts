@@ -1,4 +1,4 @@
-import { TWITCH_GQL_ENDPOINT, TWITCH_WEB_CLIENT_ID } from "~/config/twitch";
+import { IVR_API, TWITCH_GQL_ENDPOINT, TWITCH_WEB_CLIENT_ID } from "~/config/twitch";
 import { networkClient } from "~/services/network/networkClient";
 import { normalizeLogin } from "./logins";
 
@@ -106,7 +106,7 @@ async function loadChannelProfile(login: string): Promise<TwitchChannelProfile |
 
   try {
     const payload = await networkClient.requestJson(
-      `https://api.ivr.fi/v2/twitch/user?login=${encodeURIComponent(login)}`,
+      IVR_API.user(login),
       { route: "rte", timeoutMs: 8000 },
     );
     const user = Array.isArray(payload) ? payload[0] : null;
@@ -221,11 +221,11 @@ async function loadRoleCounts(login: string): Promise<TwitchChannelSummary["role
 
   const [modVipResult, foundersResult] = await Promise.allSettled([
     networkClient.requestJson(
-      `https://api.ivr.fi/v2/twitch/modvip/${encodeURIComponent(login)}`,
+      IVR_API.moderatorsAndVips(login),
       { timeoutMs: 10000 },
     ),
     networkClient.requestJson(
-      `https://api.ivr.fi/v2/twitch/founders/${encodeURIComponent(login)}`,
+      IVR_API.founders(login),
       { timeoutMs: 10000 },
     ),
   ]);

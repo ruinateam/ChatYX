@@ -1,3 +1,4 @@
+import { IVR_API } from "~/config/twitch";
 import { log, LOG_CATEGORIES } from "~/utils/logger";
 import { networkClient } from "~/services/network/networkClient";
 // Сервис для загрузки ролей пользователей канала (модераторы, VIP, founders)
@@ -43,7 +44,7 @@ class ChannelRolesService {
 
         try {
             const response = await networkClient.request(
-                `https://api.ivr.fi/v2/twitch/modvip/${encodeURIComponent(channelName)}?skipCache=true`,
+                IVR_API.moderatorsAndVips(channelName, { skipCache: true }),
                 { route: "rte" },
             );
             
@@ -84,7 +85,7 @@ class ChannelRolesService {
 
         try {
             const response = await networkClient.request(
-                `https://api.ivr.fi/v2/twitch/founders/${encodeURIComponent(channelName)}`,
+                IVR_API.founders(channelName),
                 { route: "rte" },
             );
             

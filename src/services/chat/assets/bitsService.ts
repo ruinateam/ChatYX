@@ -10,7 +10,7 @@ import type {
   CheerMatch,
 } from "~/types/bits";
 import { log, LOG_CATEGORIES } from "~/utils/logger";
-import { FALLBACK_APIS, TWITCH_CONFIG } from "~/config/twitch";
+import { TWITCH_CONFIG } from "~/config/twitch";
 import { fetchTwitchWithFallback } from "~/services/network/twitchApiFallback";
 export class BitsService {
   private cheerEmotes: Map<string, CheerEmote> = new Map();
@@ -29,7 +29,7 @@ export class BitsService {
       // Cheermotes доступны только через локальный API (требуется OAuth)
       const response = await fetchTwitchWithFallback(
         `${TWITCH_CONFIG.API_BASE_URL}/bits/cheermotes?broadcaster_id=${encodeURIComponent(channelId)}`,
-        FALLBACK_APIS.cheermotes, // null - нет публичного API
+        null, // Cheermotes require a local API with OAuth
       );
 
       if (!response.ok) {

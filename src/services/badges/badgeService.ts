@@ -1,4 +1,4 @@
-import { TWITCH_CONFIG, FALLBACK_APIS } from "~/config/twitch";
+import { TWITCH_CONFIG, IVR_API } from "~/config/twitch";
 import { fetchTwitchWithFallback } from "~/services/network/twitchApiFallback";
 import { twitchGqlService, type TwitchGqlBadge } from "~/services/chat/twitch/twitchGqlService";
 import { log, LOG_CATEGORIES } from "~/utils/logger";
@@ -379,7 +379,7 @@ class BadgeService {
       // Глобальные баджи с автоматическим fallback
       const globalResponse = await fetchTwitchWithFallback(
         `${TWITCH_CONFIG.API_BASE_URL}/badges/global`,
-        FALLBACK_APIS.badges_global,
+        IVR_API.badgesGlobal,
       );
       if (!this.generation.isCurrent(generation)) return;
 
@@ -408,7 +408,7 @@ class BadgeService {
       // Канальные баджи с автоматическим fallback
       const channelResponse = await fetchTwitchWithFallback(
         `${TWITCH_CONFIG.API_BASE_URL}/badges/channel?broadcaster_id=${encodeURIComponent(channelId)}`,
-        FALLBACK_APIS.badges_channel(channelName),
+        IVR_API.badgesChannel(channelName),
       );
       if (!this.generation.isCurrent(generation)) return;
 

@@ -23,12 +23,23 @@ export const TWITCH_GQL_ENDPOINT = "https://gql.twitch.tv/gql";
 export const TWITCH_WEB_CLIENT_ID =
   import.meta.env.VITE_TWITCH_GQL_CLIENT_ID || "kimne78kx3ncx6brgo4mv6wki5h1ko";
 
-export const FALLBACK_APIS = {
-  badges_global: "https://api.ivr.fi/v2/twitch/badges/global",
-  badges_channel: (channelName: string) =>
-    `https://api.ivr.fi/v2/twitch/badges/channel?login=${encodeURIComponent(channelName)}`,
-  user_info: (channelName: string) =>
-    `https://api.ivr.fi/v2/twitch/user?login=${encodeURIComponent(channelName)}`,
-  // Cheermotes require a local API with OAuth — no public endpoint available
-  cheermotes: null,
+/**
+ * Public IVR mirrors for Twitch data. They are the fallback when the project
+ * backend is unavailable and the source for facts Twitch does not expose
+ * anonymously (moderators, VIPs, founders).
+ */
+const IVR_API_BASE = "https://api.ivr.fi/v2/twitch";
+
+export const IVR_API = {
+  badgesGlobal: `${IVR_API_BASE}/badges/global`,
+  badgesChannel: (channelName: string) =>
+    `${IVR_API_BASE}/badges/channel?login=${encodeURIComponent(channelName)}`,
+  user: (channelName: string) =>
+    `${IVR_API_BASE}/user?login=${encodeURIComponent(channelName)}`,
+  moderatorsAndVips: (channelName: string, options: { skipCache?: boolean } = {}) =>
+    `${IVR_API_BASE}/modvip/${encodeURIComponent(channelName)}${
+      options.skipCache ? "?skipCache=true" : ""
+    }`,
+  founders: (channelName: string) =>
+    `${IVR_API_BASE}/founders/${encodeURIComponent(channelName)}`,
 };

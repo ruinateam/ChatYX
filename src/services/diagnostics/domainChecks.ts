@@ -1,6 +1,6 @@
 import { canRouteThroughRte } from "~/services/network/networkClient";
 import {
-  FALLBACK_APIS,
+  IVR_API,
   TWITCH_GQL_ENDPOINT,
   TWITCH_WEB_CLIENT_ID,
 } from "~/config/twitch";
@@ -58,7 +58,7 @@ export function getDomainChecks(
     { id: "seven-tv", label: "7TV API", url: "https://7tv.io/v3/emote-sets/global?limit=1" },
     { id: "bttv", label: "BetterTTV API", url: "https://api.betterttv.net/3/cached/emotes/global" },
     { id: "ffz", label: "FrankerFaceZ API", url: "https://api.frankerfacez.com/v1/set/global" },
-    { id: "ivr", label: "IVR API", url: FALLBACK_APIS.user_info("twitch") },
+    { id: "ivr", label: "IVR API", url: IVR_API.user("twitch") },
     { id: "youtube", label: "YouTube bridge", url: "https://ytwss.ruina.team/health" },
     { id: "chatterino", label: "Chatterino API", url: "https://api.chatterino.com/badges" },
     { id: "homies-1", label: "Homies API 1", url: "https://itzalex.github.io/badges" },

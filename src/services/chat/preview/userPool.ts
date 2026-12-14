@@ -1,3 +1,4 @@
+import { IVR_API } from "~/config/twitch";
 import { networkClient } from "~/services/network/networkClient";
 import { badgeService } from "~/services/badges";
 import { twitchGqlService, type TwitchGqlBadge } from "../twitch/twitchGqlService";
@@ -77,7 +78,7 @@ async function fetchActiveChatters(channel: string): Promise<PreviewChatters> {
 export async function resolveChannelId(channel: string): Promise<string> {
   try {
     const resp = await networkClient.requestWithTimeout(
-      `https://api.ivr.fi/v2/twitch/user?login=${encodeURIComponent(channel)}`,
+      IVR_API.user(channel),
       { timeoutMs: 8000 },
     );
     if (resp.ok) {
@@ -137,11 +138,11 @@ export async function fetchChannelUsers(
     const [modvipResult, foundersResult, leaderboardResult, chattersResult] =
       await Promise.allSettled([
         networkClient.requestWithTimeout(
-          `https://api.ivr.fi/v2/twitch/modvip/${encodeURIComponent(channel)}`,
+          IVR_API.moderatorsAndVips(channel),
           { timeoutMs: PREVIEW_FETCH_TIMEOUT_MS },
         ),
         networkClient.requestWithTimeout(
-          `https://api.ivr.fi/v2/twitch/founders/${encodeURIComponent(channel)}`,
+          IVR_API.founders(channel),
           { timeoutMs: PREVIEW_FETCH_TIMEOUT_MS },
         ),
         twitchGqlService.loadChannelLeaderboardUsers(channelId),
@@ -231,7 +232,7 @@ export async function fetchChannelUsers(
   const [channelBadgesResult, ...colorResults] = await Promise.allSettled([
     twitchGqlService.loadBadgeSets(channelId),
     ...loginChunks.map((chunk) =>
-      networkClient.requestWithTimeout(`https://api.ivr.fi/v2/twitch/user?login=${encodeURIComponent(chunk)}`, { timeoutMs: PREVIEW_FETCH_TIMEOUT_MS }),
+      networkClient.requestWithTimeout(IVR_API.user(chunk), { timeoutMs: PREVIEW_FETCH_TIMEOUT_MS }),
     ),
   ]);
 

@@ -1,4 +1,4 @@
-import { FALLBACK_APIS, TWITCH_CONFIG } from "~/config/twitch";
+import { IVR_API, TWITCH_CONFIG } from "~/config/twitch";
 import { fetchTwitchWithFallback } from "~/services/network/twitchApiFallback";
 import { LOG_CATEGORIES, log } from "~/utils/logger";
 
@@ -40,7 +40,7 @@ export class ChannelIdentityResolver {
     try {
       const response = await fetchTwitchWithFallback(
         `${TWITCH_CONFIG.API_BASE_URL}/users?login=${encodeURIComponent(this.channel)}`,
-        FALLBACK_APIS.user_info(this.channel),
+        IVR_API.user(this.channel),
       );
 
       if (!response.ok) {
