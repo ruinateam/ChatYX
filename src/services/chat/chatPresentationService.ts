@@ -1,4 +1,3 @@
-import { SEVEN_TV_API } from "~/config/providerEndpoints";
 // Presentation services shared by the live overlay and preview.
 
 import { emoteService } from "./assets/emoteService";
@@ -6,7 +5,6 @@ import type { Emote } from "./assets/emoteService";
 import { badgeService, type Badge } from "../badges/badgeService";
 import { generateSevenTVPaintCSS, type Paint } from "./seven-tv/paintService";
 import { sevenTVEventApi } from "./seven-tv/eventApi";
-import type { SevenTVEventApiService } from "./seven-tv/eventApi";
 import { sevenTVCosmeticsService } from "./seven-tv/cosmeticsService";
 import { BotFilterService } from "../../utils/botFilter";
 import {
@@ -84,7 +82,6 @@ export const DEFAULT_CHAT_PRESENTATION_CONFIG: ChatPresentationConfig = {
  */
 export class ChatPresentationService {
   private config: ChatPresentationConfig;
-  private eventApiService?: SevenTVEventApiService;
   private botFilterService: BotFilterService;
   private kickBotFilterService: BotFilterService;
   private youtubeBotFilterService: BotFilterService;
@@ -134,11 +131,6 @@ export class ChatPresentationService {
     // Badge loading already happens globally via badgeService.loadBadges() in channel.tsx
     // No need to load badges here again
 
-    // Initialize 7TV EventAPI if enabled (disabled for now due to API issues)
-    // if (this.config.features.sevenTVEventAPI) {
-    //   await this.initializeEventAPI(channelName);
-    // }
-
     // Inject styles
     injectAnimationStyles(this.config.animation);
 
@@ -152,92 +144,6 @@ export class ChatPresentationService {
         features: this.config.features,
       },
     );
-  }
-
-  /**
-   * Initialize 7TV EventAPI
-   */
-  private async initializeEventAPI(): Promise<void> {
-    // Disabled for now - needs proper implementation
-    return;
-
-    /*
-    try {
-      // Get 7TV user ID for channel
-      const userId = await this.get7TVUserId(channelName);
-
-      if (!userId) {
-        return;
-      }
-
-      this.eventApiService = new SevenTVEventApiService();
-
-      // Setup event handlers
-      this.setupEventHandlers();
-
-      // Connect and subscribe
-      await this.eventApiService.connect();
-      await this.eventApiService.subscribe(`user.${userId}`);
-    } catch (error) {
-      log.error(LOG_CATEGORIES.SEVENTV_API, "Failed to initialize 7TV EventAPI", error);
-    }
-    */
-  }
-
-  /**
-   * Get 7TV user ID from Twitch username
-   */
-  private async get7TVUserId(channelName: string): Promise<string | null> {
-    try {
-      const response = await fetch(
-        SEVEN_TV_API.twitchUser(channelName),
-      );
-      if (!response.ok) return null;
-
-      const data = await response.json();
-      return data.user?.id || null;
-    } catch (error) {
-      log.error(LOG_CATEGORIES.SEVENTV_API, "Error fetching 7TV user ID", error);
-      return null;
-    }
-  }
-
-  /**
-   * Setup 7TV EventAPI event handlers
-   */
-  private setupEventHandlers(): void {
-    // Disabled for now
-    return;
-
-    /*
-    if (!this.eventApiService) return;
-
-    this.eventApiService.on('emote_set.update', (data: any) => {
-      // Reload channel emotes
-      if (this.config.channel) {
-        emoteService.loadChannelEmotes(this.config.channel);
-      }
-    });
-
-    this.eventApiService.on('cosmetic.create', (data: any) => {
-      // Reload paints/badges if needed
-    });
-
-    this.eventApiService.on('cosmetic.update', (data: any) => {
-    });
-
-    this.eventApiService.on('cosmetic.delete', (data: any) => {
-    });
-
-    this.eventApiService.on('entitlement.create', (data: any) => {
-    });
-
-    this.eventApiService.on('entitlement.update', (data: any) => {
-    });
-
-    this.eventApiService.on('entitlement.delete', (data: any) => {
-    });
-    */
   }
 
   /**
@@ -648,11 +554,6 @@ export class ChatPresentationService {
   async cleanup(): Promise<void> {
     this.removalManager.destroy();
     log.service(LOG_CATEGORIES.INTEGRATION, "stop", "Cleaning up");
-
-    // Disconnect EventAPI
-    if (this.eventApiService) {
-      await this.eventApiService.disconnect();
-    }
 
     // Clear fade timers and the stylesheets both managers injected
     this.fadeManager.clear();
