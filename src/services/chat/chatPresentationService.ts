@@ -44,7 +44,6 @@ export interface ChatPresentationConfig {
     singleChatter: string;
   };
   features: {
-    sevenTVEventAPI: boolean;
     badges: boolean;
     paints: boolean;
     personalEmotes: boolean;
@@ -68,7 +67,6 @@ export const DEFAULT_CHAT_PRESENTATION_CONFIG: ChatPresentationConfig = {
     singleChatter: "",
   },
   features: {
-    sevenTVEventAPI: true,
     badges: true,
     paints: true,
     personalEmotes: true,
@@ -608,8 +606,7 @@ export function createChatPresentationConfig(
       singleChatter: params.singleChatter,
     },
     features: {
-      sevenTVEventAPI: true,
-      badges:
+        badges:
         params.show7tvBadges ||
         params.showFfzBadges ||
         params.showBttvBadges ||

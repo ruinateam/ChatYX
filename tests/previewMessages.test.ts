@@ -105,6 +105,7 @@ describe("chat preview messages", () => {
         (withTwitchEmote?.emotes ?? {}) as Record<string, string[]>,
       )) {
         const expectedName = TWITCH_SAMPLE_EMOTES.find((emote) => emote.id === id)?.name;
+        expect(expectedName).toBeDefined();
         if (!expectedName) continue;
         const codePoints = [...(withTwitchEmote?.message ?? "")];
         for (const position of positions) {

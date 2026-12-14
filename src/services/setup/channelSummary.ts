@@ -2,6 +2,7 @@ import { IVR_API, TWITCH_GQL_ENDPOINT, TWITCH_WEB_CLIENT_ID } from "~/config/twi
 import { BTTV_API, FFZ_API, SEVEN_TV_API } from "~/config/providerEndpoints";
 import { networkClient } from "~/services/network/networkClient";
 import { normalizeLogin } from "./logins";
+import { isRecord } from "~/utils/isRecord";
 
 /**
  * Channel summary shown by the setup channel field: the resolved profile plus
@@ -45,9 +46,7 @@ function uniqueCount(values: Array<string | number | undefined | null>): number 
 }
 
 function record(value: unknown): Record<string, unknown> | null {
-  return value !== null && typeof value === "object"
-    ? (value as Record<string, unknown>)
-    : null;
+  return isRecord(value) ? value : null;
 }
 
 function arrayField(value: unknown, key: string): unknown[] {

@@ -116,8 +116,11 @@ describe("Twitch GQL leaderboards", () => {
     ]);
 
     expect(Array.from(senders.keys())).toEqual(["991002", "991003"]);
+    const cachedSender = senders.get("991002");
+    expect(cachedSender).toBeDefined();
+    if (!cachedSender) throw new Error("expected cached sender");
     expect(await twitchGqlService.loadSender("991001", "991002")).toEqual(
-      senders.get("991002") ?? null,
+      cachedSender,
     );
     expect(requestCount).toBe(1);
   });
