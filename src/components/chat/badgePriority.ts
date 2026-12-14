@@ -106,7 +106,3 @@ export const orderThirdPartyBadges = (badges: ThirdPartyBadge[]) => {
   return grouped;
 };
 
-export const flattenThirdPartyBadges = (
-  grouped: Record<ThirdPartyBadgeGroup, ThirdPartyBadge[]>,
-): ThirdPartyBadge[] =>
-  THIRD_PARTY_BADGE_ORDER.flatMap((group) => grouped[group]);

@@ -49,7 +49,7 @@ function resolveThirdPartyBadgeUrl(value: unknown): string {
   return url ? networkClient.resolveHttpUrl(url, "rte") : "";
 }
 
-const THIRD_PARTY_BADGE_ORDER: Record<string, number> = {
+const THIRD_PARTY_SOURCE_RANK: Record<string, number> = {
   ffzap: 0,
   bttv: 1,
   chatterino: 2,
@@ -175,8 +175,8 @@ export function getIndexedThirdPartyBadges(
     ...(index.byUsername.get(username.toLowerCase()) ?? []),
   ].sort(
     (left, right) =>
-      (THIRD_PARTY_BADGE_ORDER[left.source] ?? Number.MAX_SAFE_INTEGER) -
-      (THIRD_PARTY_BADGE_ORDER[right.source] ?? Number.MAX_SAFE_INTEGER),
+      (THIRD_PARTY_SOURCE_RANK[left.source] ?? Number.MAX_SAFE_INTEGER) -
+      (THIRD_PARTY_SOURCE_RANK[right.source] ?? Number.MAX_SAFE_INTEGER),
   );
 }
 
