@@ -116,7 +116,8 @@ describe("chat overlay application", () => {
     (globalThis as unknown as { window: Partial<Window> }).window = {
       parent,
       location: { origin: "https://chatyx.test" } as Location,
-      addEventListener: (_type, listener) => {
+      addEventListener: (type: string, listener: EventListenerOrEventListenerObject | null) => {
+        if (type !== "message") return;
         messageListener = listener as (event: MessageEvent<unknown>) => void;
       },
       removeEventListener: () => {
@@ -179,7 +180,7 @@ describe("chat overlay application", () => {
       expect(runtimeStarts).toBe(1);
       expect(messageListener).not.toBeNull();
 
-      messageListener?.({
+      (messageListener as ((event: MessageEvent<unknown>) => void) | null)?.({
         source: parent,
         origin: "https://chatyx.test",
         data: {
@@ -187,7 +188,7 @@ describe("chat overlay application", () => {
           config: config({ size: 48 }),
         },
       } as MessageEvent<unknown>);
-      messageListener?.({
+      (messageListener as ((event: MessageEvent<unknown>) => void) | null)?.({
         source: parent,
         origin: "https://chatyx.test",
         data: {

@@ -19,6 +19,7 @@ function rewardMessage(overrides: Partial<ChatMessage> = {}): ChatMessage {
     isModerator: false,
     isSubscriber: false,
     timestamp: new Date(0),
+    platform: "twitch",
     twitchEvent: { type: "reward", label: "Награда" },
     ...overrides,
   };

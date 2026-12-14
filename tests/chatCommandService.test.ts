@@ -8,10 +8,8 @@ import {
   resolveChatCommandRole,
 } from "../src/features/chat-overlay/application/chatCommandService";
 import { parseRteTtsCommand } from "../src/services/chat/rte/command";
-import {
-  TwitchService,
-  type ChatMessage,
-} from "../src/services/chat/twitch/twitchService";
+import { TwitchService } from "../src/services/chat/twitch/twitchService";
+import type { ChatMessage } from "../src/types/chat";
 
 function message(
   text: string,
@@ -31,6 +29,7 @@ function message(
     isModerator,
     isSubscriber: false,
     timestamp: new Date(0),
+    platform: "twitch",
     ...overrides,
   };
 }

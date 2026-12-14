@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "jsxImportSource": "solid-js",
+    "jsx": "preserve",
+    "types": ["bun", "node"],
+    "noEmit": true
+  },
+  "include": ["tests", "src"]
+}

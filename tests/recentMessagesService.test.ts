@@ -9,7 +9,7 @@ afterEach(() => {
 
 describe("recent messages", () => {
   test("merges mirrors so historical USERNOTICE is not lost", async () => {
-    globalThis.fetch = async (input) => {
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
       const url = String(input);
       const messages = url.includes("zneix")
         ? [
@@ -25,7 +25,7 @@ describe("recent messages", () => {
             ];
 
       return new Response(JSON.stringify({ messages }), { status: 200 });
-    };
+    }) as unknown as typeof fetch;
 
     await expect(fetchRecentMessages("channel", 2)).resolves.toEqual([
       "@id=message-2;tmi-sent-ts=200 :b!b@b.tmi.twitch.tv PRIVMSG #channel :second",

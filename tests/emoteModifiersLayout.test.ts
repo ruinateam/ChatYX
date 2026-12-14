@@ -117,11 +117,11 @@ describe("emote modifier layout", () => {
       ["party"],
       "p! Overlay",
     );
-    const segments = [
+    const segments: import("../src/utils/chat/emoteModifiers").ZeroWidthSegment[] = [
       {
         kind: "target",
         html: base,
-        effects: ["flip-x"] as const,
+        effects: ["flip-x"],
         accessibleText: "h! Base",
       },
     ];

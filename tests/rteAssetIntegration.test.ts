@@ -7,7 +7,7 @@ import {
 } from "../src/services/chat/chatPresentationService";
 import { ChatAssetLoader } from "../src/services/chat/runtime/chatAssetLoader";
 import type { Paint } from "../src/services/chat/seven-tv/paintService";
-import type { ChatMessage } from "../src/services/chat/twitch/twitchService";
+import type { ChatMessage } from "../src/types/chat";
 
 function config(overrides: Partial<ChatConfig> = {}): ChatConfig {
   return { ...DEFAULT_CHAT_CONFIG, ...overrides };
@@ -27,6 +27,7 @@ function message(): ChatMessage {
     isModerator: false,
     isSubscriber: false,
     timestamp: new Date(0),
+    platform: "twitch",
   };
 }
 

@@ -86,7 +86,7 @@ describe("Twitch GQL leaderboards", () => {
       clearTimeout,
     };
     let requestCount = 0;
-    globalThis.fetch = (async (_input, init) => {
+    globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
       requestCount += 1;
       const operations = JSON.parse(String(init?.body));
       expect(Array.isArray(operations)).toBe(true);
@@ -108,7 +108,7 @@ describe("Twitch GQL leaderboards", () => {
         ),
         { status: 200 },
       );
-    }) as typeof fetch;
+    }) as unknown as typeof fetch;
 
     const senders = await twitchGqlService.loadSenders("991001", [
       "991002",
@@ -117,7 +117,7 @@ describe("Twitch GQL leaderboards", () => {
 
     expect(Array.from(senders.keys())).toEqual(["991002", "991003"]);
     expect(await twitchGqlService.loadSender("991001", "991002")).toEqual(
-      senders.get("991002"),
+      senders.get("991002") ?? null,
     );
     expect(requestCount).toBe(1);
   });
@@ -134,7 +134,7 @@ describe("Twitch GQL channel colors", () => {
         JSON.stringify({ data: { user: { primaryColorHex } } }),
         { status: 200 },
       );
-    }) as typeof fetch;
+    }) as unknown as typeof fetch;
 
     expect(await twitchGqlService.loadChannelPrimaryColor("empty-color-test")).toBe("");
     expect(await twitchGqlService.loadChannelPrimaryColor("empty-color-test")).toBe("#9146ff");
@@ -150,7 +150,7 @@ describe("Twitch GQL channel colors", () => {
         ? { errors: [{ message: "temporary failure" }] }
         : { data: { user: { primaryColorHex: "#abcdef" } } };
       return new Response(JSON.stringify(payload), { status: 200 });
-    }) as typeof fetch;
+    }) as unknown as typeof fetch;
 
     expect(await twitchGqlService.loadChannelPrimaryColor("error-color-test")).toBe("");
     expect(await twitchGqlService.loadChannelPrimaryColor("error-color-test")).toBe("#abcdef");
@@ -162,7 +162,7 @@ describe("Twitch GQL channel profiles", () => {
   test("loads and caches a profile by channel ID", async () => {
     (globalThis as any).window = { setTimeout, clearTimeout };
     let requestCount = 0;
-    globalThis.fetch = (async (_input, init) => {
+    globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
       requestCount += 1;
       const operation = JSON.parse(String(init?.body));
       expect(operation.operationName).toBe("ChatYXChannelProfile");
@@ -181,7 +181,7 @@ describe("Twitch GQL channel profiles", () => {
         }),
         { status: 200 },
       );
-    }) as typeof fetch;
+    }) as unknown as typeof fetch;
 
     const expected = {
       id: "99887766",

@@ -5,7 +5,9 @@
   "license": "GPL-3.0-only",
   "description": "Modern Twitch, YouTube, and Kick chat overlay with multi-platform emote support",
   "type": "module",
-  "workspaces": ["services/*"],
+  "workspaces": [
+    "services/*"
+  ],
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
@@ -18,13 +20,14 @@
     "lint": "bun run lint:app && bun run lint:youtube",
     "lint:app": "oxlint -c ./.oxlintrc.json --tsconfig ./tsconfig.app.json src",
     "lint:youtube": "oxlint -c ./.oxlintrc.json services/youtube-websocket/src",
-    "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit && bun run --cwd services/youtube-websocket typecheck",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.tests.json --noEmit && bun run --cwd services/youtube-websocket typecheck",
     "test": "bun test ./tests",
     "test:services": "bun run --cwd services/youtube-websocket test",
     "check": "bun run lint && bun run typecheck && bun run test && bun run test:services && bun run build"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "@types/bun": "^1.4.5",
     "@types/node": "^26.6.12",
     "csstype": "^3.2.4",
     "oxlint": "^1.97.0",

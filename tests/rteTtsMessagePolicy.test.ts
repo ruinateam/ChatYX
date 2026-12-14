@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { DEFAULT_CHAT_CONFIG, type ChatConfig } from "../src/config/chatUrlParams";
 import { getRteChatSpeechRequest } from "../src/services/chat/rte/messagePolicy";
-import type { ChatMessage } from "../src/services/chat/twitch/twitchService";
+import type { ChatMessage } from "../src/types/chat";
 
 function config(overrides: Partial<ChatConfig> = {}): ChatConfig {
   return {
@@ -28,6 +28,7 @@ function message(overrides: Partial<ChatMessage> = {}): ChatMessage {
     isModerator: false,
     isSubscriber: false,
     timestamp: new Date(0),
+    platform: "twitch",
     ...overrides,
   };
 }

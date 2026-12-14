@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { DEFAULT_CHAT_CONFIG } from "../src/config/chatUrlParams";
 import { selectPreviewModeration } from "../src/features/chat-overlay/model/previewModeration";
 import { PreviewRuntime } from "../src/features/chat-overlay/application/previewRuntime";
-import type { ChatMessage } from "../src/services/chat/twitch/twitchService";
+import type { ChatMessage } from "../src/types/chat";
 
 function message(id: string, username: string): ChatMessage {
   return { id, username } as ChatMessage;

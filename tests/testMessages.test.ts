@@ -87,6 +87,7 @@ describe("test messages", () => {
       )) {
         const expectedName = POOL.twitch.find((emote) => emote.id === id)?.name;
         expect(expectedName).toBeDefined();
+        if (!expectedName) continue;
         for (const position of positions) {
           const [start, end] = position.split("-").map(Number);
           expect(codePoints.slice(start, end + 1).join("")).toBe(expectedName);

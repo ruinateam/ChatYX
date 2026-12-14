@@ -66,10 +66,10 @@ describe("RTE proxy transport", () => {
     const requested: string[] = [];
     const originalFetch = globalThis.fetch;
 
-    globalThis.fetch = (async (input) => {
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
       requested.push(String(input));
       return new Response(null, { status: 503 });
-    }) as typeof fetch;
+    }) as unknown as typeof fetch;
 
     try {
       const response = await requestThroughRte(target, undefined, true);
@@ -86,10 +86,10 @@ describe("RTE proxy transport", () => {
     const requested: string[] = [];
     const originalFetch = globalThis.fetch;
 
-    globalThis.fetch = (async (input) => {
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
       requested.push(String(input));
       throw new Error("proxy unavailable");
-    }) as typeof fetch;
+    }) as unknown as typeof fetch;
 
     try {
       await expect(requestThroughRte(target, undefined, true)).rejects.toThrow(

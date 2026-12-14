@@ -6,7 +6,7 @@ import type {
   RteTtsRequest,
   RteTtsUser,
 } from "../src/services/chat/rte/types";
-import type { ChatMessage } from "../src/services/chat/twitch/twitchService";
+import type { ChatMessage } from "../src/types/chat";
 
 class FakeTtsRuntime {
   configs: RteTtsConfig[] = [];
@@ -80,6 +80,7 @@ function message(overrides: Partial<ChatMessage> = {}): ChatMessage {
     isModerator: true,
     isSubscriber: false,
     timestamp: new Date(0),
+    platform: "twitch",
     ...overrides,
   };
 }

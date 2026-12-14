@@ -12,7 +12,7 @@ test("requestJson parses a successful response", async () => {
     new Response(JSON.stringify({ value: 42 }), {
       status: 200,
       headers: { "Content-Type": "application/json" },
-    })) as typeof fetch;
+    })) as unknown as typeof fetch;
 
   await expect(networkClient.requestJson("https://example.test/data")).resolves.toEqual({
     value: 42,
@@ -21,7 +21,7 @@ test("requestJson parses a successful response", async () => {
 
 test("requestJson treats a non-2xx response as an error", async () => {
   globalThis.fetch = (async () =>
-    new Response("missing", { status: 404 })) as typeof fetch;
+    new Response("missing", { status: 404 })) as unknown as typeof fetch;
 
   await expect(networkClient.requestJson("https://example.test/data")).rejects.toThrow(
     "HTTP 404",
@@ -34,7 +34,7 @@ test("requestWithTimeout aborts a request that never settles", async () => {
       init?.signal?.addEventListener("abort", () =>
         reject(new DOMException("aborted", "AbortError")),
       );
-    })) as typeof fetch;
+    })) as unknown as typeof fetch;
 
   await expect(
     networkClient.requestWithTimeout("https://example.test/slow", { timeoutMs: 5 }),
@@ -51,7 +51,7 @@ test("requestWithTimeout honours an external abort signal", async () => {
       init?.signal?.addEventListener("abort", () =>
         reject(new DOMException("aborted", "AbortError")),
       );
-    })) as typeof fetch;
+    })) as unknown as typeof fetch;
 
   const controller = new AbortController();
   controller.abort();

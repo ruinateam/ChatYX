@@ -18,7 +18,7 @@ function createContainer(
     scrollWidth: 1200,
     scrollLeft: 0,
     scrollTop: 0,
-    scrollTo(options: ScrollToOptions) {
+    scrollTo(this: { lastScroll?: ScrollToOptions }, options: ScrollToOptions) {
       this.lastScroll = options;
     },
     ...values,

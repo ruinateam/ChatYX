@@ -3,7 +3,7 @@ import type { ChatConfig } from "../src/config/chatUrlParams";
 import { badgeService } from "../src/services/badges";
 import { LiveChatRuntime } from "../src/features/chat-overlay/application/liveRuntime";
 import { MessagePreparationPipeline } from "../src/services/chat/runtime/messagePreparationPipeline";
-import type { ChatMessage } from "../src/services/chat/twitch/twitchService";
+import type { ChatMessage } from "../src/types/chat";
 
 function deferred<T>() {
   let resolve!: (value: T) => void;

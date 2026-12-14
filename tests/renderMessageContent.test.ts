@@ -3,7 +3,7 @@ import { renderMessageWithEmotes } from "../src/components/chat/renderMessageCon
 import { DEFAULT_CHAT_CONFIG } from "../src/config/chatUrlParams";
 import type { ChatPresentationService } from "../src/services/chat/chatPresentationService";
 import { mentionStyleService } from "../src/services/chat";
-import type { ChatMessage } from "../src/services/chat/twitch/twitchService";
+import type { ChatMessage } from "../src/types/chat";
 import { createMessageTokenSnapshot } from "../src/utils/chat/emojiUtils";
 import { networkClient } from "../src/services/network/networkClient";
 import { setRteProxyEnabled } from "../src/services/network/rteProxyTransport";
@@ -22,6 +22,7 @@ function message(text: string, positions: string[]): ChatMessage {
     isModerator: false,
     isSubscriber: false,
     timestamp: new Date(0),
+    platform: "twitch",
   };
 }
 
@@ -36,7 +37,7 @@ function render(
     innerHTML: "",
     // These fixtures contain no wide or rotated emote modifiers.
     querySelectorAll: () => [],
-  };
+  } as unknown as HTMLDivElement;
   const service = {
     getEmote: () => undefined,
     getUserPaint: () => null,
