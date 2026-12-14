@@ -92,6 +92,12 @@ body {
   display: none;
 }
 
+/* The track is a plain pass-through until a motion mode needs to move the
+   whole feed as one layer. */
+.chat-track {
+  display: contents;
+}
+
 .chat_line {
   --chat-event-accent: color-mix(
     in srgb,

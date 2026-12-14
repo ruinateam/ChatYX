@@ -41,6 +41,8 @@ export function applyOverlayStyles(config: ChatConfig): void {
       duration: getMessageEntryAnimationDuration(config.animation),
       easing: "ease-out",
       type: config.animation,
+      horizontal: config.horizontal,
+      reverseLineOrder: config.reverseLineOrder,
     });
   }
 }

@@ -1,11 +1,13 @@
 import { createEffect, createMemo, For, Show, onCleanup, onMount } from "solid-js";
+import { LIST_MOTION_EASING } from "~/config/chatAnimation";
 import type { ChatConfig } from "~/config/chatUrlParams";
 import type { TwitchMessage, ChatPresentationService } from "~/services/chat";
 import { ChatMessage } from "~/components/chat/ChatMessage";
 import {
-  prepareFlowBatch,
+  measureFlowBatch,
   remainingOffsetsAfterRowResize,
 } from "~/components/chat/flowBatch";
+import { getListMotionMode, usesRowShift, type ListMotionMode } from "~/components/chat/listMotion";
 import { indexMessageRows, pruneMessageIds } from "~/components/chat/messageKeys";
 import { installMessageImageFallback } from "~/utils/chat/messageImageFallback";
 import { shouldHideLinkedReward } from "~/utils/chat/linkUtils";
@@ -33,21 +35,15 @@ function currentTransformY(element: HTMLElement): number {
   }
 }
 
-function useFlow(config: ChatConfig | null): boolean {
-  return Boolean(
-    config &&
-      config.animation === "flow" &&
-      !config.horizontal &&
-      !config.reverseLineOrder,
-  );
+function prefersReducedMotion(): boolean {
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 }
 
 export const ChatMessageList = (props: ChatMessageListProps) => {
   let cleanupImageFallback: (() => void) | undefined;
-  let flowObserver: MutationObserver | undefined;
-  let flowPlayFrame: number | undefined;
-  let flowCleanupTimer: number | undefined;
+  let listObserver: MutationObserver | undefined;
   let observeFlowRows: ((row: HTMLElement) => void) | undefined;
+  let trackElement: HTMLDivElement | undefined;
   const knownMessageIds = new Set<string>();
   // Badge/asset refreshes recreate a row with the same id; each id animates once.
   const animatedMessageIds = new Set<string>();
@@ -58,11 +54,7 @@ export const ChatMessageList = (props: ChatMessageListProps) => {
     const messages = props.messages.filter(
       (message) => !shouldHideLinkedReward(message, config),
     );
-    const useFlowStack =
-      config.animation === "flow" &&
-      !config.horizontal &&
-      !config.reverseLineOrder;
-    return config.reverseLineOrder || useFlowStack ? messages.reverse() : messages;
+    return getListMotionMode(config) ? messages.reverse() : messages;
   });
   const indexedMessages = createMemo(() => indexMessageRows(orderedMessages()));
   createEffect(() => {
@@ -75,177 +67,200 @@ export const ChatMessageList = (props: ChatMessageListProps) => {
     if (!container) return;
 
     cleanupImageFallback = installMessageImageFallback(container);
+    // Rows already laid out are history, not a fresh batch.
+    for (const message of props.messages) {
+      if (message.restored !== true) knownMessageIds.add(message.id);
+    }
 
-    let flowPending: HTMLElement[] = [];
-    const heldRowHeights = new Map<HTMLElement, number>();
+    const rowAnimations = new Map<HTMLElement, Animation>();
+    let trackAnimation: Animation | undefined;
+    let trackHeight: number | undefined;
+    let trackReady = false;
+    let observedMode: ListMotionMode | null = getListMotionMode(props.config);
 
-    const playFlow = () => {
-      const shifted = flowPending;
-      flowPending = [];
-      if (shifted.length === 0) return;
-      flowPlayFrame = window.requestAnimationFrame(() => {
-        flowPlayFrame = undefined;
-        for (const element of shifted) {
-          if (!element.isConnected) continue;
-          element.style.transition = `transform ${props.animationDurationMs}ms cubic-bezier(0.16, 1, 0.3, 1)`;
-          element.style.transform = "";
-        }
-        flowCleanupTimer = window.setTimeout(() => {
-          for (const element of shifted) {
-            if (element.isConnected) element.style.transition = "";
-          }
-          flowCleanupTimer = undefined;
-        }, props.animationDurationMs + 50);
-      });
+    const playRowShift = (row: HTMLElement, offset: number) => {
+      if (Math.abs(offset) < 0.5) return;
+      // The caller samples the in-flight position before replacing the animation.
+      rowAnimations.get(row)?.cancel();
+      const animation = row.animate(
+        [{ transform: `translateY(${offset}px)` }, { transform: "translateY(0px)" }],
+        {
+          duration: props.animationDurationMs,
+          easing: LIST_MOTION_EASING,
+          fill: "backwards",
+        },
+      );
+      rowAnimations.set(row, animation);
+      animation.onfinish = () => {
+        if (rowAnimations.get(row) === animation) rowAnimations.delete(row);
+      };
     };
 
-    // Runs synchronously inside the mutation callback (before paint), so no
-    // uncorrected frame is ever rendered: old rows are already held at their
-    // prior visual position when the browser paints the new row.
-    const invertFlow = () => {
-      const config = props.config;
-      // Every row must carry a resize baseline: a missed one freezes nothing
-      // on its first asset reflow, which is the exact frame-user defect.
-      for (const row of container.querySelectorAll<HTMLElement>(".chat_line")) {
-        if (!heldRowHeights.has(row)) observeFlowRows?.(row);
+    /** Track movement starts from wherever the previous one had reached. */
+    const playTrackShift = (delta: number) => {
+      if (!trackElement || Math.abs(delta) < 0.5) return;
+      const from = currentTransformY(trackElement) + delta;
+      trackAnimation?.cancel();
+      trackAnimation = trackElement.animate(
+        [{ transform: `translateY(${from}px)` }, { transform: "translateY(0px)" }],
+        {
+          duration: props.animationDurationMs,
+          easing: LIST_MOTION_EASING,
+          fill: "backwards",
+        },
+      );
+      trackAnimation.onfinish = () => {
+        trackAnimation = undefined;
+      };
+    };
+
+    const heldRowHeights = new WeakMap<HTMLElement, number>();
+    const flowResizeObserver = new ResizeObserver((entries) => {
+      const deltas = new Map<HTMLElement, number>();
+      for (const entry of entries) {
+        const row = entry.target as HTMLElement;
+        if (!row.isConnected) continue;
+        const previous = heldRowHeights.get(row);
+        const height = row.getBoundingClientRect().height;
+        heldRowHeights.set(row, height);
+        if (previous !== undefined && Math.abs(height - previous) >= 0.01) {
+          deltas.set(row, height - previous);
+        }
       }
       if (
-        config?.animation !== "flow" ||
-        config.horizontal ||
-        config.reverseLineOrder ||
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        deltas.size === 0 ||
+        !usesRowShift(getListMotionMode(props.config)) ||
+        prefersReducedMotion()
       ) {
         return;
       }
 
-      const newMessages = orderedMessages()
-        .filter((message) => message.restored !== true)
-        .filter((message) => !knownMessageIds.has(message.id));
-      // Asset/badge refreshes recreate a row with the same id: no new row,
-      // no shift. A parked play keeps its scheduled start below.
-      if (newMessages.length === 0) return;
-
-      // Seed the initial bulk too: without this every later arrival looks
-      // new next to unseeded history and the shift below never runs.
-      for (const message of newMessages) knownMessageIds.add(message.id);
-
-      const newIdSet = new Set(newMessages.map((message) => message.id));
+      // A late emote or badge resizes a row after it was painted. Folding every
+      // delta of the frame into the running offsets keeps the stack continuous.
       const rows = Array.from(container.querySelectorAll<HTMLElement>(".chat_line"));
-      const existing = rows.filter((el) => el.isConnected && !newIdSet.has(el.dataset.id ?? ""));
-      const remainingOffsets = existing.map(currentTransformY);
-      const addedHeight = prepareFlowBatch(
-        rows.filter((element) => newIdSet.has(element.dataset.id ?? "")),
-        Math.max(0, ...remainingOffsets),
-      );
-      if (addedHeight < 0.5) return;
-
-      if (existing.length === 0) return;
-
-      // A new arrival during a running shift folds in: keep the remaining
-      // offset so rows never jump backwards. Only now is it safe to drop
-      // the previous cleanup timer.
-      if (flowCleanupTimer !== undefined) {
-        window.clearTimeout(flowCleanupTimer);
-        flowCleanupTimer = undefined;
-      }
-      // A parked (not yet started) play is superseded by this larger shift.
-      if (flowPlayFrame !== undefined) {
-        window.cancelAnimationFrame(flowPlayFrame);
-        flowPlayFrame = undefined;
-      }
-      for (const [index, element] of existing.entries()) {
-        const remaining = remainingOffsets[index] ?? 0;
-        // Fold a still-running entry into the shared shift before restarting it.
-        element.classList.remove("message-enter");
-        element.style.transition = "none";
-        element.style.transform = `translate3d(0, ${remaining + addedHeight}px, 0)`;
-      }
-      flowPending = existing;
-      playFlow();
-    };
-
-    flowObserver = new MutationObserver(invertFlow);
-    flowObserver.observe(container, { childList: true });
-
-    // Late badge/emote loads reflow rows at any time in flow layout: the
-    // bottom-anchored stack shifts every visible row the moment layout is
-    // recomputed. ResizeObserver callbacks run after layout but before paint,
-    // so folding the height delta into the held offsets here keeps the
-    // paint continuous, then the affected rows glide to their rest.
-    const foldResize = (row: HTMLElement, delta: number) => {
-      const config = props.config;
-      if (!useFlow(config) || Math.abs(delta) < 0.01) return;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-      const rows = Array.from(
-        container.querySelectorAll<HTMLElement>(".chat_line"),
-      ).filter((element) => element.isConnected);
-      const resizedIndex = rows.indexOf(row);
-      if (resizedIndex < 0) return;
-      const shifted = rows.filter((_, index) => index > resizedIndex);
-      if (shifted.length === 0) return;
+      const currentOffsets = rows.map(currentTransformY);
       const adjusted = remainingOffsetsAfterRowResize(
-        rows.map(currentTransformY),
-        resizedIndex,
-        delta,
+        currentOffsets,
+        rows.map((row) => deltas.get(row) ?? 0),
       );
-      const shiftSet = new Set(shifted);
-
-      if (flowCleanupTimer !== undefined) {
-        window.clearTimeout(flowCleanupTimer);
-        flowCleanupTimer = undefined;
-      }
-      if (flowPlayFrame !== undefined) {
-        window.cancelAnimationFrame(flowPlayFrame);
-        flowPlayFrame = undefined;
-      }
-      for (const [index, element] of rows.entries()) {
-        if (!shiftSet.has(element)) continue;
-        element.classList.remove("message-enter");
-        element.style.transition = "none";
-        element.style.transform = `translate3d(0, ${adjusted[index] ?? 0}px, 0)`;
-      }
-      flowPending = Array.from(new Set([...shifted, ...flowPending]));
-      playFlow();
-    };
-    const resizeObserver = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const row = entry.target as HTMLElement;
-        if (!row.isConnected) {
-          heldRowHeights.delete(row);
-          continue;
-        }
-        const previous = heldRowHeights.get(row);
-        // The live height is authoritative at callback time: a first-fire race
-        // between the observe call and the row's content could otherwise seed
-        // a stale baseline.
-        const height = row.offsetHeight || entry.contentRect.height;
-        heldRowHeights.set(row, height);
-        if (previous !== undefined) foldResize(row, height - previous);
-      }
+      rows.forEach((row, index) => {
+        const offset = adjusted[index]!;
+        if (Math.abs(offset - currentOffsets[index]!) >= 0.01) playRowShift(row, offset);
+      });
     });
     observeFlowRows = (row) => {
       if (heldRowHeights.has(row)) return;
-      // Seed synchronously from live layout so the first real change measures
-      // the delta against the row's current height, not a first-fire race.
-      heldRowHeights.set(row, row.offsetHeight);
-      resizeObserver.observe(row);
+      heldRowHeights.set(row, row.getBoundingClientRect().height);
+      flowResizeObserver.observe(row, { box: "border-box" });
     };
-    container
-      .querySelectorAll<HTMLElement>(".chat_line")
-      .forEach((row) => observeFlowRows?.(row));
-    onCleanup(() => resizeObserver.disconnect());
+
+    // The bottom-anchored feed keeps its last row pinned while it grows. The
+    // track absorbs that growth as a transform, then glides it away, so any
+    // number of arrivals or late image loads compose into one movement.
+    const trackResizeObserver = new ResizeObserver((entries) => {
+      if (!trackElement) return;
+      const mode = getListMotionMode(props.config);
+      const height =
+        entries[0]?.contentRect.height ??
+        trackElement.getBoundingClientRect().height;
+
+      if (mode !== "track") {
+        // Leaving the mode restores the track's own layout and forgets its
+        // baseline, so re-entering never animates the whole history.
+        observedMode = mode;
+        trackHeight = height;
+        trackReady = false;
+        trackAnimation?.cancel();
+        trackAnimation = undefined;
+        trackElement.style.removeProperty("transform");
+        return;
+      }
+      if (observedMode !== mode) {
+        observedMode = mode;
+        trackHeight = height;
+        trackReady = true;
+        return;
+      }
+
+      const previous = trackHeight;
+      trackHeight = height;
+      if (!trackReady || previous === undefined || prefersReducedMotion()) return;
+      playTrackShift(height - previous);
+    });
+
+    const handleListChange = () => {
+      const rows = Array.from(container.querySelectorAll<HTMLElement>(".chat_line"));
+      const mode = getListMotionMode(props.config);
+      // Seed every motion mode, so switching modes later never treats the
+      // visible history as a fresh batch.
+      if (mode) {
+        for (const row of rows) observeFlowRows?.(row);
+        const newMessages = orderedMessages()
+          .filter((message) => message.restored !== true)
+          .filter((message) => !knownMessageIds.has(message.id));
+        const hadHistory = knownMessageIds.size > 0;
+        for (const message of newMessages) knownMessageIds.add(message.id);
+        if (newMessages.length === 0 || prefersReducedMotion()) return;
+
+        const newIdSet = new Set(newMessages.map((message) => message.id));
+        const newRows = rows.filter((row) => newIdSet.has(row.dataset.id ?? ""));
+        const addedHeight = measureFlowBatch(newRows);
+
+        if (mode === "track") {
+          // The track moves by the height of the batch that just joined it.
+          // ResizeObserver handles later image reflows; the insert itself must
+          // be compensated before the browser paints.
+          if (trackElement) {
+            if (hadHistory && addedHeight >= 0.5) playTrackShift(addedHeight);
+            trackHeight = trackElement.getBoundingClientRect().height;
+          }
+          return;
+        }
+
+        if (usesRowShift(mode) && newMessages.length > 0) {
+          const existing = rows.filter(
+            (row) => row.isConnected && !newIdSet.has(row.dataset.id ?? ""),
+          );
+          const remainingOffsets = existing.map(currentTransformY);
+          // The initial bulk renders as history: nothing was on screen to move.
+          if (addedHeight >= 0.5 && existing.length > 0) {
+            const entryOffset = addedHeight + Math.max(0, ...remainingOffsets);
+            existing.forEach((row, index) => {
+              playRowShift(row, (remainingOffsets[index] ?? 0) + addedHeight);
+            });
+            // Fade lets the row's own opacity animation own the entrance.
+            if (mode === "flow") {
+              for (const row of newRows) playRowShift(row, entryOffset);
+            }
+          }
+        }
+      }
+    };
+
+    listObserver = new MutationObserver(handleListChange);
+    listObserver.observe(container, { childList: true, subtree: true });
+
+    if (trackElement) {
+      trackResizeObserver.observe(trackElement, { box: "border-box" });
+      // onMount runs with the initial batch already laid out: that height is
+      // history, not motion.
+      trackHeight = trackElement.getBoundingClientRect().height;
+      trackReady = getListMotionMode(props.config) === "track";
+    }
+
+    onCleanup(() => {
+      flowResizeObserver.disconnect();
+      trackResizeObserver.disconnect();
+      for (const animation of rowAnimations.values()) animation.cancel();
+      rowAnimations.clear();
+      trackAnimation?.cancel();
+      trackAnimation = undefined;
+    });
   });
 
   onCleanup(() => {
     cleanupImageFallback?.();
-    flowObserver?.disconnect();
-    if (flowPlayFrame !== undefined) {
-      window.cancelAnimationFrame(flowPlayFrame);
-    }
-    if (flowCleanupTimer !== undefined) {
-      window.clearTimeout(flowCleanupTimer);
-    }
+    listObserver?.disconnect();
   });
 
   // Restored history and the initial preview batch arrive as one bulk flush.
@@ -256,34 +271,41 @@ export const ChatMessageList = (props: ChatMessageListProps) => {
 
   return (
     <Show when={props.config && props.service}>
-      <For each={indexedMessages().keys}>
-        {(key) => {
-          const initialMessage = indexedMessages().messages.get(key)!;
-          // Keep the last value until Solid disposes a removed row.
-          const currentMessage = createMemo<TwitchMessage>((previous) =>
-            indexedMessages().messages.get(key) ?? previous, initialMessage);
-          const message = initialMessage;
-          const animateEntry = firstBatchDone && !animatedMessageIds.has(message.id);
-          animatedMessageIds.add(message.id);
-          if (!firstBatchDone && !firstBatchScheduled) {
-            firstBatchScheduled = true;
-            queueMicrotask(() => {
-              firstBatchScheduled = false;
-              firstBatchDone = true;
-            });
-          }
-          return (
-            <ChatMessage
-              message={currentMessage()}
-              config={props.config!}
-              service={props.service!}
-              animationDurationMs={props.animationDurationMs}
-              onExpired={props.onMessageExpired}
-              animateEntry={animateEntry}
-            />
-          );
+      <div
+        class="chat-track"
+        ref={(element) => {
+          trackElement = element;
         }}
-      </For>
+      >
+        <For each={indexedMessages().keys}>
+          {(key) => {
+            const initialMessage = indexedMessages().messages.get(key)!;
+            // Keep the last value until Solid disposes a removed row.
+            const currentMessage = createMemo<TwitchMessage>((previous) =>
+              indexedMessages().messages.get(key) ?? previous, initialMessage);
+            const message = initialMessage;
+            const animateEntry = firstBatchDone && !animatedMessageIds.has(message.id);
+            animatedMessageIds.add(message.id);
+            if (!firstBatchDone && !firstBatchScheduled) {
+              firstBatchScheduled = true;
+              queueMicrotask(() => {
+                firstBatchScheduled = false;
+                firstBatchDone = true;
+              });
+            }
+            return (
+              <ChatMessage
+                message={currentMessage()}
+                config={props.config!}
+                service={props.service!}
+                animationDurationMs={props.animationDurationMs}
+                onExpired={props.onMessageExpired}
+                animateEntry={animateEntry}
+              />
+            );
+          }}
+        </For>
+      </div>
     </Show>
   );
 };

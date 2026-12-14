@@ -10,6 +10,10 @@
 export const CHAT_ANIMATION_MODES = [
   "fade",
   "flow",
+  "reveal",
+  "track",
+  "slide",
+  "slide-right",
   "scroll",
   "none",
 ] as const;
@@ -29,6 +33,9 @@ export interface AnimationOptions {
   duration: number;
   easing: string;
   type: ChatAnimationMode;
+  /** Horizontal and newest-first layouts keep their own order. */
+  horizontal?: boolean;
+  reverseLineOrder?: boolean;
 }
 
 export const MIN_MESSAGE_SPEED = 0;
@@ -57,13 +64,25 @@ export const DEFAULT_ANIMATION_OPTIONS: AnimationOptions = {
   type: "fade",
 };
 export const FLOW_ANIMATION_DURATION = 380;
+export const REVEAL_ANIMATION_DURATION = 320;
+export const TRACK_ANIMATION_DURATION = 420;
+export const LIST_MOTION_EASING = "cubic-bezier(0.16, 1, 0.3, 1)";
 
 export function getMessageEntryAnimationDuration(
   mode: ChatAnimationMode,
 ): number {
-  return mode === "flow"
-    ? FLOW_ANIMATION_DURATION
-    : DEFAULT_ANIMATION_OPTIONS.duration;
+  switch (mode) {
+    case "flow":
+    case "slide":
+    case "slide-right":
+      return FLOW_ANIMATION_DURATION;
+    case "reveal":
+      return REVEAL_ANIMATION_DURATION;
+    case "track":
+      return TRACK_ANIMATION_DURATION;
+    default:
+      return DEFAULT_ANIMATION_OPTIONS.duration;
+  }
 }
 
 export function normalizeChatAnimationMode(
@@ -76,7 +95,18 @@ export function normalizeChatAnimationMode(
 }
 
 export function hasMessageEntryAnimation(mode: ChatAnimationMode): boolean {
-  return mode === "fade" || mode === "flow";
+  return mode === "fade" || mode === "flow" || mode === "reveal" ||
+    mode === "track" || mode === "slide" || mode === "slide-right";
+}
+
+/**
+ * Entry animations the row owns itself. Flow, track and slide already move the
+ * whole feed from the list, so only fade, reveal and the slide entrances start
+ * on the row.
+ */
+export function hasRowEntryAnimation(mode: ChatAnimationMode): boolean {
+  return mode === "fade" || mode === "reveal" ||
+    mode === "slide" || mode === "slide-right";
 }
 
 export function getAnimationScrollBehavior(

@@ -9,25 +9,30 @@ export function getAnimationStyles(options: AnimationOptions): string {
   if (!options.enabled) return "";
 
   const { duration, easing, type } = options;
+  // Row motion stacks the feed from the bottom. Horizontal reels and
+  // newest-first layouts own their order, so they keep the plain container.
+  const bottomAnchored = !options.horizontal && !options.reverseLineOrder;
+  const anchoredRule = bottomAnchored
+    ? `#chat_container.layout-vertical.layout-normal {
+          flex-direction: column-reverse;
+        }`
+    : "";
 
   switch (type) {
     case "fade":
       return `
-        @keyframes fadeIn {
+        @keyframes chatMessageFadeIn {
           from {
             opacity: 0;
-            transform: scale(1, 0.5);
           }
           to {
             opacity: 1;
-            transform: scale(1, 1);
           }
         }
         .message-enter {
-          animation: fadeIn var(--chat-message-enter-duration, ${duration}ms) ${easing} both;
-          transform-origin: center;
-          will-change: transform, opacity;
+          animation: chatMessageFadeIn var(--chat-message-enter-duration, ${duration}ms) ${easing} both;
         }
+        ${anchoredRule}
         @media (prefers-reduced-motion: reduce) {
           .message-enter {
             animation: none;
@@ -36,26 +41,26 @@ export function getAnimationStyles(options: AnimationOptions): string {
       `;
 
     case "flow":
+    case "reveal":
+    case "track":
+    case "slide":
+    case "slide-right":
+      // These modes stack from the bottom so a new message can open space
+      // instead of shoving the feed. Row movement itself is a Web Animation
+      // driven by the list, because it must continue from wherever a previous
+      // message left it.
       return `
-        @keyframes chatFlowEnter {
-          from {
-            translate: 0 var(--chat-flow-entry-shift, 18px);
-          }
-          to {
-            translate: 0 0;
-          }
-        }
-        #chat_container.layout-vertical.layout-normal {
+        ${anchoredRule}
+        ${
+          type === "track" && bottomAnchored
+            ? `#chat_container.layout-vertical.layout-normal > .chat-track {
+          display: flex;
           flex-direction: column-reverse;
-        }
-        #chat_container.layout-vertical.layout-normal .chat_line.message-enter {
-          animation: chatFlowEnter var(--chat-message-enter-duration, ${duration}ms) cubic-bezier(0.16, 1, 0.3, 1) both;
-          will-change: translate;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          #chat_container.layout-vertical.layout-normal .chat_line.message-enter {
-            animation: none;
-          }
+          align-items: flex-start;
+          inline-size: 100%;
+          min-inline-size: 0;
+        }`
+            : ""
         }
       `;
 

@@ -17,7 +17,8 @@ import {
 import { getFontFamily } from "~/styles/chatStyles";
 import { getChatEventStyleVariables } from "~/styles/chatEventStyles";
 import { networkClient } from "~/services/network/networkClient";
-import { hasMessageEntryAnimation } from "~/config/chatAnimation";
+import { hasRowEntryAnimation, LIST_MOTION_EASING } from "~/config/chatAnimation";
+import { getSlideEntryOffset } from "~/components/chat/listMotion";
 import { resolveReadableNickColor } from "~/config/readableColors";
 import { ChatBadges } from "~/components/chat/ChatBadges";
 import { ChatNick } from "~/components/chat/ChatNick";
@@ -142,6 +143,7 @@ export const ChatMessage = (props: ChatMessageProps) => {
   let rootRef: HTMLDivElement | undefined;
   let animationTimer: number | undefined;
   let onEntryAnimationEnd: ((event: AnimationEvent) => void) | undefined;
+  let entryAnimation: Animation | undefined;
 
   const ACTION_PREFIX = "\x01ACTION";
   const ACTION_SUFFIX = "\x01";
@@ -350,27 +352,69 @@ export const ChatMessage = (props: ChatMessageProps) => {
     if (
       props.animateEntry !== false &&
       props.message.restored !== true &&
-      hasMessageEntryAnimation(props.config.animation)
+      hasRowEntryAnimation(props.config.animation)
     ) {
-      rootRef.classList.add("message-enter");
-
-      if (props.config.animation === "flow") {
-        // Smooth "throw from bottom": a CSS @keyframes animation (chatFlowEnter)
-        // slides the new row up from one row-height below its natural position.
-        // Measure synchronously (forces layout) so the animation starts with the
-        // correct shift and never jumps.
-        const height = rootRef.getBoundingClientRect().height || 18;
-        rootRef.style.setProperty("--chat-flow-entry-shift", `${height}px`);
+      if (props.config.animation === "reveal") {
+        // The row owns the space it opens: it grows from zero height while the
+        // bottom-anchored feed keeps every older row in place.
+        const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        const height = rootRef.getBoundingClientRect().height;
+        if (!reduceMotion && height > 0) {
+          rootRef.style.overflow = "hidden";
+          entryAnimation = rootRef.animate(
+            [
+              { height: "0px", opacity: 0 },
+              { height: `${height}px`, opacity: 1 },
+            ],
+            {
+              duration: props.animationDurationMs,
+              easing: LIST_MOTION_EASING,
+              fill: "both",
+            },
+          );
+          entryAnimation.onfinish = () => {
+            entryAnimation?.cancel();
+            entryAnimation = undefined;
+            rootRef?.style.removeProperty("overflow");
+          };
+        }
+        return;
       }
 
-      // One cleanup for both entry animations. Only the flow variant sets the
-      // shift property, and removing a property that was never set is a no-op,
-      // so the two branches do not need their own copies of this.
+      if (
+        props.config.animation === "slide" ||
+        props.config.animation === "slide-right"
+      ) {
+        // Twir-style side entrance: the row fades in while it slides from the
+        // reading edge, and the rest of the feed keeps gliding upward.
+        const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        if (!reduceMotion) {
+          const offset = getSlideEntryOffset(props.config.animation);
+          entryAnimation = rootRef.animate(
+            [
+              { opacity: 0, transform: `translateX(${offset}px)` },
+              { opacity: 1, transform: "translateX(0px)" },
+            ],
+            {
+              duration: props.animationDurationMs,
+              easing: LIST_MOTION_EASING,
+              fill: "both",
+            },
+          );
+          entryAnimation.onfinish = () => {
+            entryAnimation?.cancel();
+            entryAnimation = undefined;
+          };
+        }
+        return;
+      }
+
+      rootRef.classList.add("message-enter");
+
       const clearEntryAnimation = () => {
         const element = rootRef;
         if (!element) return;
         element.classList.remove("message-enter");
-        element.style.removeProperty("--chat-flow-entry-shift");
         element.removeEventListener("animationend", onEntryAnimationEnd!);
         animationTimer = undefined;
       };
@@ -387,6 +431,11 @@ export const ChatMessage = (props: ChatMessageProps) => {
 
   onCleanup(() => {
     if (animationTimer !== undefined) window.clearTimeout(animationTimer);
+    if (entryAnimation) {
+      entryAnimation.cancel();
+      entryAnimation = undefined;
+      rootRef?.style.removeProperty("overflow");
+    }
     if (rootRef && onEntryAnimationEnd) {
       rootRef.removeEventListener("animationend", onEntryAnimationEnd);
     }

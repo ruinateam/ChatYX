@@ -16,17 +16,21 @@ const options = {
 describe("chat animation modes", () => {
   test("generates distinct entry animations", () => {
     const fadeStyles = getAnimationStyles({ ...options, type: "fade" });
-    expect(fadeStyles).toContain("fadeIn");
+    expect(fadeStyles).toContain("chatMessageFadeIn");
+    expect(fadeStyles).not.toMatch(/\b(?:transform|scale|translate):/);
+    expect(fadeStyles).toContain("flex-direction: column-reverse");
     expect(fadeStyles).toContain("prefers-reduced-motion: reduce");
-    const flowStyles = getAnimationStyles({ ...options, type: "flow" });
-    expect(flowStyles).toContain("@keyframes chatFlowEnter");
-    expect(flowStyles).toContain("--chat-flow-entry-shift");
-    expect(flowStyles).toContain("translate: 0 var(--chat-flow-entry-shift, 18px)");
-    expect(flowStyles).toContain("animation: chatFlowEnter");
-    expect(flowStyles).toContain("cubic-bezier(0.16, 1, 0.3, 1)");
-    expect(flowStyles).not.toContain("@keyframes flowIn");
-    expect(flowStyles).not.toContain("scale:");
-    expect(flowStyles).toContain("prefers-reduced-motion: reduce");
+    for (const type of ["flow", "reveal", "track", "slide", "slide-right"] as const) {
+      const styles = getAnimationStyles({ ...options, type });
+      expect(styles).toContain("flex-direction: column-reverse");
+      expect(styles).not.toContain("@keyframes");
+      expect(styles).not.toContain("scale:");
+    }
+    expect(getAnimationStyles({ ...options, type: "track" })).toContain(".chat-track");
+    expect(getAnimationStyles({ ...options, type: "reveal" })).not.toContain(".chat-track");
+    const ownOrder = getAnimationStyles({ ...options, type: "track", horizontal: true, reverseLineOrder: true });
+    expect(ownOrder).not.toContain("column-reverse");
+    expect(ownOrder).not.toContain(".chat-track");
     expect(getAnimationStyles({ ...options, type: "scroll" })).toBe("");
     expect(getAnimationStyles({ ...options, type: "none" })).toBe("");
   });
@@ -40,6 +44,10 @@ describe("chat animation modes", () => {
 
   test("gives flow enough time to read while keeping fade compact", () => {
     expect(getMessageEntryAnimationDuration("flow")).toBe(380);
+    expect(getMessageEntryAnimationDuration("reveal")).toBe(320);
+    expect(getMessageEntryAnimationDuration("track")).toBe(420);
+    expect(getMessageEntryAnimationDuration("slide")).toBe(380);
+    expect(getMessageEntryAnimationDuration("slide-right")).toBe(380);
     expect(getMessageEntryAnimationDuration("fade")).toBe(200);
     expect(getMessageEntryAnimationDuration("none")).toBe(200);
   });

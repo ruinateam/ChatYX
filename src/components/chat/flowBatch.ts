@@ -1,28 +1,27 @@
-export function prepareFlowBatch(rows: HTMLElement[], remainingOffset = 0): number {
-  const total = rows.reduce(
-    (sum, row) => sum + (row.offsetHeight || row.getBoundingClientRect().height),
+/**
+ * The height a batch of new rows adds to the bottom-anchored feed. Every row
+ * already on screen must glide up by exactly this distance, and every new row
+ * starts below its resting place by the same amount.
+ */
+export function measureFlowBatch(rows: HTMLElement[]): number {
+  return rows.reduce(
+    (sum, row) => sum + row.getBoundingClientRect().height,
     0,
   );
-  for (const row of rows) {
-    if (row.classList.contains("message-enter")) {
-      row.style.setProperty("--chat-flow-entry-shift", `${total + remainingOffset}px`);
-    }
-  }
-  return total;
 }
 
 /**
- * A late badge/emote load reflows a row while the entrance shift is still
- * running. Rows positioned after the resized row moved by `delta` the instant
- * the layout was computed, so their held offsets must absorb the same delta:
- * folding it in before the paint keeps the frame continuous.
+ * The stack is bottom-anchored. Each row moves by the sum of the height
+ * changes below it, so absorb that sum into its current animation offset.
  */
 export function remainingOffsetsAfterRowResize(
   remainingOffsets: number[],
-  resizedIndex: number,
-  delta: number,
+  heightDeltas: number[],
 ): number[] {
-  return remainingOffsets.map((offset, index) =>
-    index > resizedIndex ? offset + delta : offset,
-  );
+  let shift = 0;
+  return remainingOffsets.map((offset, index) => {
+    const adjusted = offset + shift;
+    shift += heightDeltas[index] ?? 0;
+    return adjusted;
+  });
 }
