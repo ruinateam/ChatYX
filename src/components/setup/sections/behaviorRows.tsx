@@ -53,6 +53,10 @@ export function createBehaviorRows(source: BehaviorRowsSource): ControlRow[] {
         >
           <option value="fade">{t("setup.fadeIn")}</option>
           <option value="flow">{t("setup.smoothFlow")}</option>
+          <option value="reveal">{t("setup.revealSpace")}</option>
+          <option value="track">{t("setup.trackMotion")}</option>
+          <option value="slide">{t("setup.slideInLeft")}</option>
+          <option value="slide-right">{t("setup.slideInRight")}</option>
           <option value="scroll">{t("setup.smoothScroll")}</option>
           <option value="none">{t("setup.noAnimation")}</option>
         </SetupSelect>

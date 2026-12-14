@@ -45,7 +45,7 @@ kickws=ws://localhost:9905
 | `st` | Stroke |
 | `strokecolor` | Цвет обводки текста, `#rrggbb` (по умолчанию `#000000`) |
 | `fd` | Fade в секундах |
-| `an` | Режим анимации |
+| `an` | Режим анимации: `fade`, `flow`, `reveal`, `track`, `slide`, `slide-right`, `scroll` или `none` |
 | `ms` | Скорость анимации сообщений |
 | `es` | Масштаб эмоутов |
 | `gifs` | Показывать GIF |
