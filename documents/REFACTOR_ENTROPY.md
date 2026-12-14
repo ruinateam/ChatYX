@@ -226,6 +226,7 @@ functions, four `isTwitchUserId` copies and four `isRecord` copies.
 | 22 | `917dd0a` refactor(chat): remove dead presentation flag and reuse isRecord | full check |
 | 23 | `08b7807` refactor(storage): include the templates key in the storage registry | full check |
 | 24 | `28a6d30` refactor(chat): type the emote map and snapshot | lint, typecheck, 532 tests, build |
+| 25 | `95764ec` refactor(chat): type presentation emote lookups | lint, typecheck, 532 tests, build |
 
 Final verification for this record: `bun run check` — lint 0 warnings/0 errors,
 typecheck 0 (app, node, tests, youtube service), 532 tests pass, build ok.
