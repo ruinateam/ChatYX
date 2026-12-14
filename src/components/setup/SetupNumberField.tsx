@@ -2,6 +2,7 @@ import { NumberField } from "@kobalte/core/number-field";
 import { Slider } from "~/components/ui/slider";
 import { cn } from "~/lib/utils";
 import { t } from "~/i18n";
+import { clamp } from "~/utils/clamp";
 
 type SetupNumberFieldProps = {
   value: string;
@@ -16,10 +17,6 @@ type SetupNumberFieldProps = {
 function parseNumber(value: string, fallback: number): number {
   const parsed = Number.parseFloat(value);
   return Number.isFinite(parsed) ? parsed : fallback;
-}
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(Math.max(value, min), max);
 }
 
 export function SetupNumberField(props: SetupNumberFieldProps) {

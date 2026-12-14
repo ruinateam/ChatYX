@@ -1,8 +1,5 @@
 import type { ChatConfig } from "~/config/chatUrlParams";
-
-function clamp(value: number, min: number, max: number) {
-  return Math.min(Math.max(value, min), max);
-}
+import { clamp } from "~/utils/clamp";
 
 function hexToRgb(hex: string): string {
   const normalized = hex.trim().replace(/^#/, "");

@@ -12,6 +12,8 @@
  *   requested contrast ratio, preserving hue/chroma as far as possible.
  * - `hsl-loop` and `rgb-loop` are the historical BTTV-style loops.
  */
+import { clamp } from "~/utils/clamp";
+
 export type ReadableColorMode =
   | "none"
   | "unchanged"
@@ -70,10 +72,6 @@ export function normalizeReadableColorContrast(value: unknown): number {
     MIN_READABLE_COLOR_CONTRAST,
     MAX_READABLE_COLOR_CONTRAST,
   );
-}
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(Math.max(value, min), max);
 }
 
 function parseChannel(raw: string): number | null {
