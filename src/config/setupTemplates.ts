@@ -4,9 +4,10 @@ import { DEFAULT_EVENT_COLORS } from "./eventColors";
 import type { SetupImportPatch } from "./setupImport";
 import {
   getSetupStorage,
+  SETUP_STORAGE_KEYS,
 } from "../services/storage/setupStorage";
 
-const STORAGE_KEY = "chatyx.setup.templates.v1";
+const STORAGE_KEY = SETUP_STORAGE_KEYS.templates;
 const STORAGE_VERSION = 1;
 
 type VisualSettingKey =

@@ -30,6 +30,7 @@ test("stored setup keys keep their public names", () => {
     twitchChannel: "chatyx.setup.twitchChannel",
     previewStageBackdrop: "chatyx.setup.previewStageBackdrop",
     previewStageColor: "chatyx.setup.previewStageColor",
+    templates: "chatyx.setup.templates.v1",
   });
 });
 

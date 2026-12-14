@@ -20,6 +20,7 @@ export const SETUP_STORAGE_KEYS = {
   twitchChannel: "chatyx.setup.twitchChannel",
   previewStageBackdrop: "chatyx.setup.previewStageBackdrop",
   previewStageColor: "chatyx.setup.previewStageColor",
+  templates: "chatyx.setup.templates.v1",
 } as const;
 
 /** Returns the browser storage, or null when it is missing or blocked. */
