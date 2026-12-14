@@ -6,7 +6,7 @@
  * single definition. Login normalization itself lives in `./logins`.
  */
 import { TWITCH_GQL_ENDPOINT, TWITCH_WEB_CLIENT_ID } from "~/config/twitch";
-import { fetchJsonWithTimeout } from "~/services/network/fetchJsonWithTimeout";
+import { networkClient } from "~/services/network/networkClient";
 
 export type BotProfile = {
   login: string;
@@ -21,29 +21,31 @@ export async function loadTwitchBotProfiles(logins: string[]): Promise<BotProfil
   if (logins.length === 0) return [];
 
   try {
-    const payload = await fetchJsonWithTimeout(
+    const payload = await networkClient.requestJson(
       TWITCH_GQL_ENDPOINT,
       {
-        method: "POST",
-        headers: {
-          "Client-ID": TWITCH_WEB_CLIENT_ID,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          operationName: "ChatYXSetupBotProfiles",
-          query: `
-            query ChatYXSetupBotProfiles($logins: [String!]!) {
-              users(logins: $logins) {
-                login
-                displayName
-                profileImageURL(width: 70)
+        timeoutMs: BOT_PROFILE_TIMEOUT_MS,
+        init: {
+          method: "POST",
+          headers: {
+            "Client-ID": TWITCH_WEB_CLIENT_ID,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            operationName: "ChatYXSetupBotProfiles",
+            query: `
+              query ChatYXSetupBotProfiles($logins: [String!]!) {
+                users(logins: $logins) {
+                  login
+                  displayName
+                  profileImageURL(width: 70)
+                }
               }
-            }
-          `,
-          variables: { logins },
-        }),
+            `,
+            variables: { logins },
+          }),
+        },
       },
-      BOT_PROFILE_TIMEOUT_MS,
     );
 
     const users = (payload as { data?: { users?: unknown[] } })?.data?.users;
@@ -81,10 +83,9 @@ export async function loadKickBotProfiles(logins: string[]): Promise<BotProfile[
   const profiles = await Promise.all(
     logins.map(async (login) => {
       try {
-        const payload = await fetchJsonWithTimeout(
+        const payload = await networkClient.requestJson(
           `https://kick.com/api/v2/channels/${encodeURIComponent(login)}/info`,
-          {},
-          BOT_PROFILE_TIMEOUT_MS,
+          { timeoutMs: BOT_PROFILE_TIMEOUT_MS },
         );
         const channel = payload as {
           slug?: unknown;

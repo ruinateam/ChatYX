@@ -1,3 +1,4 @@
+import { networkClient } from "~/services/network/networkClient";
 import { log, LOG_CATEGORIES } from "~/utils/logger";
 
 const RECENT_MESSAGES_MIRRORS = [
@@ -33,33 +34,22 @@ async function fetchRecentMessagesFromMirror(
   limit: number,
   timeoutMs: number,
 ) {
-  const controller = new AbortController();
-  const timeout = globalThis.setTimeout(() => controller.abort(), timeoutMs);
+  const data = await networkClient.requestJson<RecentMessagesResponse>(
+    buildRecentMessagesUrl(baseUrl, channel, limit),
+    { timeoutMs },
+  );
 
-  try {
-    const response = await fetch(buildRecentMessagesUrl(baseUrl, channel, limit), {
-      signal: controller.signal,
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-
-    const data = (await response.json()) as RecentMessagesResponse;
-    if (data.error || data.error_code) {
-      throw new Error(String(data.error || data.error_code));
-    }
-
-    if (!Array.isArray(data.messages)) {
-      return [];
-    }
-
-    return data.messages.filter(
-      (message): message is string => typeof message === "string",
-    );
-  } finally {
-    globalThis.clearTimeout(timeout);
+  if (data.error || data.error_code) {
+    throw new Error(String(data.error || data.error_code));
   }
+
+  if (!Array.isArray(data.messages)) {
+    return [];
+  }
+
+  return data.messages.filter(
+    (message): message is string => typeof message === "string",
+  );
 }
 
 export async function fetchRecentMessages(

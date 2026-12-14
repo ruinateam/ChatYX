@@ -1,5 +1,4 @@
 import { TWITCH_GQL_ENDPOINT, TWITCH_WEB_CLIENT_ID } from "~/config/twitch";
-import { fetchJsonWithTimeout } from "~/services/network/fetchJsonWithTimeout";
 import { networkClient } from "~/services/network/networkClient";
 import { normalizeLogin } from "./logins";
 
@@ -45,21 +44,23 @@ function uniqueCount(values: Array<string | number | undefined | null>): number 
 }
 
 async function fetchTwitchGql(query: string, variables: Record<string, unknown>) {
-  const payload = await fetchJsonWithTimeout(
+  const payload = await networkClient.requestJson(
     TWITCH_GQL_ENDPOINT,
     {
-      method: "POST",
-      headers: {
-        "Client-ID": TWITCH_WEB_CLIENT_ID,
-        "Content-Type": "application/json",
+      timeoutMs: SUMMARY_TIMEOUT_MS,
+      init: {
+        method: "POST",
+        headers: {
+          "Client-ID": TWITCH_WEB_CLIENT_ID,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          operationName: "ChatYXSetupChannelSummary",
+          query,
+          variables,
+        }),
       },
-      body: JSON.stringify({
-        operationName: "ChatYXSetupChannelSummary",
-        query,
-        variables,
-      }),
     },
-    SUMMARY_TIMEOUT_MS,
   );
 
   return (payload as { data?: unknown })?.data;
@@ -104,19 +105,10 @@ async function loadChannelProfile(login: string): Promise<TwitchChannelProfile |
   }
 
   try {
-    const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 8000);
-    let payload: unknown;
-    try {
-      const response = await networkClient.request(
-        `https://api.ivr.fi/v2/twitch/user?login=${encodeURIComponent(login)}`,
-        { route: "rte", init: { signal: controller.signal } },
-      );
-      if (!response.ok) return null;
-      payload = await response.json();
-    } finally {
-      window.clearTimeout(timeout);
-    }
+    const payload = await networkClient.requestJson(
+      `https://api.ivr.fi/v2/twitch/user?login=${encodeURIComponent(login)}`,
+      { route: "rte", timeoutMs: 8000 },
+    );
     const user = Array.isArray(payload) ? payload[0] : null;
     if (!user || typeof user !== "object") return null;
 
@@ -176,10 +168,9 @@ async function loadTwitchEmoteCount(login: string): Promise<number> {
 
 async function loadSevenTvEmoteCount(channelId: string): Promise<number> {
   try {
-    const data = await fetchJsonWithTimeout(
+    const data = await networkClient.requestJson(
       `https://7tv.io/v3/users/twitch/${encodeURIComponent(channelId)}`,
-      undefined,
-      10000,
+      { timeoutMs: 10000 },
     );
     return countArray((data as any)?.emote_set?.emotes);
   } catch {
@@ -189,10 +180,9 @@ async function loadSevenTvEmoteCount(channelId: string): Promise<number> {
 
 async function loadBttvEmoteCount(channelId: string): Promise<number> {
   try {
-    const data = await fetchJsonWithTimeout(
+    const data = await networkClient.requestJson(
       `https://api.betterttv.net/3/cached/users/twitch/${encodeURIComponent(channelId)}`,
-      undefined,
-      10000,
+      { timeoutMs: 10000 },
     );
     return (
       countArray((data as any)?.channelEmotes) +
@@ -205,10 +195,9 @@ async function loadBttvEmoteCount(channelId: string): Promise<number> {
 
 async function loadFfzEmoteCount(channelId: string): Promise<number> {
   try {
-    const data = await fetchJsonWithTimeout(
+    const data = await networkClient.requestJson(
       `https://api.frankerfacez.com/v1/room/id/${encodeURIComponent(channelId)}`,
-      undefined,
-      10000,
+      { timeoutMs: 10000 },
     );
     const sets = (data as any)?.sets;
     if (!sets || typeof sets !== "object") return 0;
@@ -231,15 +220,13 @@ async function loadRoleCounts(login: string): Promise<TwitchChannelSummary["role
   };
 
   const [modVipResult, foundersResult] = await Promise.allSettled([
-    fetchJsonWithTimeout(
+    networkClient.requestJson(
       `https://api.ivr.fi/v2/twitch/modvip/${encodeURIComponent(login)}`,
-      undefined,
-      10000,
+      { timeoutMs: 10000 },
     ),
-    fetchJsonWithTimeout(
+    networkClient.requestJson(
       `https://api.ivr.fi/v2/twitch/founders/${encodeURIComponent(login)}`,
-      undefined,
-      10000,
+      { timeoutMs: 10000 },
     ),
   ]);
 

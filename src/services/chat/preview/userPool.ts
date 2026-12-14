@@ -1,3 +1,4 @@
+import { networkClient } from "~/services/network/networkClient";
 import { badgeService } from "~/services/badges";
 import { twitchGqlService, type TwitchGqlBadge } from "../twitch/twitchGqlService";
 
@@ -52,23 +53,11 @@ export function parsePreviewChatters(payload: any): PreviewChatters {
   };
 }
 
-function fetchWithTimeout(
-  input: RequestInfo | URL,
-  init?: RequestInit,
-  timeoutMs = PREVIEW_FETCH_TIMEOUT_MS,
-): Promise<Response> {
-  const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
-
-  return fetch(input, { ...init, signal: controller.signal }).finally(() => {
-    window.clearTimeout(timeout);
-  });
-}
-
 async function fetchActiveChatters(channel: string): Promise<PreviewChatters> {
   try {
-    const response = await fetchWithTimeout(
+    const response = await networkClient.requestWithTimeout(
       `https://api.markzynk.com/twitch/chatters/${encodeURIComponent(channel)}`,
+      { timeoutMs: PREVIEW_FETCH_TIMEOUT_MS },
     );
     if (!response.ok) return parsePreviewChatters(null);
 
@@ -87,10 +76,9 @@ async function fetchActiveChatters(channel: string): Promise<PreviewChatters> {
 
 export async function resolveChannelId(channel: string): Promise<string> {
   try {
-    const resp = await fetchWithTimeout(
+    const resp = await networkClient.requestWithTimeout(
       `https://api.ivr.fi/v2/twitch/user?login=${encodeURIComponent(channel)}`,
-      undefined,
-      8000,
+      { timeoutMs: 8000 },
     );
     if (resp.ok) {
       const data = await resp.json();
@@ -148,11 +136,13 @@ export async function fetchChannelUsers(
   try {
     const [modvipResult, foundersResult, leaderboardResult, chattersResult] =
       await Promise.allSettled([
-        fetchWithTimeout(
+        networkClient.requestWithTimeout(
           `https://api.ivr.fi/v2/twitch/modvip/${encodeURIComponent(channel)}`,
+          { timeoutMs: PREVIEW_FETCH_TIMEOUT_MS },
         ),
-        fetchWithTimeout(
+        networkClient.requestWithTimeout(
           `https://api.ivr.fi/v2/twitch/founders/${encodeURIComponent(channel)}`,
+          { timeoutMs: PREVIEW_FETCH_TIMEOUT_MS },
         ),
         twitchGqlService.loadChannelLeaderboardUsers(channelId),
         fetchActiveChatters(channel),
@@ -241,7 +231,7 @@ export async function fetchChannelUsers(
   const [channelBadgesResult, ...colorResults] = await Promise.allSettled([
     twitchGqlService.loadBadgeSets(channelId),
     ...loginChunks.map((chunk) =>
-      fetchWithTimeout(`https://api.ivr.fi/v2/twitch/user?login=${encodeURIComponent(chunk)}`),
+      networkClient.requestWithTimeout(`https://api.ivr.fi/v2/twitch/user?login=${encodeURIComponent(chunk)}`, { timeoutMs: PREVIEW_FETCH_TIMEOUT_MS }),
     ),
   ]);
 
