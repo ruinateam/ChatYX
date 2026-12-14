@@ -4,7 +4,7 @@ import { SEVEN_TV_API } from "~/config/providerEndpoints";
 import { emoteService } from "./assets/emoteService";
 import type { Emote } from "./assets/emoteService";
 import { badgeService, type Badge } from "../badges/badgeService";
-import { SevenTVPaintService, type Paint } from "./seven-tv/paintService";
+import { generateSevenTVPaintCSS, type Paint } from "./seven-tv/paintService";
 import { sevenTVEventApi } from "./seven-tv/eventApi";
 import type { SevenTVEventApiService } from "./seven-tv/eventApi";
 import { sevenTVCosmeticsService } from "./seven-tv/cosmeticsService";
@@ -84,7 +84,6 @@ export const DEFAULT_CHAT_PRESENTATION_CONFIG: ChatPresentationConfig = {
  */
 export class ChatPresentationService {
   private config: ChatPresentationConfig;
-  private sevenTVPaintService: SevenTVPaintService;
   private eventApiService?: SevenTVEventApiService;
   private botFilterService: BotFilterService;
   private kickBotFilterService: BotFilterService;
@@ -101,7 +100,6 @@ export class ChatPresentationService {
   constructor(config: Partial<ChatPresentationConfig> = {}) {
     this.config = { ...DEFAULT_CHAT_PRESENTATION_CONFIG, ...config };
 
-    this.sevenTVPaintService = new SevenTVPaintService();
     this.botFilterService = new BotFilterService(this.config.botFilter.customBots);
     this.kickBotFilterService = new BotFilterService(this.config.botFilter.kickBots);
     this.youtubeBotFilterService = new BotFilterService(this.config.botFilter.youtubeBots);
@@ -367,7 +365,7 @@ export class ChatPresentationService {
 
     if (this.config.features.rtePaints) {
       const rtePaint = this.rtePaints.get(userId) ?? this.rtePaints.get(username.toLowerCase());
-      if (rtePaint) return this.sevenTVPaintService.generatePaintCSS(rtePaint);
+      if (rtePaint) return generateSevenTVPaintCSS(rtePaint);
     }
 
     if (username) {
@@ -383,10 +381,7 @@ export class ChatPresentationService {
       }
     }
 
-    const paint = this.sevenTVPaintService.getPaint(userId);
-    if (!paint) return null;
-
-    return this.sevenTVPaintService.generatePaintCSS(paint);
+    return null;
   }
 
   clearPaintCache(): void {

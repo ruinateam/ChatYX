@@ -11,7 +11,6 @@ export { emoteService } from "./assets/emoteService";
 export type { Emote } from "./assets/emoteService";
 export { chatModerationService } from "./chatModerationService";
 export { mentionStyleService } from "./mentionStyleService";
-export { SevenTVPaintService, sevenTVPaintService } from "./seven-tv/paintService";
 export { sevenTVEventApi } from "./seven-tv/eventApi";
 export type { SevenTVEventApiService } from "./seven-tv/eventApi";
 export { TwitchService } from "./twitch/twitchService";
