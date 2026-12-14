@@ -97,6 +97,12 @@ export class SevenTVEventApiService {
   private reconnectTimeout: NodeJS.Timeout | null = null;
   private intentionallyDisconnected = false;
   private suppressCloseReconnectFor: WebSocket | null = null;
+  /**
+   * Bumped by every `connect()` and `disconnect()`. A connect that started
+   * under an older token returns before it configures or opens a socket, so a
+   * late completion cannot attach to the next owner's connection.
+   */
+  private connectionGeneration = 0;
   private channelId: string = "";
   private channelUserId: string = ""; // 7TV user ID of the streamer
   private channelEmoteSetId: string = "";
@@ -114,6 +120,7 @@ export class SevenTVEventApiService {
   constructor() {}
 
   public async connect(channelId: string, onEvent: EventCallback) {
+    const generation = ++this.connectionGeneration;
     this.intentionallyDisconnected = false;
     if (this.reconnectTimeout) {
       clearTimeout(this.reconnectTimeout);
@@ -135,11 +142,13 @@ export class SevenTVEventApiService {
         SEVEN_TV_API.twitchUser(channelId),
         { route: "rte", init: { signal: controller.signal } },
       );
+      if (generation !== this.connectionGeneration) return;
       if (!response.ok) {
         throw new Error(`7TV channel data HTTP ${response.status}`);
       }
 
       const data = await response.json();
+      if (generation !== this.connectionGeneration) return;
       // data.user.id is the 7TV user ID, data.id might be connection ID
       this.channelUserId = data.user?.id || data.id || "";
       this.channelEmoteSetId = data.emote_set?.id || "";
@@ -154,6 +163,8 @@ export class SevenTVEventApiService {
     } finally {
       window.clearTimeout(timeout);
     }
+
+    if (generation !== this.connectionGeneration) return;
 
     // Entitlement events carry only a cosmetic ID, so the definitions have to
     // be loaded separately. Badges are a small catalog; paints are fetched on
@@ -654,6 +665,7 @@ export class SevenTVEventApiService {
   }
 
   public disconnect() {
+    this.connectionGeneration += 1;
     this.intentionallyDisconnected = true;
     if (this.reconnectTimeout) {
       clearTimeout(this.reconnectTimeout);

@@ -159,9 +159,9 @@ export class ChatFeatureIntegrationService {
       });
 
       if (!this.generation.isCurrent(generation)) {
-        // destroy() already disconnected; a connect that completed afterwards
-        // must not leave a live socket or start publishing to the old owner.
-        sevenTVEventApi.disconnect();
+        // destroy() already disconnected this connection. The socket service
+        // is generation-scoped, so a late completion cannot attach itself to a
+        // newer owner; never disconnect the singleton from here.
         return;
       }
 

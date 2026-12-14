@@ -390,7 +390,7 @@ describe("chat feature integration teardown", () => {
     }
   });
 
-  test("a 7TV connect that resolves after destroy is disconnected again", async () => {
+  test("a 7TV connect that resolves after destroy does not touch the singleton", async () => {
     const service = new ChatFeatureIntegrationService({
       showFFZAPBadges: false,
       showBTTVBadges: false,
@@ -425,7 +425,9 @@ describe("chat feature integration teardown", () => {
       resolveConnect();
       await initialization;
 
-      expect(disconnects).toBe(2);
+      // destroy() disconnects its own connection; the late completion must not
+      // disconnect the singleton, which a newer owner may already be using.
+      expect(disconnects).toBe(1);
     } finally {
       sevenTVEventApi.connect = originalConnect;
       sevenTVEventApi.disconnect = originalDisconnect;
