@@ -2,6 +2,7 @@ import { log, LOG_CATEGORIES } from "~/utils/logger";
 import { FALLBACK_APIS, TWITCH_CONFIG } from "~/config/twitch";
 import { fetchTwitchWithFallback } from "~/services/network/twitchApiFallback";
 import { networkClient } from "../../network/networkClient";
+import { GenerationGate } from "~/utils/generation";
 
 // Сервис для загрузки эмодзи из 7TV, FFZ, BTTV
 
@@ -51,7 +52,7 @@ class EmoteService {
    * arrives after `reset()` (or after the 7TV visibility changed) cannot
    * repopulate a store the next runtime owns.
    */
-  private generation = 0;
+  private readonly generation = new GenerationGate();
 
   /**
    * Drops every cached emote and the load bookkeeping, so a runtime that starts
@@ -60,7 +61,7 @@ class EmoteService {
    * lets a stale channel survive a restart.
    */
   reset(): void {
-    this.generation += 1;
+    this.generation.bump();
     this.emoteData = { emotes: {}, channelEmotes: {}, personalEmotes: {} };
     this.currentChannelId = "";
     this.currentChannelName = "";
@@ -71,9 +72,6 @@ class EmoteService {
     this.loaded7tvVisibility = null;
   }
 
-  private isCurrentGeneration(generation: number): boolean {
-    return generation === this.generation;
-  }
 
   async loadEmotes(
     channelId: string,
@@ -200,7 +198,7 @@ class EmoteService {
 
   private async loadGlobalEmotes(): Promise<void> {
     if (this.globalEmotesLoaded) return;
-    const generation = this.generation;
+    const generation = this.generation.capture();
 
     await Promise.all([
       this.load7TVGlobalEmotes(),
@@ -208,14 +206,14 @@ class EmoteService {
       this.loadBTTVGlobalEmotes(),
     ]);
 
-    if (!this.isCurrentGeneration(generation)) return;
+    if (!this.generation.isCurrent(generation)) return;
     this.globalEmotesLoaded = true;
   }
 
   private clearSevenTVEmotes(): void {
     // The 7TV visibility filter changed, so responses already in flight carry
     // the wrong filter and must not be committed.
-    this.generation += 1;
+    this.generation.bump();
     for (const [name, emote] of Object.entries(this.emoteData.emotes)) {
       if (emote.source === "7tv") {
         delete this.emoteData.emotes[name];
@@ -247,7 +245,7 @@ class EmoteService {
     channelId: string,
     emoteSetId?: string,
   ): Promise<void> {
-    const generation = this.generation;
+    const generation = this.generation.capture();
     try {
       // Канальные 7TV эмодзи - use specific set ID if provided to avoid race conditions
       if (emoteSetId) {
@@ -255,10 +253,10 @@ class EmoteService {
           `https://7tv.io/v3/emote-sets/${emoteSetId}`,
           { route: "rte" },
         );
-        if (!this.isCurrentGeneration(generation)) return;
+        if (!this.generation.isCurrent(generation)) return;
         if (setResponse.ok) {
           const setData = await setResponse.json();
-          if (!this.isCurrentGeneration(generation)) return;
+          if (!this.generation.isCurrent(generation)) return;
 
           if (setData.emotes) {
             setData.emotes.forEach((emoteWithMeta: any) => {
@@ -287,10 +285,10 @@ class EmoteService {
           `https://7tv.io/v3/users/twitch/${channelId}`,
           { route: "rte" },
         );
-        if (!this.isCurrentGeneration(generation)) return;
+        if (!this.generation.isCurrent(generation)) return;
         if (channelResponse.ok) {
           const channelData = await channelResponse.json();
-          if (!this.isCurrentGeneration(generation)) return;
+          if (!this.generation.isCurrent(generation)) return;
 
           if (channelData.emote_set && channelData.emote_set.emotes) {
             channelData.emote_set.emotes.forEach((emoteWithMeta: any) => {
@@ -316,13 +314,13 @@ class EmoteService {
   }
 
   private async load7TVGlobalEmotes(): Promise<void> {
-    const generation = this.generation;
+    const generation = this.generation.capture();
     try {
       const globalResponse = await networkClient.request("https://7tv.io/v3/emote-sets/global", { route: "rte" });
-      if (!this.isCurrentGeneration(generation)) return;
+      if (!this.generation.isCurrent(generation)) return;
       if (!globalResponse.ok) return;
       const globalData = await globalResponse.json();
-      if (!this.isCurrentGeneration(generation)) return;
+      if (!this.generation.isCurrent(generation)) return;
 
       if (globalData.emotes) {
         globalData.emotes.forEach((emoteWithMeta: any) => {
@@ -359,16 +357,16 @@ class EmoteService {
     channelId?: string,
     isGlobal = false,
   ): Promise<void> {
-    const generation = this.generation;
+    const generation = this.generation.capture();
     try {
       const response = await networkClient.request(
         "https://api.betterttv.net/3/cached/frankerfacez/" + endpoint,
         { route: "rte" },
       );
-      if (!this.isCurrentGeneration(generation)) return;
+      if (!this.generation.isCurrent(generation)) return;
       if (!response.ok) return;
       const data = await response.json();
-      if (!this.isCurrentGeneration(generation)) return;
+      if (!this.generation.isCurrent(generation)) return;
 
       data.forEach((emote: any) => {
         const imageUrl =
@@ -424,16 +422,16 @@ class EmoteService {
     channelId?: string,
     isGlobal = false,
   ): Promise<void> {
-    const generation = this.generation;
+    const generation = this.generation.capture();
     try {
       const response = await networkClient.request(
         "https://api.betterttv.net/3/cached/" + endpoint,
         { route: "rte" },
       );
-      if (!this.isCurrentGeneration(generation)) return;
+      if (!this.generation.isCurrent(generation)) return;
       if (!response.ok) return;
       let data = await response.json();
-      if (!this.isCurrentGeneration(generation)) return;
+      if (!this.generation.isCurrent(generation)) return;
 
       if (!Array.isArray(data)) {
         data = data.channelEmotes.concat(data.sharedEmotes);
@@ -497,18 +495,18 @@ class EmoteService {
   }
 
   private async loadCheerEmotes(channelId: string): Promise<void> {
-    const generation = this.generation;
+    const generation = this.generation.capture();
     try {
       // Cheermotes доступны только через локальный API (требуется OAuth)
       const response = await fetchTwitchWithFallback(
         `${TWITCH_CONFIG.API_BASE_URL}/bits/cheermotes?broadcaster_id=${encodeURIComponent(channelId)}`,
         FALLBACK_APIS.cheermotes, // null - нет публичного API
       );
-      if (!this.isCurrentGeneration(generation)) return;
+      if (!this.generation.isCurrent(generation)) return;
 
       if (response.ok) {
         const data = await response.json();
-        if (!this.isCurrentGeneration(generation)) return;
+        if (!this.generation.isCurrent(generation)) return;
 
         if (data.data) {
           data.data.forEach((action: any) => {
@@ -530,7 +528,7 @@ class EmoteService {
       }
     } catch (error) {
       log.error(LOG_CATEGORIES.EMOTES, "Failed to load cheer emotes", error);
-      if (!this.isCurrentGeneration(generation)) return;
+      if (!this.generation.isCurrent(generation)) return;
       // Fallback: добавляем несколько базовых Cheer эмоутов для тестирования
       const fallbackEmotes = [
         {

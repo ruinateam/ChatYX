@@ -4,6 +4,7 @@
  */
 
 import { log, LOG_CATEGORIES } from "../../utils/logger";
+import { GenerationGate } from "~/utils/generation";
 
 // Services
 import { bitsService } from "./assets/bitsService";
@@ -55,7 +56,7 @@ export class ChatFeatureIntegrationService {
    * its awaits when the service was destroyed in the meantime, so a torn-down
    * integration cannot mark itself initialized and block the next runtime.
    */
-  private generation = 0;
+  private readonly generation = new GenerationGate();
 
   constructor(options: Partial<ChatFeatureIntegrationOptions> = {}) {
     this.options = {
@@ -83,7 +84,7 @@ export class ChatFeatureIntegrationService {
 
     log.info(LOG_CATEGORIES.INTEGRATION, "Initializing Chat feature integration...");
 
-    const generation = this.generation;
+    const generation = this.generation.capture();
     try {
       await Promise.all([
         this.options.showFFZAPBadges
@@ -111,13 +112,13 @@ export class ChatFeatureIntegrationService {
             log.error(LOG_CATEGORIES.INTEGRATION, "Failed to load bits service", err),
           );
       }
-      if (!this.isCurrentGeneration(generation)) return;
+      if (!this.generation.isCurrent(generation)) return;
 
       if (this.options.enable7TVEventAPI) {
         await this.connect7TVEventAPI(channelId, onSevenTvEvent, {
           scheduleRetry: true,
         });
-        if (!this.isCurrentGeneration(generation)) return;
+        if (!this.generation.isCurrent(generation)) return;
       }
 
       this.initialized = true;
@@ -195,16 +196,13 @@ export class ChatFeatureIntegrationService {
     this.sevenTvRetryTimer = null;
   }
 
-  private isCurrentGeneration(generation: number): boolean {
-    return generation === this.generation;
-  }
 
   setOptions(options: Partial<ChatFeatureIntegrationOptions>): void {
     this.options = { ...this.options, ...options };
   }
 
   destroy(): void {
-    this.generation += 1;
+    this.generation.bump();
     this.clearSevenTvRetryTimer();
     sevenTVEventApi.disconnect();
     this.initialized = false;
