@@ -1,5 +1,6 @@
 import { emoteService } from "../assets/emoteService";
 import { networkClient } from "../../network/networkClient";
+import { createSevenTVBadgeUrl, parseSevenTVCosmeticCatalog } from "./cosmeticCatalog";
 import { log, LOG_CATEGORIES } from "~/utils/logger";
 
 // 7TV EventAPI v3 WebSocket service for real-time updates
@@ -99,6 +100,8 @@ export class SevenTVEventApiService {
   private channelUserId: string = ""; // 7TV user ID of the streamer
   private channelEmoteSetId: string = "";
   private onEventCallback: EventCallback | null = null;
+  private badgeCatalogLoaded = false;
+  private requestedCosmetics = new Set<string>();
 
   public cosmetics: Map<string, any> = new Map();
   public userCosmetics: Map<string, string[]> = new Map();
@@ -151,7 +154,63 @@ export class SevenTVEventApiService {
       window.clearTimeout(timeout);
     }
 
+    // Entitlement events carry only a cosmetic ID, so the definitions have to
+    // be loaded separately. Badges are a small catalog; paints are fetched on
+    // demand because the full paint catalog is several megabytes.
+    void this.loadCosmeticCatalog();
     this.connectWs();
+  }
+
+  /**
+   * Fills the cosmetic catalog with 7TV definitions. Without this, a user's
+   * entitlement is dropped whenever its `cosmetic.create` event was not
+   * broadcast during this session. Passing IDs fetches just those cosmetics.
+   */
+  private async loadCosmeticCatalog(ids?: string[]): Promise<void> {
+    if (!ids && this.badgeCatalogLoaded) return;
+
+    const list = ids?.filter((id) => /^[0-9A-Z]{26}$/.test(id)) ?? [];
+    if (ids && list.length === 0) return;
+    const pending = list.filter((id) => !this.cosmetics.has(id) && !this.requestedCosmetics.has(id));
+    if (ids && pending.length === 0) return;
+    for (const id of pending) this.requestedCosmetics.add(id);
+
+    try {
+      const response = await networkClient.request("https://7tv.io/v3/gql", {
+        route: "rte",
+        init: {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(
+            list.length
+              ? {
+                  query: "query GetCosmetics($list: [ObjectID!]) { cosmetics(list: $list) { badges { id name host { url } } paints { id name function color angle repeat shape image_url stops { at color } shadows { x_offset y_offset radius color } } } }",
+                  variables: { list },
+                }
+              : {
+                  query: "query GetBadgeCatalog { cosmetics { badges { id name host { url } } } }",
+                },
+          ),
+        },
+      });
+      if (!response.ok) {
+        for (const id of pending) this.requestedCosmetics.delete(id);
+        log.warn(LOG_CATEGORIES.SEVENTV_API, `7TV cosmetic catalog HTTP ${response.status}`);
+        return;
+      }
+
+      const catalog = parseSevenTVCosmeticCatalog(await response.json());
+      for (const badge of catalog.badges) {
+        this.cosmetics.set(badge.id, { ...badge.data, _kind: "BADGE" });
+      }
+      for (const paint of catalog.paints) {
+        this.cosmetics.set(paint.id, { ...paint.data, _kind: "PAINT" });
+      }
+      if (!ids) this.badgeCatalogLoaded = true;
+    } catch (error) {
+      for (const id of pending) this.requestedCosmetics.delete(id);
+      log.error(LOG_CATEGORIES.SEVENTV_API, "Failed to load 7TV cosmetic catalog", error);
+    }
   }
 
   private connectWs() {
@@ -459,6 +518,7 @@ export class SevenTVEventApiService {
         const obj = data.body.object;
         if (obj && (obj.kind === "PAINT" || obj.kind === "BADGE")) {
           this.cosmetics.delete(obj.id);
+          this.requestedCosmetics.delete(obj.id);
         }
         break;
       }
@@ -485,6 +545,9 @@ export class SevenTVEventApiService {
             if (!badges.includes(obj.ref_id)) {
               badges.push(obj.ref_id);
             }
+            if (!this.cosmetics.has(obj.ref_id)) {
+              void this.loadCosmeticCatalog([obj.ref_id]);
+            }
             break;
           }
 
@@ -495,6 +558,9 @@ export class SevenTVEventApiService {
             const paints = this.userCosmetics.get(username)!;
             if (!paints.includes(obj.ref_id)) {
               paints.push(obj.ref_id);
+            }
+            if (!this.cosmetics.has(obj.ref_id)) {
+              void this.loadCosmeticCatalog([obj.ref_id]);
             }
             break;
           }
@@ -605,10 +671,13 @@ export class SevenTVEventApiService {
 
     for (const id of cosmeticIds) {
       const cosmetic = this.cosmetics.get(id);
+      if (!cosmetic) {
+        void this.loadCosmeticCatalog([id]);
+        continue;
+      }
 
       if (
-        cosmetic &&
-        (cosmetic._kind === "BADGE" || cosmetic.kind === "BADGE")
+        cosmetic._kind === "BADGE" || cosmetic.kind === "BADGE"
       ) {
         if (!cosmetic.host || !cosmetic.host.url) {
           continue;
@@ -618,7 +687,7 @@ export class SevenTVEventApiService {
           source: "7tv",
           id: id,
           title: cosmetic.tooltip || cosmetic.name || "7TV Badge",
-          url: "https:" + cosmetic.host.url + "/3x",
+          url: createSevenTVBadgeUrl(cosmetic.host.url),
         });
       }
     }
@@ -634,7 +703,11 @@ export class SevenTVEventApiService {
 
     for (const id of cosmeticIds) {
       const cosmetic = this.cosmetics.get(id);
-      if (cosmetic && cosmetic._kind === "PAINT") {
+      if (!cosmetic) {
+        void this.loadCosmeticCatalog([id]);
+        continue;
+      }
+      if (cosmetic._kind === "PAINT") {
         return cosmetic;
       }
     }
