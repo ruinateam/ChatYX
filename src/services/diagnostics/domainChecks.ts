@@ -1,4 +1,9 @@
 import { canRouteThroughRte } from "~/services/network/networkClient";
+import {
+  FALLBACK_APIS,
+  TWITCH_GQL_ENDPOINT,
+  TWITCH_WEB_CLIENT_ID,
+} from "~/config/twitch";
 
 export type DomainCheckState = "checking" | "ok" | "slow" | "error";
 
@@ -21,8 +26,6 @@ export type DomainCheckResult = {
 export const DOMAIN_CHECK_TIMEOUT_MS = 8000;
 export const DOMAIN_CHECK_SLOW_MS = 1000;
 
-const TWITCH_GQL_CLIENT_ID =
-  import.meta.env.VITE_TWITCH_GQL_CLIENT_ID || "kimne78kx3ncx6brgo4mv6wki5h1ko";
 const GET_ID_FROM_LOGIN_HASH =
   "94e82a7b1e3c21e186daa73ee2afc4b8f23bade1fbbff6fe8ac133f50a2f58ca";
 
@@ -30,7 +33,7 @@ function twitchProbeInit(): RequestInit {
   return {
     method: "POST",
     headers: {
-      "Client-ID": TWITCH_GQL_CLIENT_ID,
+      "Client-ID": TWITCH_WEB_CLIENT_ID,
       "Content-Type": "text/plain;charset=UTF-8",
     },
     body: JSON.stringify([
@@ -51,11 +54,11 @@ export function getDomainChecks(
 ): DomainCheckDefinition[] {
   return [
     { id: "chatyx", label: "ChatYX", url: `${origin}/` },
-    { id: "twitch", label: "Twitch GQL", url: "https://gql.twitch.tv/gql", init: twitchProbeInit() },
+    { id: "twitch", label: "Twitch GQL", url: TWITCH_GQL_ENDPOINT, init: twitchProbeInit() },
     { id: "seven-tv", label: "7TV API", url: "https://7tv.io/v3/emote-sets/global?limit=1" },
     { id: "bttv", label: "BetterTTV API", url: "https://api.betterttv.net/3/cached/emotes/global" },
     { id: "ffz", label: "FrankerFaceZ API", url: "https://api.frankerfacez.com/v1/set/global" },
-    { id: "ivr", label: "IVR API", url: "https://api.ivr.fi/v2/twitch/user?login=twitch" },
+    { id: "ivr", label: "IVR API", url: FALLBACK_APIS.user_info("twitch") },
     { id: "youtube", label: "YouTube bridge", url: "https://ytwss.ruina.team/health" },
     { id: "chatterino", label: "Chatterino API", url: "https://api.chatterino.com/badges" },
     { id: "homies-1", label: "Homies API 1", url: "https://itzalex.github.io/badges" },

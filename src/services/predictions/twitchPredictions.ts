@@ -1,3 +1,4 @@
+import { TWITCH_GQL_ENDPOINT, TWITCH_WEB_CLIENT_ID } from "~/config/twitch";
 export type TwitchPredictionStatus =
   | "ACTIVE"
   | "LOCKED"
@@ -50,10 +51,8 @@ export type TwitchPredictionsClient = {
   refresh: () => Promise<void>;
 };
 
-const TWITCH_GQL_ENDPOINT = "https://gql.twitch.tv/gql#origin=twilight";
 const TWITCH_HERMES_ENDPOINT = "wss://hermes.twitch.tv/v1";
-const TWITCH_WEB_CLIENT_ID =
-  import.meta.env.VITE_TWITCH_GQL_CLIENT_ID || "kimne78kx3ncx6brgo4mv6wki5h1ko";
+const TWITCH_GQL_TWILIGHT_ENDPOINT = `${TWITCH_GQL_ENDPOINT}#origin=twilight`;
 const TWITCH_CLIENT_VERSION =
   import.meta.env.VITE_TWITCH_CLIENT_VERSION ||
   "b140f146-2632-41e8-a374-5b41520ac27e";
@@ -109,7 +108,7 @@ function parseJson(value: string): unknown | null {
 }
 
 async function fetchTwitchGql(payload: unknown): Promise<unknown> {
-  const response = await fetch(TWITCH_GQL_ENDPOINT, {
+  const response = await fetch(TWITCH_GQL_TWILIGHT_ENDPOINT, {
     method: "POST",
     headers: {
       "Client-ID": TWITCH_WEB_CLIENT_ID,

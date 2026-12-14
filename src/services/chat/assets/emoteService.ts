@@ -1,9 +1,6 @@
 import { log, LOG_CATEGORIES } from "~/utils/logger";
-import {
-  FALLBACK_APIS,
-  fetchWithFallback,
-  TWITCH_CONFIG,
-} from "~/config/twitch";
+import { FALLBACK_APIS, TWITCH_CONFIG } from "~/config/twitch";
+import { fetchTwitchWithFallback } from "~/services/network/twitchApiFallback";
 import { networkClient } from "../../network/networkClient";
 
 // Сервис для загрузки эмодзи из 7TV, FFZ, BTTV
@@ -503,7 +500,7 @@ class EmoteService {
     const generation = this.generation;
     try {
       // Cheermotes доступны только через локальный API (требуется OAuth)
-      const response = await fetchWithFallback(
+      const response = await fetchTwitchWithFallback(
         `${TWITCH_CONFIG.API_BASE_URL}/bits/cheermotes?broadcaster_id=${encodeURIComponent(channelId)}`,
         FALLBACK_APIS.cheermotes, // null - нет публичного API
       );

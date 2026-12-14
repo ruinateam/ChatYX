@@ -1,9 +1,6 @@
 import { log, LOG_CATEGORIES } from "~/utils/logger";
 import { networkClient } from "~/services/network/networkClient";
-
-const GQL_ENDPOINT = "https://gql.twitch.tv/gql";
-const TWITCH_WEB_CLIENT_ID =
-  import.meta.env.VITE_TWITCH_GQL_CLIENT_ID || "kimne78kx3ncx6brgo4mv6wki5h1ko";
+import { TWITCH_GQL_ENDPOINT, TWITCH_WEB_CLIENT_ID } from "~/config/twitch";
 const GQL_BATCH_SIZE = 25;
 
 const PERSISTED_QUERIES = {
@@ -437,7 +434,7 @@ class TwitchGqlService {
   ): Promise<any> {
     const response = await withTimeout(
       (signal) =>
-        networkClient.request(GQL_ENDPOINT, {
+        networkClient.request(TWITCH_GQL_ENDPOINT, {
           route: "rte",
           init: {
             method: "POST",
@@ -479,7 +476,7 @@ class TwitchGqlService {
   ): Promise<any> {
     const response = await withTimeout(
       (signal) =>
-        networkClient.request(GQL_ENDPOINT, {
+        networkClient.request(TWITCH_GQL_ENDPOINT, {
           route: "rte",
           init: {
             method: "POST",
@@ -513,7 +510,7 @@ class TwitchGqlService {
 
     const response = await withTimeout(
       (signal) =>
-        networkClient.request(GQL_ENDPOINT, {
+        networkClient.request(TWITCH_GQL_ENDPOINT, {
           route: "rte",
           init: {
             method: "POST",

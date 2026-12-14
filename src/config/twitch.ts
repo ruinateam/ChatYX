@@ -1,9 +1,13 @@
-import { networkClient } from "~/services/network/networkClient";
-
 // Production only uses a backend when explicitly configured.
 const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
 export const TWITCH_CONFIG = {
+  /**
+   * Whether `VITE_API_URL` points the Twitch calls at the project backend.
+   * Callers that would otherwise request a relative primary URL need this to
+   * decide between the backend and the public fallback.
+   */
+  backendConfigured: Boolean(API_BASE),
   API_BASE_URL: API_BASE ? `${API_BASE}/api/twitch` : "",
 
   TWITCH_API_BASE: "https://api.twitch.tv/helix",
@@ -12,8 +16,8 @@ export const TWITCH_CONFIG = {
 
 /**
  * Public anonymous GQL endpoint and its well-known web client id. Shared by the
- * setup bot-profile lookups and the channel summary field so the constants are
- * not redeclared per caller.
+ * setup bot-profile lookups, the channel summary field, the badge client and the
+ * predictions client so the constants are declared once.
  */
 export const TWITCH_GQL_ENDPOINT = "https://gql.twitch.tv/gql";
 export const TWITCH_WEB_CLIENT_ID =
@@ -28,45 +32,3 @@ export const FALLBACK_APIS = {
   // Cheermotes require a local API with OAuth — no public endpoint available
   cheermotes: null,
 };
-
-export async function fetchWithFallback(
-  primaryUrl: string,
-  fallbackUrl: string | null = null,
-  options?: RequestInit,
-): Promise<Response> {
-  const requestFallback = (url: string) =>
-    networkClient.request(url, { route: "rte", init: options });
-
-  if (!API_BASE && primaryUrl.startsWith("/")) {
-    if (fallbackUrl) return requestFallback(fallbackUrl);
-    return new Response(JSON.stringify({ error: "API unavailable" }), {
-      status: 503,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
-
-  try {
-    const response = await fetch(primaryUrl, options);
-    if (response.ok) return response;
-
-    if (fallbackUrl) {
-      const fallback = await requestFallback(fallbackUrl);
-      if (fallback.ok) return fallback;
-    }
-
-    return response;
-  } catch (error) {
-    if (fallbackUrl) {
-      try {
-        const fallback = await requestFallback(fallbackUrl);
-        if (fallback.ok) return fallback;
-      } catch { /* fallback also failed, fall through */ }
-    }
-    throw error;
-  }
-}
-
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for API compatibility
-export async function getTwitchAccessToken(): Promise<string | null> {
-  return null;
-}
