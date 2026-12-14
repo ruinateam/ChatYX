@@ -6,7 +6,7 @@
 
 ### Требования
 
-- **Bun `>=1.3.14`**
+- **Bun `>=1.4.4`** (`bun check`, `bun fmt`)
 - Git
 
 ### Запуск frontend
@@ -37,11 +37,22 @@ http://localhost:5173/
 | `bun run sources:start` | Запуск bridge |
 | `bun run youtube:dev` | Alias для `sources:dev` |
 | `bun run youtube:start` | Alias для `sources:start` |
-| `bun run lint` | Lint frontend и bridge |
-| `bun run typecheck` | TypeScript checks |
+| `bun run lint` | Lint frontend и bridge (Oxlint) |
+| `bun run typecheck` | `bun check` для app, node, tests и bridge |
+| `bun run fmt` | `bun fmt` по всему репозиторию |
+| `bun run fmt:check` | Проверка форматирования без записи |
 | `bun run test` | Bun tests из `tests/` |
 | `bun run test:services` | Тесты bridge |
 | `bun run check` | Lint + typecheck + тесты приложения и bridge + frontend build |
+
+`bun check` и `bun fmt` — нативные команды Bun. `bun lint` пока есть только в
+canary-сборках Bun, поэтому stable-проект использует Oxlint; после стабильного
+релиза `bun lint` скрипт можно переключить одной строкой.
+
+`bun run fmt:check` сейчас сообщает о существующем форматировании (211 файлов).
+Это ожидаемо: форматирование не применялось, чтобы не смешивать его с
+архитектурными изменениями. Когда решите применить его, запустите
+`bun run fmt` отдельным коммитом.
 
 Перед PR удобно запускать:
 
@@ -109,7 +120,7 @@ Build job выполняет:
 
 1. `bun install --frozen-lockfile`
 2. lint
-3. typecheck
+3. `bun check`
 4. tests
 5. GitHub Pages build
 6. Docker build Chat Sources Bridge

@@ -8,7 +8,7 @@
     "dev": "bun --watch src/index.ts",
     "start": "bun src/index.ts",
     "test": "bun test src",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "bun check --no-script"
   },
   "dependencies": {
     "youtubei.js": "^18.3.0"
@@ -18,6 +18,6 @@
     "typescript": "^7.0.2"
   },
   "engines": {
-    "bun": ">=1.3.14"
+    "bun": ">=1.4.4"
   }
 }

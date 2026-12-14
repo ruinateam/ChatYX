@@ -151,7 +151,7 @@ bridge можно запустить самостоятельно.
 
 ## Разработка
 
-Нужны Git и **Bun ≥ 1.3.14**:
+Нужны Git и **Bun ≥ 1.4.4**:
 
 ```bash
 git clone https://github.com/ruinateam/ChatYX.git
@@ -180,7 +180,7 @@ bun run dev
 ## Стек
 
 SolidJS, TypeScript, Vite, Tailwind CSS, Kobalte и Hugeicons — frontend;
-Bun и YouTube.js — bridge. Проверки используют Oxlint, TypeScript и Bun Test.
+Bun и YouTube.js — bridge. Проверки используют нативные `bun check` и `bun fmt`, Oxlint и `bun test`.
 
 ## Лицензия
 
