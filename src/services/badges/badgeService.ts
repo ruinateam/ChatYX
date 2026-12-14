@@ -353,7 +353,6 @@ class BadgeService {
     this.badgeData = structuredClone(this.initialBadgeData);
   }
 
-
   async loadBadges(channel: string, channelId: string): Promise<void> {
     this.currentChannelId = channelId;
 

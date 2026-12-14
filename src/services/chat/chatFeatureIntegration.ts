@@ -196,7 +196,6 @@ export class ChatFeatureIntegrationService {
     this.sevenTvRetryTimer = null;
   }
 
-
   setOptions(options: Partial<ChatFeatureIntegrationOptions>): void {
     this.options = { ...this.options, ...options };
   }

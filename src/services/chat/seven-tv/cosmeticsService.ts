@@ -85,7 +85,6 @@ export class SevenTVCosmeticsService {
      */
     private readonly generation = new GenerationGate();
 
-
     async loadCosmetics(channelId: string): Promise<void> {
         // Избегаем повторной загрузки
         if (this.channelCache.has(channelId)) return;

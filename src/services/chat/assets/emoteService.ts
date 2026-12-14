@@ -70,7 +70,6 @@ class EmoteService {
     this.loaded7tvVisibility = null;
   }
 
-
   async loadEmotes(
     channelId: string,
     channelName: string,
