@@ -44,6 +44,17 @@ function uniqueCount(values: Array<string | number | undefined | null>): number 
   return new Set(values.filter((value) => value !== undefined && value !== null)).size;
 }
 
+function record(value: unknown): Record<string, unknown> | null {
+  return value !== null && typeof value === "object"
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+function arrayField(value: unknown, key: string): unknown[] {
+  const array = record(value)?.[key];
+  return Array.isArray(array) ? array : [];
+}
+
 async function fetchTwitchGql(query: string, variables: Record<string, unknown>) {
   const payload = await networkClient.requestJson(
     TWITCH_GQL_ENDPOINT,
@@ -152,14 +163,12 @@ async function loadTwitchEmoteCount(login: string): Promise<number> {
       `,
       { login },
     );
-    const emoteSets = (data as any)?.user?.channel?.localEmoteSets;
+    const emoteSets = record(record(record(data)?.user)?.channel)?.localEmoteSets;
     if (!Array.isArray(emoteSets)) return 0;
 
     return uniqueCount(
       emoteSets.flatMap((set) =>
-        Array.isArray(set?.emotes)
-          ? set.emotes.map((emote: { id?: unknown }) => String(emote.id || ""))
-          : [],
+        arrayField(set, "emotes").map((emote) => String(record(emote)?.id || "")),
       ),
     );
   } catch {
@@ -173,7 +182,7 @@ async function loadSevenTvEmoteCount(channelId: string): Promise<number> {
       SEVEN_TV_API.twitchUser(channelId),
       { timeoutMs: 10000 },
     );
-    return countArray((data as any)?.emote_set?.emotes);
+    return countArray(arrayField(record(data)?.emote_set, "emotes"));
   } catch {
     return 0;
   }
@@ -186,8 +195,8 @@ async function loadBttvEmoteCount(channelId: string): Promise<number> {
       { timeoutMs: 10000 },
     );
     return (
-      countArray((data as any)?.channelEmotes) +
-      countArray((data as any)?.sharedEmotes)
+      countArray(arrayField(data, "channelEmotes")) +
+      countArray(arrayField(data, "sharedEmotes"))
     );
   } catch {
     return 0;
@@ -200,11 +209,11 @@ async function loadFfzEmoteCount(channelId: string): Promise<number> {
       FFZ_API.roomById(channelId),
       { timeoutMs: 10000 },
     );
-    const sets = (data as any)?.sets;
+    const sets = record(data)?.sets;
     if (!sets || typeof sets !== "object") return 0;
 
     return Object.values(sets as Record<string, unknown>).reduce<number>(
-      (total, set) => total + countArray((set as { emoticons?: unknown })?.emoticons),
+      (total, set) => total + countArray(arrayField(set, "emoticons")),
       0,
     );
   } catch {
@@ -232,14 +241,14 @@ async function loadRoleCounts(login: string): Promise<TwitchChannelSummary["role
   ]);
 
   if (modVipResult.status === "fulfilled") {
-    roles.moderators = countArray((modVipResult.value as any)?.mods);
-    roles.vips = countArray((modVipResult.value as any)?.vips);
+    roles.moderators = countArray(arrayField(modVipResult.value, "mods"));
+    roles.vips = countArray(arrayField(modVipResult.value, "vips"));
   }
 
   if (foundersResult.status === "fulfilled") {
     const founders = Array.isArray(foundersResult.value)
       ? foundersResult.value
-      : (foundersResult.value as any)?.founders;
+      : record(foundersResult.value)?.founders;
     roles.founders = countArray(founders);
   }
 
