@@ -108,12 +108,13 @@ cycles. Two exceptions are recorded in the test and here:
 | Boundary guard missed dynamic `import()` | Pattern now scans static and dynamic imports; root → routes bootstrap edge recorded. |
 | A 7TV connect that outlived `destroy()` could arm a retry timer or leave a socket | `connect7TVEventAPI` checks the generation after connect/failure and disconnects a late success; tests for both paths. |
 | `chatyx.setup.templates.v1` was outside `SETUP_STORAGE_KEYS` | Added to the registry and used by `setupTemplates`; contract test covers all five keys. |
+| `ChatMessage.emotes` / `emoteSnapshot` were `any` | `ChatEmote` and `ChatEmotes` in `types/chat`; renderer accepts the minimal contract, service type stays assignable. |
 
 ### 2.2 Accepted / deferred (with reason)
 
 | Item | Status | Reason |
 | --- | --- | --- |
-| `ChatMessage.emotes: any` and `emoteSnapshot: Map<string, any>` | Deferred | Tightening needs a shared `ChatEmote` contract used by the renderer, emote service and preview; `Emote` currently lives in a service and the map is written from several layers. Medium behavioural risk; do as its own batch with renderer characterization. |
+| `ChatMessage.emotes` / `emoteSnapshot` typing | Done | `ChatEmote`/`ChatEmotes` live in `types/chat`; `Emote` remains a structurally compatible service type and no call site needed a cast. |
 | Components reading singleton services (`ChatBadges` → `badgeService`, `ChatMessageRow` → `sevenTVCosmeticsService`, `renderMessageContent` → `bitsService`) | Deferred | The overlay renderer needs those providers; converting to injected dependencies changes the render pipeline's public shape. No correctness bug found. |
 | `src/lib/utils.ts` (`cn`) vs `src/utils/` | Deferred | Naming inconsistency only; moving 17 imports is churn without an ownership change. Keep the shadcn-compatible path until a real utility split is needed. |
 | Hex-colour normalization repeated with different case/alpha/fallback semantics | Deferred | The copies are not equivalent: `formValues` preserves case and allows alpha, event colours lower-case, the GQL reader returns `""`, the picker upper-cases. A canonical function needs a product decision on canonical case and alpha. |
@@ -140,7 +141,7 @@ cycles. Two exceptions are recorded in the test and here:
 | 10 | Pin locale and storage contracts | Medium | Low | Done |
 | 11 | Share Twitch-id and record guards | Low | Low | Done |
 | 12 | Share clamp | Low | Low | Done |
-| 13 | Type the emote snapshot model | Medium | Medium | Pending |
+| 13 | Type the emote snapshot model | Medium | Medium | Done |
 | 14 | Decouple renderer from singleton providers | Medium | High | Pending |
 | 15 | Canonical hex-colour contract | Low | Medium | Pending (product decision) |
 | 16 | Unify `lib/utils` with `utils` | Low | Low | Deferred |
@@ -224,6 +225,7 @@ functions, four `isTwitchUserId` copies and four `isRecord` copies.
 | 21 | `278972d` fix(chat): stop 7TV work that outlives destroy | deferred reject/resolve tests |
 | 22 | `917dd0a` refactor(chat): remove dead presentation flag and reuse isRecord | full check |
 | 23 | `08b7807` refactor(storage): include the templates key in the storage registry | full check |
+| 24 | `28a6d30` refactor(chat): type the emote map and snapshot | lint, typecheck, 532 tests, build |
 
 Final verification for this record: `bun run check` — lint 0 warnings/0 errors,
 typecheck 0 (app, node, tests, youtube service), 532 tests pass, build ok.
