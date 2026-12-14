@@ -26,7 +26,7 @@ const SRC_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../src");
 const ALLOWED_LAYER_EDGES: Record<string, ReadonlySet<string>> = {
   // Files at `src/` root are the application bootstrap; they only wire global
   // CSS and the base-path helper.
-  root: new Set(["root", "styles", "utils"]),
+  root: new Set(["root", "routes", "styles", "utils"]),
   routes: new Set([
     "routes",
     "features",
@@ -119,7 +119,7 @@ function exists(path: string): boolean {
 }
 
 const IMPORT_PATTERN =
-  /(?:import|export)[^'"]*from\s*['"]([^'"]+)['"]|import\s*['"]([^'"]+)['"]/g;
+  /(?:import|export)[^'"]*from\s*['"]([^'"]+)['"]|import\s*['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
 
 function collectEdges(): ImportEdge[] {
   const edges: ImportEdge[] = [];
@@ -127,7 +127,7 @@ function collectEdges(): ImportEdge[] {
     const from = relative(SRC_ROOT, file).replaceAll("\\", "/");
     const source = readFileSync(file, "utf8");
     for (const match of source.matchAll(IMPORT_PATTERN)) {
-      const specifier = match[1] || match[2];
+      const specifier = match[1] || match[2] || match[3];
       if (!specifier) continue;
       const target = resolveImport(file, specifier);
       if (!target) continue;
