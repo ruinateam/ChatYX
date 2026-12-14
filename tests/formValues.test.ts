@@ -69,7 +69,9 @@ test("form coercion and url parsing agree on the shared value shapes", () => {
     ),
   };
 
-  const parsed = parseChatConfigFromSearchParams(chatConfigToSearchParams(config));
+  const parsed = parseChatConfigFromSearchParams(
+    chatConfigToSearchParams(config),
+  );
 
   expect(parsed.size).toBe(2);
   expect(parsed.lineHeight).toBe(150);

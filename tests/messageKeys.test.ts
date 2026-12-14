@@ -1,5 +1,8 @@
 import { expect, test } from "bun:test";
-import { indexMessageRows, pruneMessageIds } from "../src/components/chat/messageKeys";
+import {
+  indexMessageRows,
+  pruneMessageIds,
+} from "../src/components/chat/messageKeys";
 
 test("a refreshed message keeps its row key and exposes its updated value", () => {
   const original = { id: "1", platform: "twitch", text: "old" };
@@ -18,7 +21,11 @@ test("messages with matching ids retain distinct keys", () => {
   const result = indexMessageRows([one, two, duplicate]);
 
   expect(new Set(result.keys).size).toBe(3);
-  expect(result.keys.map((key) => result.messages.get(key))).toEqual([one, two, duplicate]);
+  expect(result.keys.map((key) => result.messages.get(key))).toEqual([
+    one,
+    two,
+    duplicate,
+  ]);
 });
 
 test("message id tracking drops entries after their rows leave the list", () => {

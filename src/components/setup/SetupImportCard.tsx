@@ -31,11 +31,16 @@ type SetupImportCardProps = {
 
 function selectedSource(value: string): SetupImportSource {
   switch (value) {
-    case "chatyx": return "chatyx";
-    case "chatis": return "chatis";
-    case "cyan": return "cyan";
-    case "davii": return "davii";
-    default: return "auto";
+    case "chatyx":
+      return "chatyx";
+    case "chatis":
+      return "chatis";
+    case "cyan":
+      return "cyan";
+    case "davii":
+      return "davii";
+    default:
+      return "auto";
   }
 }
 
@@ -61,10 +66,16 @@ export function SetupImportCard(props: SetupImportCardProps) {
   const [result, setResult] = createSignal<SetupImportResult | null>(null);
   const [templateName, setTemplateName] = createSignal("");
   const [templateStatus, setTemplateStatus] = createSignal("");
-  const [userTemplates, setUserTemplates] = createSignal(readUserSetupTemplates());
-  const [editingTemplateId, setEditingTemplateId] = createSignal<string | null>(null);
+  const [userTemplates, setUserTemplates] = createSignal(
+    readUserSetupTemplates(),
+  );
+  const [editingTemplateId, setEditingTemplateId] = createSignal<string | null>(
+    null,
+  );
   const [renameValue, setRenameValue] = createSignal("");
-  const [deletePendingId, setDeletePendingId] = createSignal<string | null>(null);
+  const [deletePendingId, setDeletePendingId] = createSignal<string | null>(
+    null,
+  );
   const unsupported = () => {
     const current = result();
     return current?.kind === "parsed" ? current.unsupported : [];
@@ -72,31 +83,45 @@ export function SetupImportCard(props: SetupImportCardProps) {
   const statusClass = () => {
     const current = result();
     if (current === null) return "text-muted-foreground";
-    if (current.kind === "parsed" && current.unsupported.length === 0) return "text-foreground";
+    if (current.kind === "parsed" && current.unsupported.length === 0)
+      return "text-foreground";
     return "text-muted-foreground";
   };
 
   const sourceName = (source: TemplateSource) => {
     switch (source) {
-      case "manual": return t("setup.import.templates.manualSource");
-      case "chatyx": return "ChatYX";
-      case "chatis": return "ChatIS";
-      case "cyan": return "Cyan Chat";
-      case "davii": return "Davii Chat";
-      default: return source satisfies never;
+      case "manual":
+        return t("setup.import.templates.manualSource");
+      case "chatyx":
+        return "ChatYX";
+      case "chatis":
+        return "ChatIS";
+      case "cyan":
+        return "Cyan Chat";
+      case "davii":
+        return "Davii Chat";
+      default:
+        return source satisfies never;
     }
   };
 
-  const fallbackTemplateName = (source: TemplateSource) => source === "manual"
-    ? t("setup.import.templates.defaultManualName")
-    : t("setup.import.templates.defaultImportName", { source: sourceName(source) });
+  const fallbackTemplateName = (source: TemplateSource) =>
+    source === "manual"
+      ? t("setup.import.templates.defaultManualName")
+      : t("setup.import.templates.defaultImportName", {
+          source: sourceName(source),
+        });
 
   const saveTemplate = (settings: SetupImportPatch, source: TemplateSource) => {
-    const template = createUserSetupTemplate(settings, {
-      name: templateName(),
-      fallbackName: fallbackTemplateName(source),
-      source,
-    }, userTemplates());
+    const template = createUserSetupTemplate(
+      settings,
+      {
+        name: templateName(),
+        fallbackName: fallbackTemplateName(source),
+        source,
+      },
+      userTemplates(),
+    );
     if (!template) {
       setTemplateStatus(t("setup.import.templates.noVisualSettings"));
       return;
@@ -109,7 +134,9 @@ export function SetupImportCard(props: SetupImportCardProps) {
     }
     setUserTemplates(nextTemplates);
     setTemplateName("");
-    setTemplateStatus(t("setup.import.templates.saved", { name: template.name }));
+    setTemplateStatus(
+      t("setup.import.templates.saved", { name: template.name }),
+    );
   };
 
   const importSettings = () => {
@@ -121,7 +148,8 @@ export function SetupImportCard(props: SetupImportCardProps) {
     }
   };
 
-  const saveCurrentTemplate = () => saveTemplate(props.getCurrentTemplateSettings(), "manual");
+  const saveCurrentTemplate = () =>
+    saveTemplate(props.getCurrentTemplateSettings(), "manual");
 
   const requestDeleteTemplate = (id: string) => {
     if (deletePendingId() !== id) {
@@ -140,7 +168,11 @@ export function SetupImportCard(props: SetupImportCardProps) {
   };
 
   const renameTemplate = (id: string) => {
-    const nextTemplates = renameUserSetupTemplate(id, renameValue(), userTemplates());
+    const nextTemplates = renameUserSetupTemplate(
+      id,
+      renameValue(),
+      userTemplates(),
+    );
     if (!writeUserSetupTemplates(nextTemplates)) {
       setTemplateStatus(t("setup.import.templates.saveError"));
       return;
@@ -152,19 +184,29 @@ export function SetupImportCard(props: SetupImportCardProps) {
     setTemplateStatus(t("setup.import.templates.renamed"));
   };
 
-  const builtInTemplateName = (id: (typeof BUILT_IN_SETUP_TEMPLATES)[number]["id"]) => {
+  const builtInTemplateName = (
+    id: (typeof BUILT_IN_SETUP_TEMPLATES)[number]["id"],
+  ) => {
     switch (id) {
-      case "standard": return t("setup.import.templates.standardName");
-      case "atom": return t("setup.import.templates.atomName");
-      default: return id satisfies never;
+      case "standard":
+        return t("setup.import.templates.standardName");
+      case "atom":
+        return t("setup.import.templates.atomName");
+      default:
+        return id satisfies never;
     }
   };
 
-  const builtInTemplateDescription = (id: (typeof BUILT_IN_SETUP_TEMPLATES)[number]["id"]) => {
+  const builtInTemplateDescription = (
+    id: (typeof BUILT_IN_SETUP_TEMPLATES)[number]["id"],
+  ) => {
     switch (id) {
-      case "standard": return t("setup.import.templates.standardDescription");
-      case "atom": return t("setup.import.templates.atomDescription");
-      default: return id satisfies never;
+      case "standard":
+        return t("setup.import.templates.standardDescription");
+      case "atom":
+        return t("setup.import.templates.atomDescription");
+      default:
+        return id satisfies never;
     }
   };
 
@@ -177,9 +219,15 @@ export function SetupImportCard(props: SetupImportCardProps) {
       hidden={props.hidden}
     >
       <div class="flex flex-col gap-5">
-        <section class="flex flex-col gap-2" aria-labelledby="setup-templates-title">
+        <section
+          class="flex flex-col gap-2"
+          aria-labelledby="setup-templates-title"
+        >
           <div>
-            <h3 id="setup-templates-title" class="text-xs font-medium text-foreground sm:text-sm">
+            <h3
+              id="setup-templates-title"
+              class="text-xs font-medium text-foreground sm:text-sm"
+            >
               {t("setup.import.templates.title")}
             </h3>
             <p class="mt-0.5 text-[11px] leading-snug text-muted-foreground sm:text-xs">
@@ -187,7 +235,10 @@ export function SetupImportCard(props: SetupImportCardProps) {
             </p>
           </div>
           <div class="flex flex-col gap-2 rounded-md border border-border px-3 py-2.5">
-            <label for="setup-template-name" class="text-xs font-medium text-foreground">
+            <label
+              for="setup-template-name"
+              class="text-xs font-medium text-foreground"
+            >
               {t("setup.import.templates.name")}
             </label>
             <div class="flex flex-wrap items-center gap-2">
@@ -201,7 +252,12 @@ export function SetupImportCard(props: SetupImportCardProps) {
                 placeholder={t("setup.import.templates.namePlaceholder")}
                 class="h-8 min-w-0 flex-1 text-sm"
               />
-              <Button type="button" size="sm" variant="secondary" onClick={saveCurrentTemplate}>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={saveCurrentTemplate}
+              >
                 {t("setup.import.templates.saveCurrent")}
               </Button>
             </div>
@@ -209,19 +265,34 @@ export function SetupImportCard(props: SetupImportCardProps) {
               {t("setup.import.templates.nameHint")}
             </p>
           </div>
-          <p role="status" aria-live="polite" class="text-xs leading-snug text-muted-foreground">
+          <p
+            role="status"
+            aria-live="polite"
+            class="text-xs leading-snug text-muted-foreground"
+          >
             {templateStatus()}
           </p>
           <div class="flex flex-col gap-2">
-            <h4 class="text-xs font-medium text-foreground">{t("setup.import.templates.myTemplates")}</h4>
+            <h4 class="text-xs font-medium text-foreground">
+              {t("setup.import.templates.myTemplates")}
+            </h4>
             <For each={BUILT_IN_SETUP_TEMPLATES}>
               {(template) => (
                 <div class="flex flex-wrap items-center gap-3 rounded-md border border-border px-3 py-2.5">
                   <div class="min-w-0 flex-1">
-                    <p class="text-sm font-medium text-foreground">{builtInTemplateName(template.id)}</p>
-                    <p class="text-xs leading-snug text-muted-foreground">{builtInTemplateDescription(template.id)}</p>
+                    <p class="text-sm font-medium text-foreground">
+                      {builtInTemplateName(template.id)}
+                    </p>
+                    <p class="text-xs leading-snug text-muted-foreground">
+                      {builtInTemplateDescription(template.id)}
+                    </p>
                   </div>
-                  <Button type="button" size="sm" variant="secondary" onClick={() => props.onImport(template.settings)}>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => props.onImport(template.settings)}
+                  >
                     {t("setup.import.templates.apply")}
                   </Button>
                 </div>
@@ -234,26 +305,39 @@ export function SetupImportCard(props: SetupImportCardProps) {
                     <div class="min-w-0 flex-1">
                       <Show
                         when={editingTemplateId() === template.id}
-                        fallback={<p class="text-sm font-medium text-foreground">{template.name}</p>}
+                        fallback={
+                          <p class="text-sm font-medium text-foreground">
+                            {template.name}
+                          </p>
+                        }
                       >
                         <Input
                           value={renameValue()}
-                          onInput={(event) => setRenameValue(event.currentTarget.value)}
+                          onInput={(event) =>
+                            setRenameValue(event.currentTarget.value)
+                          }
                           aria-label={t("setup.import.templates.rename")}
                           class="h-8 text-sm"
                         />
                       </Show>
                       <p class="mt-0.5 text-xs leading-snug text-muted-foreground">
-                        {t("setup.import.templates.savedFrom", { source: sourceName(template.source) })}
+                        {t("setup.import.templates.savedFrom", {
+                          source: sourceName(template.source),
+                        })}
                       </p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                      <Button type="button" size="sm" variant="secondary" onClick={() => props.onImport(template.settings)}>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => props.onImport(template.settings)}
+                      >
                         {t("setup.import.templates.apply")}
                       </Button>
                       <Show
                         when={editingTemplateId() === template.id}
-                        fallback={(
+                        fallback={
                           <Button
                             type="button"
                             size="sm"
@@ -266,12 +350,22 @@ export function SetupImportCard(props: SetupImportCardProps) {
                           >
                             {t("setup.import.templates.rename")}
                           </Button>
-                        )}
+                        }
                       >
-                        <Button type="button" size="sm" variant="outline" onClick={() => renameTemplate(template.id)}>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => renameTemplate(template.id)}
+                        >
                           {t("setup.import.templates.saveName")}
                         </Button>
-                        <Button type="button" size="sm" variant="outline" onClick={() => setEditingTemplateId(null)}>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setEditingTemplateId(null)}
+                        >
                           {t("setup.import.templates.cancel")}
                         </Button>
                       </Show>
@@ -294,7 +388,10 @@ export function SetupImportCard(props: SetupImportCardProps) {
           </div>
         </section>
         <div class="flex min-w-0 flex-col gap-1.5">
-          <label for="setup-import-source" class="text-xs font-medium text-foreground sm:text-sm">
+          <label
+            for="setup-import-source"
+            class="text-xs font-medium text-foreground sm:text-sm"
+          >
             {t("setup.import.source")}
           </label>
           <SetupSelect
@@ -313,7 +410,10 @@ export function SetupImportCard(props: SetupImportCardProps) {
           </SetupSelect>
         </div>
         <div class="flex min-w-0 flex-col gap-1.5">
-          <label for="setup-import-input" class="text-xs font-medium text-foreground sm:text-sm">
+          <label
+            for="setup-import-input"
+            class="text-xs font-medium text-foreground sm:text-sm"
+          >
             {t("setup.import.input")}
           </label>
           <Textarea
@@ -324,17 +424,28 @@ export function SetupImportCard(props: SetupImportCardProps) {
               setResult(null);
             }}
             aria-describedby="setup-import-helper setup-import-status"
-            aria-invalid={result()?.kind === "unrecognized" || result()?.kind === "ambiguous"}
+            aria-invalid={
+              result()?.kind === "unrecognized" ||
+              result()?.kind === "ambiguous"
+            }
             placeholder="https://chat.ruina.team/chat?c=..."
             class="min-h-[96px] resize-y font-mono text-xs"
           />
-          <p id="setup-import-helper" class="text-[11px] leading-snug text-muted-foreground sm:text-xs">
+          <p
+            id="setup-import-helper"
+            class="text-[11px] leading-snug text-muted-foreground sm:text-xs"
+          >
             {t("setup.import.helper")}
           </p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <Button type="button" size="sm" variant="secondary" onClick={importSettings}>
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          onClick={importSettings}
+        >
           {t("setup.import.action")}
         </Button>
         <p
@@ -348,8 +459,13 @@ export function SetupImportCard(props: SetupImportCardProps) {
       </div>
       <Show when={unsupported().length > 0}>
         <div class="rounded-md border border-border bg-background px-3 py-2.5">
-          <p class="text-xs font-medium text-foreground">{t("setup.import.unsupportedTitle")}</p>
-          <ul class="mt-1.5 flex flex-wrap gap-1.5" aria-label={t("setup.import.unsupportedLabel")}>
+          <p class="text-xs font-medium text-foreground">
+            {t("setup.import.unsupportedTitle")}
+          </p>
+          <ul
+            class="mt-1.5 flex flex-wrap gap-1.5"
+            aria-label={t("setup.import.unsupportedLabel")}
+          >
             <For each={unsupported()}>
               {(key) => (
                 <li class="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">

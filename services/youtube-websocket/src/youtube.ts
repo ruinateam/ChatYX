@@ -9,7 +9,9 @@ const UPSTREAM_TIMEOUT_MS = 15_000;
 
 function proxiedFetch(input: RequestInfo | URL, init?: RequestInit) {
   const timeout = AbortSignal.timeout(UPSTREAM_TIMEOUT_MS);
-  const signal = init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
+  const signal = init?.signal
+    ? AbortSignal.any([init.signal, timeout])
+    : timeout;
   if (!proxyUrl) return fetch(input, { ...init, signal });
 
   return fetch(input, {
@@ -74,7 +76,10 @@ export async function resolveLiveVideoIds(channelIdentifier: string) {
       }
     }
   } catch (error) {
-    console.warn("[youtube-ws] Failed to detect additional live streams", error);
+    console.warn(
+      "[youtube-ws] Failed to detect additional live streams",
+      error,
+    );
   }
 
   return [primaryVideoId, ...additionalVideoIds];

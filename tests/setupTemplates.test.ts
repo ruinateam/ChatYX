@@ -21,7 +21,9 @@ function createStorage() {
 }
 
 test("standard overlay template contains only visual settings", () => {
-  const standard = BUILT_IN_SETUP_TEMPLATES.find((template) => template.id === "standard");
+  const standard = BUILT_IN_SETUP_TEMPLATES.find(
+    (template) => template.id === "standard",
+  );
 
   expect(standard?.settings).toMatchObject({
     size: DEFAULT_CHAT_CONFIG.size,
@@ -36,9 +38,14 @@ test("standard overlay template contains only visual settings", () => {
 });
 
 test("built-in templates keep both standard and atom presets", () => {
-  expect(BUILT_IN_SETUP_TEMPLATES.map((template) => template.id)).toEqual(["standard", "atom"]);
+  expect(BUILT_IN_SETUP_TEMPLATES.map((template) => template.id)).toEqual([
+    "standard",
+    "atom",
+  ]);
 
-  const atom = BUILT_IN_SETUP_TEMPLATES.find((template) => template.id === "atom");
+  const atom = BUILT_IN_SETUP_TEMPLATES.find(
+    (template) => template.id === "atom",
+  );
   expect(atom?.settings).toEqual({
     animation: "fade",
     removalAnimation: "none",
@@ -107,19 +114,35 @@ test("visual template patches exclude channels and behavior settings", () => {
 
 test("user templates persist, use unique names, and can be renamed or removed", () => {
   const storage = createStorage();
-  const first = createUserSetupTemplate({ font: 2 }, {
-    name: "My look", fallbackName: "My template", source: "manual",
-  }, []);
+  const first = createUserSetupTemplate(
+    { font: 2 },
+    {
+      name: "My look",
+      fallbackName: "My template",
+      source: "manual",
+    },
+    [],
+  );
   expect(first).not.toBeNull();
 
-  const second = createUserSetupTemplate({ size: 3 }, {
-    name: "My look", fallbackName: "My template", source: "chatyx",
-  }, [first!]);
+  const second = createUserSetupTemplate(
+    { size: 3 },
+    {
+      name: "My look",
+      fallbackName: "My template",
+      source: "chatyx",
+    },
+    [first!],
+  );
   expect(second?.name).toBe("My look 2");
   expect(second?.source).toBe("chatyx");
 
   expect(writeUserSetupTemplates([first!, second!], storage)).toBe(true);
-  const renamed = renameUserSetupTemplate(first!.id, "Overlay", readUserSetupTemplates(storage));
+  const renamed = renameUserSetupTemplate(
+    first!.id,
+    "Overlay",
+    readUserSetupTemplates(storage),
+  );
   expect(renamed[0]?.name).toBe("Overlay");
   expect(deleteUserSetupTemplate(second!.id, renamed)).toHaveLength(1);
 });

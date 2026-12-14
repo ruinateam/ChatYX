@@ -1,7 +1,10 @@
 import { TWITCH_CONFIG, IVR_API } from "~/config/twitch";
 import { BTTV_API, FFZ_API, SEVEN_TV_API } from "~/config/providerEndpoints";
 import { fetchTwitchWithFallback } from "~/services/network/twitchApiFallback";
-import { twitchGqlService, type TwitchGqlBadge } from "~/services/chat/twitch/twitchGqlService";
+import {
+  twitchGqlService,
+  type TwitchGqlBadge,
+} from "~/services/chat/twitch/twitchGqlService";
 import { log, LOG_CATEGORIES } from "~/utils/logger";
 import { networkClient } from "~/services/network/networkClient";
 import { GenerationGate } from "~/utils/generation";
@@ -94,15 +97,18 @@ export function buildThirdPartyBadgeIndex(
       if (Number(user.tier) === 2) {
         color = user.badge_color || "#755000";
       } else if (Number(user.tier) === 3) {
-        color = Number(user.badge_is_colored) === 0
-          ? user.badge_color || "#755000"
-          : "";
+        color =
+          Number(user.badge_is_colored) === 0
+            ? user.badge_color || "#755000"
+            : "";
       }
 
       addIndexedBadge(index.byUserId, userId, {
         source: "ffzap",
         description: "FFZ:AP Badge",
-        url: resolveThirdPartyBadgeUrl(`https://api.ffzap.com/v1/user/badge/${userId}/3`),
+        url: resolveThirdPartyBadgeUrl(
+          `https://api.ffzap.com/v1/user/badge/${userId}/3`,
+        ),
         color,
       });
     }
@@ -126,7 +132,9 @@ export function buildThirdPartyBadgeIndex(
       const indexedBadge: Badge = {
         source: "chatterino",
         description: String(badge.tooltip ?? "Chatterino Badge"),
-        url: resolveThirdPartyBadgeUrl(badge.image3 || badge.image2 || badge.image1),
+        url: resolveThirdPartyBadgeUrl(
+          badge.image3 || badge.image2 || badge.image1,
+        ),
       };
       for (const userId of badge.users) {
         addIndexedBadge(index.byUserId, String(userId), indexedBadge);
@@ -401,7 +409,9 @@ class BadgeService {
           }
         }
       } else {
-        log.warn(LOG_CATEGORIES.BADGE, " Failed to load global badges, using local fallbacks",
+        log.warn(
+          LOG_CATEGORIES.BADGE,
+          " Failed to load global badges, using local fallbacks",
         );
       }
 
@@ -432,7 +442,10 @@ class BadgeService {
           }
         }
       } else {
-        log.warn(LOG_CATEGORIES.BADGE, "Failed to load channel badges, using local fallbacks");
+        log.warn(
+          LOG_CATEGORIES.BADGE,
+          "Failed to load channel badges, using local fallbacks",
+        );
       }
 
       // FFZ комнатные баджи
@@ -447,12 +460,16 @@ class BadgeService {
           if (!this.generation.isCurrent(generation)) return;
 
           if (ffzRoomData.room?.moderator_badge) {
-            this.badgeData.badges["moderator:1"] =
-              networkClient.resolveHttpUrl(FFZ_API.roomBadgeMod(channelName), "rte");
+            this.badgeData.badges["moderator:1"] = networkClient.resolveHttpUrl(
+              FFZ_API.roomBadgeMod(channelName),
+              "rte",
+            );
           }
           if (ffzRoomData.room?.vip_badge) {
-            this.badgeData.badges["vip:1"] =
-              networkClient.resolveHttpUrl(FFZ_API.roomBadgeVip(channelName), "rte");
+            this.badgeData.badges["vip:1"] = networkClient.resolveHttpUrl(
+              FFZ_API.roomBadgeVip(channelName),
+              "rte",
+            );
           }
 
           if (ffzRoomData.room?.user_badges) {
@@ -461,7 +478,11 @@ class BadgeService {
           }
         }
       } catch (error) {
-        log.error(LOG_CATEGORIES.BADGE, " Failed to load FFZ room badges:", error);
+        log.error(
+          LOG_CATEGORIES.BADGE,
+          " Failed to load FFZ room badges:",
+          error,
+        );
       }
     } catch (error) {
       log.error(LOG_CATEGORIES.BADGE, " Failed to load Twitch badges:", error);
@@ -473,33 +494,36 @@ class BadgeService {
     // Загружаем все баджи параллельно для оптимизации
     const results = await Promise.allSettled([
       // FFZ badges (for bot/other global user badges)
-      networkClient.request(FFZ_API.BADGE_IDS, { route: "rte" }).then((r) =>
-        r.ok ? r.json() : null,
-      ),
+      networkClient
+        .request(FFZ_API.BADGE_IDS, { route: "rte" })
+        .then((r) => (r.ok ? r.json() : null)),
       // FFZ:AP badges stay on the RTE path when the proxy is enabled.
-      networkClient.request("https://api.ffzap.com/v1/supporters", { route: "rte" })
+      networkClient
+        .request("https://api.ffzap.com/v1/supporters", { route: "rte" })
         .then((r) => (r.ok ? r.json() : []))
         .catch(() => []),
       // BTTV баджи
-      networkClient.request(BTTV_API.BADGES, { route: "rte" }).then((r) =>
-        r.ok ? r.json() : [],
-      ),
+      networkClient
+        .request(BTTV_API.BADGES, { route: "rte" })
+        .then((r) => (r.ok ? r.json() : [])),
       // Chatterino баджи
-      networkClient.request("https://api.chatterino.com/badges", { route: "rte" }).then((r) =>
-        r.ok ? r.json().then((d) => d.badges) : [],
-      ),
+      networkClient
+        .request("https://api.chatterino.com/badges", { route: "rte" })
+        .then((r) => (r.ok ? r.json().then((d) => d.badges) : [])),
       // Homies баджи 1
-      networkClient.request("https://itzalex.github.io/badges", { route: "rte" }).then((r) =>
-        r.ok ? r.json().then((d) => d.badges) : [],
-      ),
+      networkClient
+        .request("https://itzalex.github.io/badges", { route: "rte" })
+        .then((r) => (r.ok ? r.json().then((d) => d.badges) : [])),
       // Homies баджи 2
-      networkClient.request("https://itzalex.github.io/badges2", { route: "rte" }).then((r) =>
-        r.ok ? r.json().then((d) => d.badges) : [],
-      ),
+      networkClient
+        .request("https://itzalex.github.io/badges2", { route: "rte" })
+        .then((r) => (r.ok ? r.json().then((d) => d.badges) : [])),
       // Homies баджи 3
-      networkClient.request("https://chatterinohomies.com/api/badges/list", { route: "rte" }).then((r) =>
-        r.ok ? r.json().then((d) => d.badges || []) : [],
-      ),
+      networkClient
+        .request("https://chatterinohomies.com/api/badges/list", {
+          route: "rte",
+        })
+        .then((r) => (r.ok ? r.json().then((d) => d.badges || []) : [])),
     ]);
 
     // Everything below commits the fetched payload into the store, so it must
@@ -628,8 +652,7 @@ class BadgeService {
       )) {
         if (
           !userBadges.some(
-            (entry) =>
-              entry.source === badge.source && entry.url === badge.url,
+            (entry) => entry.source === badge.source && entry.url === badge.url,
           )
         ) {
           userBadges.push(badge);
@@ -676,9 +699,15 @@ class BadgeService {
 
   private ensureThirdPartyBadgesReady(): Promise<void> {
     if (!this.thirdPartyBadgesReady) {
-      this.thirdPartyBadgesReady = this.loadThirdPartyBadges().catch((error) => {
-        log.error(LOG_CATEGORIES.BADGE, "Failed to load third-party badges", error);
-      });
+      this.thirdPartyBadgesReady = this.loadThirdPartyBadges().catch(
+        (error) => {
+          log.error(
+            LOG_CATEGORIES.BADGE,
+            "Failed to load third-party badges",
+            error,
+          );
+        },
+      );
     }
 
     return this.thirdPartyBadgesReady;
@@ -718,7 +747,9 @@ class BadgeService {
   addSevenTVBadge(id: string, data: any): void {
     // Добавляем 7TV badge в структуру данных
     if (data && data.host && data.host.url) {
-      const badgeUrl = resolveThirdPartyBadgeUrl(`https:${data.host.url}/4x.webp`);
+      const badgeUrl = resolveThirdPartyBadgeUrl(
+        `https:${data.host.url}/4x.webp`,
+      );
       this.badgeData.badges[`7tv:${id}`] = badgeUrl;
       this.badgeData.seventvBadges[id] = data;
     } else {
@@ -743,7 +774,10 @@ class BadgeService {
 
     // Проверяем, есть ли бадж в загруженных
     if (!badgeUrl) {
-      log.warn(LOG_CATEGORIES.BADGE, `7TV badge ${badgeId} not found in cache, fetching...`);
+      log.warn(
+        LOG_CATEGORIES.BADGE,
+        `7TV badge ${badgeId} not found in cache, fetching...`,
+      );
 
       // Попробуем загрузить бадж через API
       await this.loadMissingBadge(badgeId);
@@ -753,7 +787,10 @@ class BadgeService {
       const newBadgeUrl = this.badgeData.badges[`7tv:${badgeId}`];
 
       if (!newBadgeUrl) {
-        log.warn(LOG_CATEGORIES.BADGE, `7TV badge ${badgeId} still missing after fetch`);
+        log.warn(
+          LOG_CATEGORIES.BADGE,
+          `7TV badge ${badgeId} still missing after fetch`,
+        );
         return;
       }
     }
@@ -774,7 +811,10 @@ class BadgeService {
         this.badgeData.userBadges[username].push(badge);
       }
     } else {
-      log.warn(LOG_CATEGORIES.BADGE, `7TV badge ${badgeId} not found in loaded badges`);
+      log.warn(
+        LOG_CATEGORIES.BADGE,
+        `7TV badge ${badgeId} not found in loaded badges`,
+      );
     }
   }
 
@@ -802,7 +842,7 @@ class BadgeService {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-          query: `
+            query: `
                         query GetBadge($id: ObjectID!) {
                             badge(id: $id) {
                                 id
@@ -813,9 +853,9 @@ class BadgeService {
                             }
                         }
                     `,
-          variables: {
-            id: badgeId,
-          },
+            variables: {
+              id: badgeId,
+            },
           }),
         },
       });
@@ -831,16 +871,29 @@ class BadgeService {
           // Теперь попробуем снова добавить бадж пользователю
           const badgeUrl = this.badgeData.badges[`7tv:${badgeId}`];
           if (!badgeUrl) {
-            log.warn(LOG_CATEGORIES.BADGE, `7TV badge ${badgeId} missing from cache after add`);
+            log.warn(
+              LOG_CATEGORIES.BADGE,
+              `7TV badge ${badgeId} missing from cache after add`,
+            );
           }
         } else {
-          log.warn(LOG_CATEGORIES.BADGE, `7TV badge ${badgeId} not found in API`);
+          log.warn(
+            LOG_CATEGORIES.BADGE,
+            `7TV badge ${badgeId} not found in API`,
+          );
         }
       } else {
-        log.error(LOG_CATEGORIES.BADGE, `Failed to load 7TV badge ${badgeId}: HTTP ${response.status}`);
+        log.error(
+          LOG_CATEGORIES.BADGE,
+          `Failed to load 7TV badge ${badgeId}: HTTP ${response.status}`,
+        );
       }
     } catch (error) {
-      log.error(LOG_CATEGORIES.BADGE, `Error loading 7TV badge ${badgeId}`, error);
+      log.error(
+        LOG_CATEGORIES.BADGE,
+        `Error loading 7TV badge ${badgeId}`,
+        error,
+      );
     }
   }
 

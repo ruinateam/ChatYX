@@ -39,9 +39,15 @@ export class AnnouncementColorResolver {
     this.preload();
 
     return new Promise<string>((resolve) => {
-      const timeout = window.setTimeout(() => resolve(""), RESOLUTION_TIMEOUT_MS);
+      const timeout = window.setTimeout(
+        () => resolve(""),
+        RESOLUTION_TIMEOUT_MS,
+      );
       this.pendingColor
-        ?.then((color) => resolve(color), () => resolve(""))
+        ?.then(
+          (color) => resolve(color),
+          () => resolve(""),
+        )
         .finally(() => window.clearTimeout(timeout));
     });
   }

@@ -4,7 +4,10 @@ import { createPreviewPredictionEvent } from "../src/services/predictions/previe
 
 describe("prediction visibility", () => {
   test("shows all received statuses when the active-only filter is off", () => {
-    const prediction = { ...createPreviewPredictionEvent(), status: "LOCKED" as const };
+    const prediction = {
+      ...createPreviewPredictionEvent(),
+      status: "LOCKED" as const,
+    };
 
     expect(shouldShowPrediction(prediction, false)).toBe(true);
   });

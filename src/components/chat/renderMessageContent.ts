@@ -52,7 +52,10 @@ function sanitizeImageUrl(value: string): string {
   if (!trimmed) return "";
 
   try {
-    const origin = typeof window === "undefined" ? "http://localhost" : window.location.origin;
+    const origin =
+      typeof window === "undefined"
+        ? "http://localhost"
+        : window.location.origin;
     const url = new URL(trimmed, origin);
     if (url.protocol !== "https:" && url.protocol !== "http:") return "";
     return url.href;
@@ -113,8 +116,7 @@ function twitchEmoteImageAttrs(
   return ` style="width: auto; height: auto; max-width: ${maxWidth}px; max-height: ${maxHeight}px;"`;
 }
 
-const CSS_COLOR_PATTERN =
-  /^(#[0-9a-fA-F]{3,8}|rgba?\([^)]*\)|[a-zA-Z]{1,30})$/;
+const CSS_COLOR_PATTERN = /^(#[0-9a-fA-F]{3,8}|rgba?\([^)]*\)|[a-zA-Z]{1,30})$/;
 
 function renderMentionHtml(
   token: string,
@@ -379,11 +381,7 @@ export function renderMessageWithEmotes(
 
     return {
       ...activeReplacement,
-      html: wrapEmoteModifiers(
-        activeReplacement.html,
-        effects,
-        accessibleText,
-      ),
+      html: wrapEmoteModifiers(activeReplacement.html, effects, accessibleText),
     };
   };
 
@@ -491,11 +489,7 @@ export function renderMessageWithEmotes(
       : undefined;
     const emote = isPlainLookupToken
       ? message.emoteSnapshot?.get(cleanText) ||
-        service.getEmote(
-          cleanText,
-          message.username,
-          message.sourceChannelId,
-        )
+        service.getEmote(cleanText, message.username, message.sourceChannelId)
       : null;
     const activeReplacement =
       replacement || createEmoteReplacement(cleanText, emote);

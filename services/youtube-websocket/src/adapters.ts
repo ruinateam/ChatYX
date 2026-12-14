@@ -1,6 +1,8 @@
 type YouTubeRun =
   | { text: string }
-  | { emoji: { image: Array<{ url: string; width?: number; height?: number }> } };
+  | {
+      emoji: { image: Array<{ url: string; width?: number; height?: number }> };
+    };
 
 type YouTubeBadge = {
   url: string;
@@ -49,7 +51,9 @@ function normalizeBadges(author: any): YouTubeBadge[] {
         tooltip: String(badge.tooltip || "YouTube badge"),
       };
     })
-    .filter((badge: YouTubeBadge | null): badge is YouTubeBadge => badge !== null);
+    .filter(
+      (badge: YouTubeBadge | null): badge is YouTubeBadge => badge !== null,
+    );
 }
 
 function normalizeAuthor(author: any) {

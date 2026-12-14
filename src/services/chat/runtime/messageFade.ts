@@ -14,7 +14,7 @@ export interface FadeOptions {
 export const DEFAULT_FADE_OPTIONS: FadeOptions = {
   enabled: false,
   timeout: 30000, // 30 seconds
-  fadeOutDuration: 1000 // 1 second
+  fadeOutDuration: 1000, // 1 second
 };
 
 /**
@@ -23,7 +23,7 @@ export const DEFAULT_FADE_OPTIONS: FadeOptions = {
 export function scheduleFadeOut(
   element: HTMLElement,
   options: FadeOptions,
-  onComplete?: () => void
+  onComplete?: () => void,
 ): number {
   if (!options.enabled || options.timeout === 0) {
     return 0;
@@ -42,10 +42,10 @@ export function scheduleFadeOut(
 export function fadeOutElement(
   element: HTMLElement,
   duration: number,
-  onComplete?: () => void
+  onComplete?: () => void,
 ): void {
   element.style.transition = `opacity ${duration}ms ease-out`;
-  element.style.opacity = '0';
+  element.style.opacity = "0";
 
   setTimeout(() => {
     if (onComplete) {
@@ -69,7 +69,7 @@ export function cancelFade(timeoutId: number): void {
  * Generate CSS for fade animations
  */
 export function getFadeStyles(options: FadeOptions): string {
-  if (!options.enabled) return '';
+  if (!options.enabled) return "";
 
   return `
     .message-fade-out {
@@ -89,8 +89,8 @@ export function injectFadeStyles(options: FadeOptions): HTMLStyleElement {
     return existing as HTMLStyleElement;
   }
 
-  const styleEl = document.createElement('style');
-  styleEl.id = 'chat-fade';
+  const styleEl = document.createElement("style");
+  styleEl.id = "chat-fade";
   styleEl.textContent = getFadeStyles(options);
   document.head.appendChild(styleEl);
   return styleEl;
@@ -107,7 +107,10 @@ export function updateFadeStyles(options: FadeOptions): void {
  * Message fade manager class
  */
 export class MessageFadeManager {
-  private fadeTimers: Map<HTMLElement, { start: number; complete?: number; restore?: () => void }> = new Map();
+  private fadeTimers: Map<
+    HTMLElement,
+    { start: number; complete?: number; restore?: () => void }
+  > = new Map();
   private options: FadeOptions;
 
   constructor(options: FadeOptions = DEFAULT_FADE_OPTIONS) {

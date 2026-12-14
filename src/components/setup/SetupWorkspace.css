@@ -812,7 +812,9 @@
 }
 
 .setup-switch-row input:focus-visible + .setup-switch-track {
-  box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--ring));
+  box-shadow:
+    0 0 0 2px hsl(var(--background)),
+    0 0 0 4px hsl(var(--ring));
 }
 
 .setup-switch-row input:disabled + .setup-switch-track {
@@ -941,7 +943,9 @@
     border-color 0.15s ease;
 }
 
-.setup-preview-selector-option:hover:not(:disabled):not(.setup-preview-selector-option--selected) {
+.setup-preview-selector-option:hover:not(:disabled):not(
+    .setup-preview-selector-option--selected
+  ) {
   background: hsl(var(--muted) / 0.6);
   color: hsl(var(--foreground));
 }
@@ -1207,10 +1211,10 @@
   .setup-source-row {
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   }
-
 }
 
-.setup-root :is(button, a, input, select, textarea, [tabindex="0"]):focus-visible {
+.setup-root
+  :is(button, a, input, select, textarea, [tabindex="0"]):focus-visible {
   outline: 2px solid hsl(var(--ring));
   outline-offset: 2px;
 }

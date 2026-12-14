@@ -28,7 +28,9 @@ export function applyOverlayStyles(config: ChatConfig): void {
   clearOverlayStyles();
 
   const root = document.documentElement;
-  for (const [name, value] of Object.entries(getOverlayStyleVariables(config))) {
+  for (const [name, value] of Object.entries(
+    getOverlayStyleVariables(config),
+  )) {
     root.style.setProperty(name, value);
   }
 

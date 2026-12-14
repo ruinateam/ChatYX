@@ -15,12 +15,7 @@
 import { clamp } from "~/utils/clamp";
 
 export type ReadableColorMode =
-  | "none"
-  | "unchanged"
-  | "hsl-luma"
-  | "luv-luma"
-  | "hsl-loop"
-  | "rgb-loop";
+  "none" | "unchanged" | "hsl-luma" | "luv-luma" | "hsl-loop" | "rgb-loop";
 
 export const READABLE_COLOR_MODES: readonly ReadableColorMode[] = [
   "none",
@@ -53,7 +48,9 @@ type Hsl = { h: number; s: number; l: number; a: number };
 type Xyz = { x: number; y: number; z: number };
 type Luv = { l: number; u: number; v: number };
 
-export function isReadableColorMode(value: unknown): value is ReadableColorMode {
+export function isReadableColorMode(
+  value: unknown,
+): value is ReadableColorMode {
   return (
     typeof value === "string" &&
     (READABLE_COLOR_MODES as readonly string[]).includes(value)
@@ -97,7 +94,9 @@ export function parseCssColor(input: string): Rgba | null {
     const hex = value.slice(1);
     if (hex.length === 3 || hex.length === 4) {
       const chars = [...hex];
-      const channels = chars.slice(0, 3).map((char) => Number.parseInt(char + char, 16));
+      const channels = chars
+        .slice(0, 3)
+        .map((char) => Number.parseInt(char + char, 16));
       if (channels.some((channel) => !Number.isFinite(channel))) return null;
       return {
         r: channels[0]!,
@@ -122,7 +121,10 @@ export function parseCssColor(input: string): Rgba | null {
   const match = /^rgba?\((.*)\)$/i.exec(value);
   if (!match) return null;
 
-  const parts = match[1]!.trim().split(/[\s,/]+/).filter(Boolean);
+  const parts = match[1]!
+    .trim()
+    .split(/[\s,/]+/)
+    .filter(Boolean);
   if (parts.length < 3) return null;
 
   const channels = parts.slice(0, 3).map(parseChannel);
@@ -139,7 +141,9 @@ export function parseCssColor(input: string): Rgba | null {
 }
 
 function channelToHex(channel: number): string {
-  return Math.round(clamp(channel, 0, 255)).toString(16).padStart(2, "0");
+  return Math.round(clamp(channel, 0, 255))
+    .toString(16)
+    .padStart(2, "0");
 }
 
 function colorToCss({ r, g, b, a }: Rgba): string {
@@ -257,9 +261,21 @@ function rgbToXyz({ r, g, b }: Rgba): Xyz {
 
 function xyzToRgb({ x, y, z }: Xyz, alpha: number): Rgba {
   return {
-    r: clamp(255 * linearToSrgb(3.240479 * x - 1.53715 * y - 0.498535 * z), 0, 255),
-    g: clamp(255 * linearToSrgb(-0.969256 * x + 1.875992 * y + 0.041556 * z), 0, 255),
-    b: clamp(255 * linearToSrgb(0.055648 * x - 0.204043 * y + 1.057311 * z), 0, 255),
+    r: clamp(
+      255 * linearToSrgb(3.240479 * x - 1.53715 * y - 0.498535 * z),
+      0,
+      255,
+    ),
+    g: clamp(
+      255 * linearToSrgb(-0.969256 * x + 1.875992 * y + 0.041556 * z),
+      0,
+      255,
+    ),
+    b: clamp(
+      255 * linearToSrgb(0.055648 * x - 0.204043 * y + 1.057311 * z),
+      0,
+      255,
+    ),
     a: alpha,
   };
 }
@@ -287,10 +303,7 @@ function luvToRgb({ l, u, v }: Luv, alpha: number): Rgba | null {
 
   const uDenominator = u + 13 * l * U_DELTA_GAMMA;
   const vDenominator = v + 13 * l * V_DELTA_GAMMA;
-  if (
-    Math.abs(uDenominator) < 1e-9 ||
-    Math.abs(vDenominator) < 1e-9
-  ) {
+  if (Math.abs(uDenominator) < 1e-9 || Math.abs(vDenominator) < 1e-9) {
     return null;
   }
 
@@ -354,7 +367,10 @@ function adjustColor(
       let current = color;
       for (
         let index = 0;
-        index < 256 && (dark ? perceivedBrightness(current) < 0.5 : perceivedBrightness(current) >= 0.5);
+        index < 256 &&
+        (dark
+          ? perceivedBrightness(current) < 0.5
+          : perceivedBrightness(current) >= 0.5);
         index += 1
       ) {
         const hsl = rgbToHsl(current);
@@ -371,7 +387,9 @@ function adjustColor(
       for (
         let index = 0;
         index < 127 &&
-        (dark ? relativeLuminance(current) < 0.15 : relativeLuminance(current) > 0.3);
+        (dark
+          ? relativeLuminance(current) < 0.15
+          : relativeLuminance(current) > 0.3);
         index += 1
       ) {
         current = brighten(current, dark ? 3 : -3);

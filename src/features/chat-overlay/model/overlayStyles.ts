@@ -39,7 +39,8 @@ export function createSurfaceStyle(
   fadeDurationMs: number,
   widthMode: OverlayWidthMode = "parent",
 ) {
-  const backgroundOpacity = clamp(config.overlayBackgroundOpacity, 0, 100) / 100;
+  const backgroundOpacity =
+    clamp(config.overlayBackgroundOpacity, 0, 100) / 100;
   const borderWidth = clamp(config.overlayBorderWidth, 0, 8);
   const borderRadius = clamp(config.overlayBackgroundRadius, 0, 128);
   const padding = borderRadius > 0 ? clamp(config.overlayPadding, 0, 128) : 0;
@@ -60,9 +61,10 @@ export function createSurfaceStyle(
     "pointer-events": "none",
     overflow: "hidden",
     "background-color": `rgba(${hexToRgb(config.overlayBackgroundColor)}, ${backgroundOpacity})`,
-    border: borderWidth > 0
-      ? `${borderWidth}px solid ${config.overlayBorderColor}`
-      : "none",
+    border:
+      borderWidth > 0
+        ? `${borderWidth}px solid ${config.overlayBorderColor}`
+        : "none",
     "border-radius": `${borderRadius}px`,
     "--chat-surface-padding": `${padding}px`,
     transition: [
@@ -104,7 +106,8 @@ export function measureContentWidth(
   availableWidth: number,
 ): number {
   let widest = 0;
-  for (const row of rows) widest = Math.max(widest, row.getBoundingClientRect().width);
+  for (const row of rows)
+    widest = Math.max(widest, row.getBoundingClientRect().width);
   const available = Math.max(0, availableWidth);
   return Math.min(Math.max(0, widest), available);
 }

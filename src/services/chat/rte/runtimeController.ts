@@ -57,7 +57,10 @@ export class RteRuntimeController {
   }
 
   handleAuthorizedCommand(args: string, source: ChatMessage): void {
-    if (!this.config || (!this.config.rteAzureTts && !this.config.rteChatIsTts)) {
+    if (
+      !this.config ||
+      (!this.config.rteAzureTts && !this.config.rteChatIsTts)
+    ) {
       return;
     }
 
@@ -67,9 +70,9 @@ export class RteRuntimeController {
         const selectedVoice = command.voice
           ? resolveRussianTtsVoice(command.voice)
           : null;
-        const provider: RteTtsProvider = selectedVoice?.provider ?? (
-          this.config.rteChatIsTts ? "chatis" : "azure"
-        );
+        const provider: RteTtsProvider =
+          selectedVoice?.provider ??
+          (this.config.rteChatIsTts ? "chatis" : "azure");
         if (provider === "azure" && !this.config.rteAzureTts) return;
         if (provider === "chatis" && !this.config.rteChatIsTts) return;
         this.tts.enqueue(
@@ -124,7 +127,8 @@ export class RteRuntimeController {
       username: source.username,
       text,
     };
-    if (source.userId && voice) return { ...request, userId: source.userId, voice };
+    if (source.userId && voice)
+      return { ...request, userId: source.userId, voice };
     if (source.userId) return { ...request, userId: source.userId };
     if (voice) return { ...request, voice };
     return request;

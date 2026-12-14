@@ -68,8 +68,12 @@ function createForm(overrides: Partial<SetupFormState> = {}): SetupFormState {
     ffzBotMixModerator: DEFAULT_CHAT_CONFIG.ffzBotMixModerator,
     ffzBotMixVip: DEFAULT_CHAT_CONFIG.ffzBotMixVip,
     overlayBackgroundColor: DEFAULT_CHAT_CONFIG.overlayBackgroundColor,
-    overlayBackgroundOpacity: String(DEFAULT_CHAT_CONFIG.overlayBackgroundOpacity),
-    overlayBackgroundRadius: String(DEFAULT_CHAT_CONFIG.overlayBackgroundRadius),
+    overlayBackgroundOpacity: String(
+      DEFAULT_CHAT_CONFIG.overlayBackgroundOpacity,
+    ),
+    overlayBackgroundRadius: String(
+      DEFAULT_CHAT_CONFIG.overlayBackgroundRadius,
+    ),
     overlayPadding: String(DEFAULT_CHAT_CONFIG.overlayPadding),
     overlayBorderWidth: String(DEFAULT_CHAT_CONFIG.overlayBorderWidth),
     overlayBorderColor: DEFAULT_CHAT_CONFIG.overlayBorderColor,
@@ -83,7 +87,8 @@ function createForm(overrides: Partial<SetupFormState> = {}): SetupFormState {
     showChannelPointRewards: DEFAULT_CHAT_CONFIG.showChannelPointRewards,
     showGigantifiedEmotes: DEFAULT_CHAT_CONFIG.showGigantifiedEmotes,
     showPredictions: DEFAULT_CHAT_CONFIG.showPredictions,
-    showPredictionsOnlyWhileActive: DEFAULT_CHAT_CONFIG.showPredictionsOnlyWhileActive,
+    showPredictionsOnlyWhileActive:
+      DEFAULT_CHAT_CONFIG.showPredictionsOnlyWhileActive,
     linkMode: DEFAULT_CHAT_CONFIG.linkMode,
     linkColor: DEFAULT_CHAT_CONFIG.linkColor,
     usersColorEnabled: false,
@@ -108,8 +113,17 @@ test("a default form projects the default config", () => {
 });
 
 test("removal animation and lifetime animation independently round-trip from setup", () => {
-  const config = buildSetupConfig(createForm({ removalAnimation: "thanos", fadeAnimation: false, fade: "15" }), "streamer");
-  const url = new URL(buildOverlayUrl(config, undefined, { baseUrl: "https://example.com" }));
+  const config = buildSetupConfig(
+    createForm({
+      removalAnimation: "thanos",
+      fadeAnimation: false,
+      fade: "15",
+    }),
+    "streamer",
+  );
+  const url = new URL(
+    buildOverlayUrl(config, undefined, { baseUrl: "https://example.com" }),
+  );
   const parsed = parseChatConfigFromSearchParams(url.searchParams);
   expect(parsed.removalAnimation).toBe("thanos");
   expect(parsed.fadeAnimation).toBe(false);
@@ -121,17 +135,24 @@ test("overlay width mode round-trips from setup through the overlay URL", () => 
     createForm({ overlayWidthMode: "content" }),
     "streamer",
   );
-  const url = new URL(buildOverlayUrl(config, undefined, { baseUrl: "https://example.com" }));
+  const url = new URL(
+    buildOverlayUrl(config, undefined, { baseUrl: "https://example.com" }),
+  );
   const parsed = parseChatConfigFromSearchParams(url.searchParams);
   expect(parsed.overlayWidthMode).toBe("content");
 });
 
 test("readable colour settings round-trip from setup through the overlay URL", () => {
   const config = buildSetupConfig(
-    createForm({ readableColorsMode: "luv-luma", readableColorsContrast: "7.5" }),
+    createForm({
+      readableColorsMode: "luv-luma",
+      readableColorsContrast: "7.5",
+    }),
     "streamer",
   );
-  const url = new URL(buildOverlayUrl(config, undefined, { baseUrl: "https://example.com" }));
+  const url = new URL(
+    buildOverlayUrl(config, undefined, { baseUrl: "https://example.com" }),
+  );
   const parsed = parseChatConfigFromSearchParams(url.searchParams);
   expect(parsed.readableColorsMode).toBe("luv-luma");
   expect(parsed.readableColorsContrast).toBe(7.5);
@@ -139,7 +160,10 @@ test("readable colour settings round-trip from setup through the overlay URL", (
 
 test("buildSetupConfig trims and de-channels the secondary platforms", () => {
   const config = buildSetupConfig(
-    createForm({ youtubeChannel: "  @SomeYouTube  ", kickChannel: "@SomeKick" }),
+    createForm({
+      youtubeChannel: "  @SomeYouTube  ",
+      kickChannel: "@SomeKick",
+    }),
     "twitchchannel",
   );
 
@@ -254,7 +278,9 @@ test("the exported url round-trips through the overlay parser", () => {
     "roundtrip",
   );
 
-  const url = buildOverlayUrl(config, undefined, { baseUrl: "https://example.test" });
+  const url = buildOverlayUrl(config, undefined, {
+    baseUrl: "https://example.test",
+  });
   const parsed = parseChatConfigFromSearchParams(new URL(url).searchParams);
 
   expect(parsed.channel).toBe("roundtrip");
@@ -263,8 +289,8 @@ test("the exported url round-trips through the overlay parser", () => {
   expect(parsed.lineHeight).toBe(170);
   expect(parsed.fontWeight).toBe(700);
   expect(parsed.emoteScale).toBe(1.4);
-    expect(parsed.gifScale).toBe(0.8);
-    expect(parsed.gigantifiedEmoteScale).toBe(1.3);
+  expect(parsed.gifScale).toBe(0.8);
+  expect(parsed.gigantifiedEmoteScale).toBe(1.3);
   expect(parsed.fade).toBe(12);
   expect(parsed.shadow).toBe(3);
   expect(parsed.showGifs).toBe(true);

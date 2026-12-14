@@ -9,7 +9,9 @@ const MAX_RESULTS = 8;
 const MAX_QUERY_LENGTH = 64;
 
 function asRecord(value: unknown): Record<string, unknown> {
-  return value && typeof value === "object" ? value as Record<string, unknown> : {};
+  return value && typeof value === "object"
+    ? (value as Record<string, unknown>)
+    : {};
 }
 
 function asString(value: unknown): string {
@@ -19,8 +21,9 @@ function asString(value: unknown): string {
 function isSafeKickAvatar(value: string): boolean {
   try {
     const url = new URL(value);
-    return url.protocol === "https:" && (
-      url.hostname === "kick.com" || url.hostname.endsWith(".kick.com")
+    return (
+      url.protocol === "https:" &&
+      (url.hostname === "kick.com" || url.hostname.endsWith(".kick.com"))
     );
   } catch {
     return false;
@@ -56,7 +59,9 @@ export function normalizeKickSearchResults(value: unknown): KickSearchResult[] {
   return results;
 }
 
-export async function searchKickChannels(query: string): Promise<KickSearchResult[]> {
+export async function searchKickChannels(
+  query: string,
+): Promise<KickSearchResult[]> {
   const normalizedQuery = normalizeKickSearchQuery(query);
   if (normalizedQuery.length < 2) return [];
 

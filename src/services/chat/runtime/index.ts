@@ -5,6 +5,9 @@ export {
   ChannelIdentityResolver,
   type ChannelIdentity,
 } from "./channelIdentityResolver";
-export { MessageQueueManager, type MessageUpdater } from "./messageQueueManager";
+export {
+  MessageQueueManager,
+  type MessageUpdater,
+} from "./messageQueueManager";
 export { MessagePreparationPipeline } from "./messagePreparationPipeline";
 export { OverlayStyleManager } from "./overlayStyleManager";

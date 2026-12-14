@@ -1,5 +1,8 @@
 import { createMemo, type JSX } from "solid-js";
-import { hasMultipleChatSources, type ChatConfig } from "~/config/chatUrlParams";
+import {
+  hasMultipleChatSources,
+  type ChatConfig,
+} from "~/config/chatUrlParams";
 import type { ChatMessage, ChatPresentationService } from "~/services/chat";
 import { badgeService } from "~/services/badges";
 import { getPublicAssetUrl } from "~/utils/appBase";
@@ -30,22 +33,37 @@ export const ChatBadges = (props: ChatBadgesProps): JSX.Element => {
     const platformIcon = showPlatformIcon ? (
       <img
         class="badge chat-platform-icon"
-        src={getPublicAssetUrl(
-          `img/platform-${message.platform}.svg`,
-        )}
-        alt={message.platform === "youtube" ? "YouTube" : message.platform === "kick" ? "Kick" : "Twitch"}
+        src={getPublicAssetUrl(`img/platform-${message.platform}.svg`)}
+        alt={
+          message.platform === "youtube"
+            ? "YouTube"
+            : message.platform === "kick"
+              ? "Kick"
+              : "Twitch"
+        }
       />
     ) : null;
     if (message.platform !== "twitch") {
       const platformEnabled =
-        message.platform === "youtube" ? config.showYouTubeBadges : config.showKickBadges;
-      const badges = platformEnabled && platformIcon ? [platformIcon] : [] as JSX.Element[];
+        message.platform === "youtube"
+          ? config.showYouTubeBadges
+          : config.showKickBadges;
+      const badges =
+        platformEnabled && platformIcon
+          ? [platformIcon]
+          : ([] as JSX.Element[]);
       message.platformBadges
         ?.filter((badge) => badge.url && platformEnabled)
         .forEach((badge) => {
           const title = badge.title || "Platform badge";
           badges.push(
-            <img class="badge" src={badge.url} title={title} alt={title} loading="lazy" />,
+            <img
+              class="badge"
+              src={badge.url}
+              title={title}
+              alt={title}
+              loading="lazy"
+            />,
           );
         });
       return badges;
@@ -104,11 +122,8 @@ export const ChatBadges = (props: ChatBadgesProps): JSX.Element => {
     );
     let mixedBotRendered = false;
 
-    const nativeBadges =
-      config.showTwitchBadges ? (message.badges ?? []) : [];
-    const hasVipBadge = nativeBadges.some((badge) =>
-      badge.startsWith("vip/"),
-    );
+    const nativeBadges = config.showTwitchBadges ? (message.badges ?? []) : [];
+    const hasVipBadge = nativeBadges.some((badge) => badge.startsWith("vip/"));
 
     const shouldMixWithRole = (role: "broadcaster" | "moderator" | "vip") => {
       if (!ffzBotBadge) return false;
@@ -190,9 +205,15 @@ export const ChatBadges = (props: ChatBadgesProps): JSX.Element => {
 
     if (config.showTwitchBadges && nativeBadges.length === 0) {
       const fallbackBadge = message.isModerator
-        ? { name: "moderator", url: badgeService.getTwitchBadge("moderator", "1") }
+        ? {
+            name: "moderator",
+            url: badgeService.getTwitchBadge("moderator", "1"),
+          }
         : message.isSubscriber
-          ? { name: "subscriber", url: badgeService.getTwitchBadge("subscriber", "1") }
+          ? {
+              name: "subscriber",
+              url: badgeService.getTwitchBadge("subscriber", "1"),
+            }
           : message.userType === "vip"
             ? { name: "vip", url: badgeService.getTwitchBadge("vip", "1") }
             : null;

@@ -32,7 +32,10 @@ function render(
   config = DEFAULT_CHAT_CONFIG,
   resolveUrl = networkClient.resolveHttpUrl,
 ): string {
-  const previousDocument = Object.getOwnPropertyDescriptor(globalThis, "document");
+  const previousDocument = Object.getOwnPropertyDescriptor(
+    globalThis,
+    "document",
+  );
   const element = {
     innerHTML: "",
     // These fixtures contain no wide or rotated emote modifiers.
@@ -114,10 +117,7 @@ describe("renderMessageWithEmotes display text", () => {
   });
 
   test("interprets original positions as Unicode codepoints, not UTF-16 offsets", () => {
-    const html = render(
-      message("@viewer \u{1F600} Kappa", ["10-14"]),
-      "Kappa",
-    );
+    const html = render(message("@viewer \u{1F600} Kappa", ["10-14"]), "Kappa");
 
     expectKappa(html);
     expect(html.replace(/<[^>]*>/g, "")).toBe("");
@@ -155,12 +155,14 @@ describe("renderMessageWithEmotes display text", () => {
 
   test("renders enabled Twitch GIFs using Twitch's full URL at the configured scale", () => {
     const original = message("[GIF]", []);
-    original.gifs = [{
-      start: 0,
-      end: 4,
-      id: "gif-1",
-      url: "https://media.example/200.webp?token=a=b",
-    }];
+    original.gifs = [
+      {
+        start: 0,
+        end: 4,
+        id: "gif-1",
+        url: "https://media.example/200.webp?token=a=b",
+      },
+    ];
     const html = render(original, undefined, {
       ...DEFAULT_CHAT_CONFIG,
       showGifs: true,
@@ -175,31 +177,39 @@ describe("renderMessageWithEmotes display text", () => {
   test("renders Twitch GIFs when the fallback text contains spaces", () => {
     const text = "[bee and puppycat money GIF by Cartoon Hangover]";
     const original = message(text, []);
-    original.gifs = [{
-      start: 0,
-      end: text.length - 1,
-      id: "gif-spaces",
-      url: "https://media1.giphy.com/media/VTo5JzsXz2gak/giphy.gif",
-    }];
+    original.gifs = [
+      {
+        start: 0,
+        end: text.length - 1,
+        id: "gif-spaces",
+        url: "https://media1.giphy.com/media/VTo5JzsXz2gak/giphy.gif",
+      },
+    ];
     const html = render(original, undefined, {
       ...DEFAULT_CHAT_CONFIG,
       showGifs: true,
     });
 
     expect(html).toContain('class="chat-gif"');
-    expect(html).toContain('alt="[bee and puppycat money GIF by Cartoon Hangover]"');
-    expect(html).toContain('src="https://media1.giphy.com/media/VTo5JzsXz2gak/giphy.gif"');
+    expect(html).toContain(
+      'alt="[bee and puppycat money GIF by Cartoon Hangover]"',
+    );
+    expect(html).toContain(
+      'src="https://media1.giphy.com/media/VTo5JzsXz2gak/giphy.gif"',
+    );
     expect(html.replace(/<[^>]*>/g, "")).toBe("");
   });
 
   test("routes Giphy GIFs through RTE when the proxy is enabled", () => {
     const original = message("[GIF]", []);
-    original.gifs = [{
-      start: 0,
-      end: 4,
-      id: "gif-1",
-      url: "https://media4.giphy.com/media/example/giphy.webp",
-    }];
+    original.gifs = [
+      {
+        start: 0,
+        end: 4,
+        id: "gif-1",
+        url: "https://media4.giphy.com/media/example/giphy.webp",
+      },
+    ];
 
     setRteProxyEnabled(true);
     try {
@@ -217,12 +227,14 @@ describe("renderMessageWithEmotes display text", () => {
 
   test("keeps GIF text when the feature is disabled", () => {
     const original = message("[GIF]", []);
-    original.gifs = [{
-      start: 0,
-      end: 4,
-      id: "gif-1",
-      url: "https://media.example/gif.gif",
-    }];
+    original.gifs = [
+      {
+        start: 0,
+        end: 4,
+        id: "gif-1",
+        url: "https://media.example/gif.gif",
+      },
+    ];
 
     const html = render(original);
     expect(html).not.toContain("chat-gif");
@@ -230,11 +242,10 @@ describe("renderMessageWithEmotes display text", () => {
   });
 
   test("colors @mentions with the uniform nickname color when enabled", () => {
-    const html = render(
-      message("@viewer hello", []),
-      undefined,
-      { ...DEFAULT_CHAT_CONFIG, usersColor: "#ff0000" },
-    );
+    const html = render(message("@viewer hello", []), undefined, {
+      ...DEFAULT_CHAT_CONFIG,
+      usersColor: "#ff0000",
+    });
 
     expect(html).toContain(
       '<span class="mention" style="color: #ff0000;">@viewer</span>',
@@ -252,11 +263,10 @@ describe("renderMessageWithEmotes display text", () => {
         '<span class="mention" style="color: #fff;">@viewer</span>',
       );
 
-      const withUniform = render(
-        message("@viewer hello", []),
-        undefined,
-        { ...DEFAULT_CHAT_CONFIG, usersColor: "#ff0000" },
-      );
+      const withUniform = render(message("@viewer hello", []), undefined, {
+        ...DEFAULT_CHAT_CONFIG,
+        usersColor: "#ff0000",
+      });
       expect(withUniform).toContain(
         '<span class="mention" style="color: #ff0000;">@viewer</span>',
       );
@@ -277,10 +287,15 @@ describe("renderMessageWithEmotes display text", () => {
 describe("renderMessageWithEmotes url resolution", () => {
   test("routes every asset url through the injected resolver", () => {
     const seen: string[] = [];
-    const html = render(message(":D", ["0-1"]), undefined, DEFAULT_CHAT_CONFIG, (url) => {
-      seen.push(url);
-      return `https://stub.test/${seen.length}`;
-    });
+    const html = render(
+      message(":D", ["0-1"]),
+      undefined,
+      DEFAULT_CHAT_CONFIG,
+      (url) => {
+        seen.push(url);
+        return `https://stub.test/${seen.length}`;
+      },
+    );
 
     expect(seen).toHaveLength(1);
     expect(seen[0]).toContain("/emoticons/v2/25/");
@@ -290,10 +305,15 @@ describe("renderMessageWithEmotes url resolution", () => {
 
   test("renders without any resolver side effects when nothing needs resolving", () => {
     const calls: string[] = [];
-    const html = render(message("plain text", []), undefined, DEFAULT_CHAT_CONFIG, (url) => {
-      calls.push(url);
-      return url;
-    });
+    const html = render(
+      message("plain text", []),
+      undefined,
+      DEFAULT_CHAT_CONFIG,
+      (url) => {
+        calls.push(url);
+        return url;
+      },
+    );
 
     expect(calls).toEqual([]);
     expect(html).toContain("plain text");

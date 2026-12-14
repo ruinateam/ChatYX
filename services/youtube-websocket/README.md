@@ -62,22 +62,22 @@ single client, and the bridge as a whole, may consume. Defaults are sized for
 real use — one OBS browser source plus the setup preview, on a connection that
 may be shared by a household or an office — and every limit is env-overridable.
 
-| Variable | Default | What the default allows |
-|---|---|---|
-| `MAX_CONNECTIONS_PER_IP` | `32` | Concurrent WebSockets from one client IP |
-| `MAX_SOURCES_PER_IP` | `16` | Concurrent channel subscriptions from one client IP |
-| `MAX_CONNECTIONS` | `4096` | Concurrent WebSockets across the bridge |
-| `MAX_SOURCES` | `500` | Distinct channels followed at once |
-| `MAX_CLIENTS_PER_SOURCE` | `200` | Browser sources sharing one channel |
-| `MAX_LEGACY_CONNECTIONS` | `100` | Concurrent `/c/` and `/s/` links, which start their own upstream sessions |
-| `MAX_CHANNEL_NAME_LENGTH` | `64` | Hard cap on the channel identifier before platform validation |
-| `UPGRADES_PER_MINUTE_PER_IP` | `120` | WebSocket upgrade attempts per client IP |
-| `NEW_SOURCES_PER_HOUR_PER_IP` | `240` | New channels one client IP may start |
-| `NEW_SOURCES_PER_MINUTE` | `120` | New channels the bridge may start in total |
-| `SEARCHES_PER_MINUTE_PER_IP` | `120` | `/api/kick/channels` requests per client IP |
-| `WS_IDLE_TIMEOUT_SECONDS` | `120` | Peers that stop answering pings are dropped |
-| `TRUST_PROXY` | `auto` | Where the client IP comes from: `auto`, `1`, or `0` |
-| `ALLOWED_ORIGINS` | *(empty)* | Comma-separated browser origins; empty allows all |
+| Variable                      | Default   | What the default allows                                                   |
+| ----------------------------- | --------- | ------------------------------------------------------------------------- |
+| `MAX_CONNECTIONS_PER_IP`      | `32`      | Concurrent WebSockets from one client IP                                  |
+| `MAX_SOURCES_PER_IP`          | `16`      | Concurrent channel subscriptions from one client IP                       |
+| `MAX_CONNECTIONS`             | `4096`    | Concurrent WebSockets across the bridge                                   |
+| `MAX_SOURCES`                 | `500`     | Distinct channels followed at once                                        |
+| `MAX_CLIENTS_PER_SOURCE`      | `200`     | Browser sources sharing one channel                                       |
+| `MAX_LEGACY_CONNECTIONS`      | `100`     | Concurrent `/c/` and `/s/` links, which start their own upstream sessions |
+| `MAX_CHANNEL_NAME_LENGTH`     | `64`      | Hard cap on the channel identifier before platform validation             |
+| `UPGRADES_PER_MINUTE_PER_IP`  | `120`     | WebSocket upgrade attempts per client IP                                  |
+| `NEW_SOURCES_PER_HOUR_PER_IP` | `240`     | New channels one client IP may start                                      |
+| `NEW_SOURCES_PER_MINUTE`      | `120`     | New channels the bridge may start in total                                |
+| `SEARCHES_PER_MINUTE_PER_IP`  | `120`     | `/api/kick/channels` requests per client IP                               |
+| `WS_IDLE_TIMEOUT_SECONDS`     | `120`     | Peers that stop answering pings are dropped                               |
+| `TRUST_PROXY`                 | `auto`    | Where the client IP comes from: `auto`, `1`, or `0`                       |
+| `ALLOWED_ORIGINS`             | _(empty)_ | Comma-separated browser origins; empty allows all                         |
 
 Rate limits are token buckets: each rule may burst for 30 seconds of its
 sustained rate and refills continuously, so a reconnect loop stays cheap while a

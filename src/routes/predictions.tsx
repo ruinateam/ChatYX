@@ -19,9 +19,8 @@ export default function PredictionsOverlay() {
   const channel = normalizeChannel(params.get("c") || params.get("channel"));
   const isDebug = params.get("debug") === "true";
 
-  const [prediction, setPrediction] = createSignal<TwitchPredictionEvent | null>(
-    null,
-  );
+  const [prediction, setPrediction] =
+    createSignal<TwitchPredictionEvent | null>(null);
   const [state, setState] =
     createSignal<TwitchPredictionsConnectionState>("idle");
   const [error, setError] = createSignal("");
@@ -33,9 +32,7 @@ export default function PredictionsOverlay() {
 
   onMount(() => {
     const tick = window.setInterval(() => setNow(Date.now()), 1000);
-    let client:
-      | ReturnType<typeof createTwitchPredictionsClient>
-      | undefined;
+    let client: ReturnType<typeof createTwitchPredictionsClient> | undefined;
 
     if (channel) {
       client = createTwitchPredictionsClient({
@@ -139,4 +136,3 @@ export default function PredictionsOverlay() {
     </>
   );
 }
-

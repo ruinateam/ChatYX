@@ -163,7 +163,11 @@ class TwitchGqlService {
         return [...badges, ...broadcastBadges];
       })
       .catch((error) => {
-        log.warn(LOG_CATEGORIES.BADGE, "Twitch GQL badge sets unavailable", error);
+        log.warn(
+          LOG_CATEGORIES.BADGE,
+          "Twitch GQL badge sets unavailable",
+          error,
+        );
         this.badgeSetCache.delete(channelId);
         return [];
       });
@@ -250,7 +254,11 @@ class TwitchGqlService {
             if (sender) senders.set(senderId, sender);
           });
         } catch (error) {
-          log.warn(LOG_CATEGORIES.BADGE, "Twitch GQL sender batch unavailable", error);
+          log.warn(
+            LOG_CATEGORIES.BADGE,
+            "Twitch GQL sender batch unavailable",
+            error,
+          );
         }
       }),
     );

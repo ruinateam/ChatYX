@@ -20,7 +20,8 @@ export const SEVEN_TV_API = {
     `${SEVEN_TV_BASE}/emote-sets/${encodeURIComponent(emoteSetId)}`,
   twitchUser: (channelId: string) =>
     `${SEVEN_TV_BASE}/users/twitch/${encodeURIComponent(channelId)}`,
-  user: (userId: string) => `${SEVEN_TV_BASE}/users/${encodeURIComponent(userId)}`,
+  user: (userId: string) =>
+    `${SEVEN_TV_BASE}/users/${encodeURIComponent(userId)}`,
   emoteAsset: (emoteId: string) => `${SEVEN_TV_CDN}/emote/${emoteId}/4x.webp`,
   EVENT_API_WS: "wss://events.7tv.io/v3",
 } as const;
@@ -30,14 +31,16 @@ export const BTTV_API = {
   cached: (path: string) => `${BTTV_BASE}/cached/${path}`,
   userEmotes: (userId: string) =>
     `${BTTV_BASE}/cached/users/twitch/${encodeURIComponent(userId)}`,
-  emoteAsset: (emoteId: string) => `https://cdn.betterttv.net/emote/${emoteId}/3x`,
+  emoteAsset: (emoteId: string) =>
+    `https://cdn.betterttv.net/emote/${emoteId}/3x`,
   BADGES: `${BTTV_BASE}/cached/badges`,
   GLOBAL_EMOTES: `${BTTV_BASE}/cached/emotes/global`,
 } as const;
 
 export const FFZ_API = {
   /** The BTTV cache is the fallback source the emote loader reads FFZ from. */
-  viaBetterTtvCache: (path: string) => `${BTTV_BASE}/cached/frankerfacez/${path}`,
+  viaBetterTtvCache: (path: string) =>
+    `${BTTV_BASE}/cached/frankerfacez/${path}`,
   BADGES: `${FFZ_BASE}/badges`,
   BADGE_IDS: `${FFZ_BASE}/badges/ids`,
   GLOBAL_SET: `${FFZ_BASE}/set/global`,

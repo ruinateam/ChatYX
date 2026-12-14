@@ -4,14 +4,22 @@ import {
   createPreviewMessages,
   resetUserPool,
 } from "../src/services/chat/preview";
-import { emoteService, type Emote } from "../src/services/chat/assets/emoteService";
+import {
+  emoteService,
+  type Emote,
+} from "../src/services/chat/assets/emoteService";
 import { TWITCH_SAMPLE_EMOTES } from "../src/config/sampleEmotes";
 import { isReplyEligibleEvent } from "../src/utils/chat/replyEligibility";
 
 const service = {} as ChatPresentationService;
 
 function emote(name: string, source: Emote["source"]): Emote {
-  return { id: `id-${name}`, name, url: `https://example.test/${name}.webp`, source };
+  return {
+    id: `id-${name}`,
+    name,
+    url: `https://example.test/${name}.webp`,
+    source,
+  };
 }
 
 const PROVIDER_BY_NAME = new Map<string, string>([
@@ -23,21 +31,49 @@ const PROVIDER_BY_NAME = new Map<string, string>([
 describe("chat preview messages", () => {
   test("synthetic demo authors recur so a timeout can demonstrate batch deletion", () => {
     resetUserPool();
-    const messages = createPreviewMessages("channel", service, "0", "pasta", 24);
-    expect(new Set(messages.map((message) => message.username)).size).toBeLessThan(messages.length);
+    const messages = createPreviewMessages(
+      "channel",
+      service,
+      "0",
+      "pasta",
+      24,
+    );
+    expect(
+      new Set(messages.map((message) => message.username)).size,
+    ).toBeLessThan(messages.length);
   });
   test("synthetic demo authors come from the viewer allowlist when one is set", () => {
     resetUserPool();
     const allowed = ["alice", "bob"];
-    const messages = createPreviewMessages("channel", service, "0", "pasta", 12, false, allowed);
-    expect(messages.every((message) => allowed.includes(message.username))).toBe(true);
+    const messages = createPreviewMessages(
+      "channel",
+      service,
+      "0",
+      "pasta",
+      12,
+      false,
+      allowed,
+    );
+    expect(
+      messages.every((message) => allowed.includes(message.username)),
+    ).toBe(true);
   });
   test("does not attach replies to rewards, raids, or announcements", () => {
     resetUserPool();
-    const messages = createPreviewMessages("channel", service, "0", "pasta", 13);
+    const messages = createPreviewMessages(
+      "channel",
+      service,
+      "0",
+      "pasta",
+      13,
+    );
 
-    const reward = messages.find((message) => message.twitchEvent?.type === "reward");
-    const raid = messages.find((message) => message.twitchEvent?.type === "raid");
+    const reward = messages.find(
+      (message) => message.twitchEvent?.type === "reward",
+    );
+    const raid = messages.find(
+      (message) => message.twitchEvent?.type === "raid",
+    );
     const announcement = messages.find(
       (message) => message.twitchEvent?.type === "announcement",
     );
@@ -49,7 +85,13 @@ describe("chat preview messages", () => {
 
   test("uses varied chat messages in the default demo", () => {
     resetUserPool();
-    const messages = createPreviewMessages("channel", service, "0", "pasta", 10);
+    const messages = createPreviewMessages(
+      "channel",
+      service,
+      "0",
+      "pasta",
+      10,
+    );
     const chatTexts = messages
       .filter((message) => !message.twitchEvent)
       .map((message) => message.message);
@@ -59,11 +101,25 @@ describe("chat preview messages", () => {
 
   test("adds the animated GIF preview only when GIFs are enabled", () => {
     resetUserPool();
-    const disabled = createPreviewMessages("channel", service, "0", "pasta", 6, false);
+    const disabled = createPreviewMessages(
+      "channel",
+      service,
+      "0",
+      "pasta",
+      6,
+      false,
+    );
     expect(disabled.some((message) => message.gifs)).toBe(false);
 
     resetUserPool();
-    const enabled = createPreviewMessages("channel", service, "0", "pasta", 6, true);
+    const enabled = createPreviewMessages(
+      "channel",
+      service,
+      "0",
+      "pasta",
+      6,
+      true,
+    );
     const gif = enabled.find((message) => message.gifs);
     expect(gif?.message).toBe("[GIF]");
     expect(gif?.gifs?.[0]?.url).toContain("giphy.webp");
@@ -86,7 +142,13 @@ describe("chat preview messages", () => {
     emoteService.addChannelEmote("0", "POGGERS", emote("POGGERS", "bttv"));
 
     try {
-      const messages = createPreviewMessages("channel", service, "0", "pasta", 12);
+      const messages = createPreviewMessages(
+        "channel",
+        service,
+        "0",
+        "pasta",
+        12,
+      );
 
       const providers = new Set<string>();
       for (const message of messages) {
@@ -104,7 +166,9 @@ describe("chat preview messages", () => {
       for (const [id, positions] of Object.entries(
         (withTwitchEmote?.emotes ?? {}) as Record<string, string[]>,
       )) {
-        const expectedName = TWITCH_SAMPLE_EMOTES.find((emote) => emote.id === id)?.name;
+        const expectedName = TWITCH_SAMPLE_EMOTES.find(
+          (emote) => emote.id === id,
+        )?.name;
         expect(expectedName).toBeDefined();
         if (!expectedName) continue;
         const codePoints = [...(withTwitchEmote?.message ?? "")];

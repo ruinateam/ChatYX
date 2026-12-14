@@ -1,4 +1,6 @@
-export function indexMessageRows<T extends { id: string; platform?: string }>(rows: T[]) {
+export function indexMessageRows<T extends { id: string; platform?: string }>(
+  rows: T[],
+) {
   const counts = new Map<string, number>();
   const messages = new Map<string, T>();
   const keys = rows.map((message) => {
@@ -12,7 +14,10 @@ export function indexMessageRows<T extends { id: string; platform?: string }>(ro
   return { keys, messages };
 }
 
-export function pruneMessageIds(tracked: Set<string>, messages: readonly { id: string }[]) {
+export function pruneMessageIds(
+  tracked: Set<string>,
+  messages: readonly { id: string }[],
+) {
   const current = new Set(messages.map((message) => message.id));
   for (const id of tracked) {
     if (!current.has(id)) tracked.delete(id);

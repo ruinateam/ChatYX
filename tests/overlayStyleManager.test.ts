@@ -12,7 +12,12 @@ import { SIZE_CONFIGS } from "../src/styles/chatStyles";
  * the animation stylesheet it injects. This is not a DOM implementation — only
  * the surface the manager touches.
  */
-type FakeStyleElement = { id: string; tagName: string; textContent: string; remove: () => void };
+type FakeStyleElement = {
+  id: string;
+  tagName: string;
+  textContent: string;
+  remove: () => void;
+};
 
 function installDocument() {
   const properties = new Map<string, string>();
@@ -35,15 +40,18 @@ function installDocument() {
   const document = {
     documentElement: {
       style: {
-        setProperty: (name: string, value: string) => properties.set(name, value),
+        setProperty: (name: string, value: string) =>
+          properties.set(name, value),
         removeProperty: (name: string) => properties.delete(name),
       },
-      setAttribute: (name: string, value: string) => attributes.set(name, value),
+      setAttribute: (name: string, value: string) =>
+        attributes.set(name, value),
       removeAttribute: (name: string) => attributes.delete(name),
     },
     head: { appendChild: (element: FakeStyleElement) => head.push(element) },
     createElement: () => makeStyle(),
-    getElementById: (id: string) => head.find((element) => element.id === id) ?? null,
+    getElementById: (id: string) =>
+      head.find((element) => element.id === id) ?? null,
     querySelectorAll: (selector: string) => {
       const match = /^style\[id="(.+)"\]$/.exec(selector);
       if (!match) return [];
@@ -52,7 +60,10 @@ function installDocument() {
   };
 
   const previous = Object.getOwnPropertyDescriptor(globalThis, "document");
-  Object.defineProperty(globalThis, "document", { configurable: true, value: document });
+  Object.defineProperty(globalThis, "document", {
+    configurable: true,
+    value: document,
+  });
   return {
     properties,
     attributes,
@@ -67,7 +78,11 @@ function installDocument() {
 test("applying publishes properties and the boolean attributes", () => {
   const shim = installDocument();
   try {
-    applyOverlayStyles({ ...DEFAULT_CHAT_CONFIG, hideNames: true, nlAfterName: true });
+    applyOverlayStyles({
+      ...DEFAULT_CHAT_CONFIG,
+      hideNames: true,
+      nlAfterName: true,
+    });
 
     expect(shim.properties.get("--chat-size-font-size")).toBe(
       SIZE_CONFIGS[DEFAULT_CHAT_CONFIG.size as 1 | 2 | 3].fontSize,
@@ -82,7 +97,11 @@ test("applying publishes properties and the boolean attributes", () => {
 test("clearing removes the properties, the attributes and the animation stylesheet", () => {
   const shim = installDocument();
   try {
-    applyOverlayStyles({ ...DEFAULT_CHAT_CONFIG, animation: "fade", hideNames: true });
+    applyOverlayStyles({
+      ...DEFAULT_CHAT_CONFIG,
+      animation: "fade",
+      hideNames: true,
+    });
     expect(shim.head.map((element) => element.id)).toContain("chat-animations");
 
     clearOverlayStyles();
@@ -112,9 +131,17 @@ test("applying twice does not accumulate animation stylesheets", () => {
 test("applying after clearing reconstructs the published state", () => {
   const shim = installDocument();
   try {
-    applyOverlayStyles({ ...DEFAULT_CHAT_CONFIG, hideNames: true, animation: "fade" });
+    applyOverlayStyles({
+      ...DEFAULT_CHAT_CONFIG,
+      hideNames: true,
+      animation: "fade",
+    });
     clearOverlayStyles();
-    applyOverlayStyles({ ...DEFAULT_CHAT_CONFIG, hideNames: true, animation: "fade" });
+    applyOverlayStyles({
+      ...DEFAULT_CHAT_CONFIG,
+      hideNames: true,
+      animation: "fade",
+    });
 
     expect(shim.properties.get("--chat-size-font-size")).toBe(
       SIZE_CONFIGS[DEFAULT_CHAT_CONFIG.size as 1 | 2 | 3].fontSize,

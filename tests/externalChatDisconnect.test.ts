@@ -12,14 +12,20 @@ test("disconnected sockets cannot deliver messages or interfere with a new conne
     onmessage?: (event: { data: string }) => void;
     onclose?: (event: { code: number }) => void;
     closed = false;
-    constructor(_url: string) { sockets.push(this); }
-    close() { this.closed = true; }
+    constructor(_url: string) {
+      sockets.push(this);
+    }
+    close() {
+      this.closed = true;
+    }
   }
   (globalThis as unknown as { window: unknown }).window = {};
   globalThis.WebSocket = FakeSocket as unknown as typeof WebSocket;
   const service = new ExternalChatService();
   const callbacks = {
-    onMessage: () => { delivered += 1; },
+    onMessage: () => {
+      delivered += 1;
+    },
     onHistory: () => {},
     onDelete: () => {},
     onBan: () => {},
@@ -34,7 +40,13 @@ test("disconnected sockets cannot deliver messages or interfere with a new conne
     service.connect("youtube", "streamer", "ws://localhost:8787", callbacks);
     sockets[1].onopen?.();
     oldSocket.onclose?.({ code: 1006 });
-    const message = { data: JSON.stringify({ type: "message", platform: "youtube", message: "hello" }) };
+    const message = {
+      data: JSON.stringify({
+        type: "message",
+        platform: "youtube",
+        message: "hello",
+      }),
+    };
     oldSocket.onmessage?.(message);
     expect(delivered).toBe(0);
     expect(connections).toEqual([true, true]);
@@ -43,7 +55,8 @@ test("disconnected sockets cannot deliver messages or interfere with a new conne
   } finally {
     service.disconnect();
     globalThis.WebSocket = previousWebSocket;
-    if (previousWindow === undefined) delete (globalThis as { window?: unknown }).window;
+    if (previousWindow === undefined)
+      delete (globalThis as { window?: unknown }).window;
     else (globalThis as unknown as { window: unknown }).window = previousWindow;
   }
 });

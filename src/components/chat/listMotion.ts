@@ -20,8 +20,12 @@ export type ListMotionMode = (typeof LIST_MOTION_MODES)[number];
 
 /** Modes where the rows above a new message glide to their new position. */
 export function usesRowShift(mode: ListMotionMode | null): boolean {
-  return mode === "fade" || mode === "flow" ||
-    mode === "slide" || mode === "slide-right";
+  return (
+    mode === "fade" ||
+    mode === "flow" ||
+    mode === "slide" ||
+    mode === "slide-right"
+  );
 }
 
 /** Horizontal start offset of a row's entrance, in CSS pixels. */

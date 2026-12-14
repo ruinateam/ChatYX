@@ -21,9 +21,12 @@ function getPagesBase(): string {
 
 export default defineConfig({
   base: getPagesBase(),
-  plugins: [tailwindcss(), solid({
+  plugins: [
+    tailwindcss(),
+    solid({
       ssr: false,
-    }),],
+    }),
+  ],
   resolve: {
     alias: {
       "~": srcDir,

@@ -1,5 +1,9 @@
 import { afterEach, expect, test } from "bun:test";
-import { getInheritedRemovalFilter, MessageRemovalManager, REMOVAL_CAPTURE_OPTIONS } from "../src/services/chat/runtime/messageRemoval";
+import {
+  getInheritedRemovalFilter,
+  MessageRemovalManager,
+  REMOVAL_CAPTURE_OPTIONS,
+} from "../src/services/chat/runtime/messageRemoval";
 import { MessageFadeManager } from "../src/services/chat/runtime/messageFade";
 import { createChatPresentationConfig } from "../src/services/chat/chatPresentationService";
 import { DEFAULT_CHAT_CONFIG } from "../src/config/chatUrlParams";
@@ -8,7 +12,8 @@ const originalWindow = (globalThis as { window?: unknown }).window;
 const originalGetComputedStyle = globalThis.getComputedStyle;
 
 afterEach(() => {
-  if (originalWindow === undefined) delete (globalThis as { window?: unknown }).window;
+  if (originalWindow === undefined)
+    delete (globalThis as { window?: unknown }).window;
   else (globalThis as unknown as { window: unknown }).window = originalWindow;
   globalThis.getComputedStyle = originalGetComputedStyle;
 });
@@ -17,13 +22,17 @@ function installAnimationWindow(reducedMotion = false) {
   (globalThis as unknown as { window: unknown }).window = {
     matchMedia: () => ({ matches: reducedMotion }),
   };
-  globalThis.getComputedStyle = (() => ({ opacity: "1" })) as unknown as typeof getComputedStyle;
+  globalThis.getComputedStyle = (() => ({
+    opacity: "1",
+  })) as unknown as typeof getComputedStyle;
 }
 
 test("moderation fade commits only once after playback and ignores duplicate deletions", async () => {
   installAnimationWindow();
   let finish!: () => void;
-  const finished = new Promise<void>((resolve) => { finish = resolve; });
+  const finished = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
   let animations = 0;
   let removed = 0;
   let cancelled = 0;
@@ -31,12 +40,21 @@ test("moderation fade commits only once after playback and ignores duplicate del
     isConnected: true,
     animate: () => {
       animations += 1;
-      return { finished, cancel: () => { cancelled += 1; } };
+      return {
+        finished,
+        cancel: () => {
+          cancelled += 1;
+        },
+      };
     },
   } as unknown as HTMLElement;
   const manager = new MessageRemovalManager();
-  manager.remove(element, "fade", () => { removed += 1; });
-  manager.remove(element, "fade", () => { removed += 1; });
+  manager.remove(element, "fade", () => {
+    removed += 1;
+  });
+  manager.remove(element, "fade", () => {
+    removed += 1;
+  });
   expect(removed).toBe(0);
   expect(animations).toBe(1);
   finish();
@@ -50,14 +68,18 @@ test("moderation fade commits only once after playback and ignores duplicate del
 test("destroy cancels pending playback without committing stale state updates", async () => {
   installAnimationWindow();
   let reject!: (error: Error) => void;
-  const finished = new Promise<void>((_resolve, rejectPromise) => { reject = rejectPromise; });
+  const finished = new Promise<void>((_resolve, rejectPromise) => {
+    reject = rejectPromise;
+  });
   let removed = false;
   const element = {
     isConnected: true,
     animate: () => ({ finished, cancel: () => reject(new Error("cancelled")) }),
   } as unknown as HTMLElement;
   const manager = new MessageRemovalManager();
-  manager.remove(element, "fade", () => { removed = true; });
+  manager.remove(element, "fade", () => {
+    removed = true;
+  });
   manager.destroy();
   await finished.catch(() => {});
   await Promise.resolve();
@@ -68,18 +90,30 @@ test("overlapping group removals wait for the active batch instead of deleting i
   installAnimationWindow();
   let finishFirst!: () => void;
   let finishSecond!: () => void;
-  const firstFinished = new Promise<void>((resolve) => { finishFirst = resolve; });
-  const secondFinished = new Promise<void>((resolve) => { finishSecond = resolve; });
+  const firstFinished = new Promise<void>((resolve) => {
+    finishFirst = resolve;
+  });
+  const secondFinished = new Promise<void>((resolve) => {
+    finishSecond = resolve;
+  });
   let started = 0;
-  const row = (finished: Promise<void>) => ({
-    isConnected: true,
-    animate: () => { started += 1; return { finished, cancel: () => {} }; },
-  }) as unknown as HTMLElement;
+  const row = (finished: Promise<void>) =>
+    ({
+      isConnected: true,
+      animate: () => {
+        started += 1;
+        return { finished, cancel: () => {} };
+      },
+    }) as unknown as HTMLElement;
   const container = {} as HTMLElement;
   const manager = new MessageRemovalManager();
   const commits: string[] = [];
-  manager.removeGroup(container, [row(firstFinished)], "fade", () => commits.push("first"));
-  manager.removeGroup(container, [row(secondFinished)], "fade", () => commits.push("second"));
+  manager.removeGroup(container, [row(firstFinished)], "fade", () =>
+    commits.push("first"),
+  );
+  manager.removeGroup(container, [row(secondFinished)], "fade", () =>
+    commits.push("second"),
+  );
   expect(started).toBe(1);
   expect(commits).toEqual([]);
   finishFirst();
@@ -95,13 +129,20 @@ test("overlapping group removals wait for the active batch instead of deleting i
 test("cancelAll discards pending and queued removals but permits new playback", async () => {
   installAnimationWindow();
   let rejectFirst!: (reason: Error) => void;
-  const firstFinished = new Promise<void>((_resolve, reject) => { rejectFirst = reject; });
+  const firstFinished = new Promise<void>((_resolve, reject) => {
+    rejectFirst = reject;
+  });
   let finishNew!: () => void;
-  const newFinished = new Promise<void>((resolve) => { finishNew = resolve; });
+  const newFinished = new Promise<void>((resolve) => {
+    finishNew = resolve;
+  });
   const container = {} as HTMLElement;
   const row = {
     isConnected: true,
-    animate: () => ({ finished: firstFinished, cancel: () => rejectFirst(new Error("cancelled")) }),
+    animate: () => ({
+      finished: firstFinished,
+      cancel: () => rejectFirst(new Error("cancelled")),
+    }),
   } as unknown as HTMLElement;
   const manager = new MessageRemovalManager();
   const commits: string[] = [];
@@ -125,7 +166,9 @@ test("cancelAll discards pending and queued removals but permits new playback", 
 test("particles replace the live content but retain layout until playback finishes", async () => {
   installAnimationWindow();
   let finish!: () => void;
-  const finished = new Promise<void>((resolve) => { finish = resolve; });
+  const finished = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
   let opacity = "0.8";
   let priority = "";
   const element = {
@@ -137,7 +180,10 @@ test("particles replace the live content but retain layout until playback finish
         opacity = value;
         priority = nextPriority;
       },
-      removeProperty: () => { opacity = ""; priority = ""; },
+      removeProperty: () => {
+        opacity = "";
+        priority = "";
+      },
     },
   } as unknown as HTMLElement;
   const manager = new MessageRemovalManager();
@@ -149,7 +195,9 @@ test("particles replace the live content but retain layout until playback finish
     },
   });
   let removed = false;
-  manager.remove(element, "thanos", () => { removed = true; });
+  manager.remove(element, "thanos", () => {
+    removed = true;
+  });
   await Promise.resolve();
   expect(opacity).toBe("0");
   expect(priority).toBe("important");
@@ -164,11 +212,21 @@ test("particles replace the live content but retain layout until playback finish
 });
 
 test("particle overlays preserve ancestor shadows without duplicating the row's own captured filter", () => {
-  const outer = { parentElement: null, filter: "drop-shadow(2px 2px 8px rgb(0, 0, 0))" };
+  const outer = {
+    parentElement: null,
+    filter: "drop-shadow(2px 2px 8px rgb(0, 0, 0))",
+  };
   const inner = { parentElement: outer, filter: "none" };
-  const element = { parentElement: inner, filter: "blur(1px)" } as unknown as HTMLElement;
-  globalThis.getComputedStyle = ((node: { filter: string }) => ({ filter: node.filter })) as unknown as typeof getComputedStyle;
-  expect(getInheritedRemovalFilter(element)).toBe("drop-shadow(2px 2px 8px rgb(0, 0, 0))");
+  const element = {
+    parentElement: inner,
+    filter: "blur(1px)",
+  } as unknown as HTMLElement;
+  globalThis.getComputedStyle = ((node: { filter: string }) => ({
+    filter: node.filter,
+  })) as unknown as typeof getComputedStyle;
+  expect(getInheritedRemovalFilter(element)).toBe(
+    "drop-shadow(2px 2px 8px rgb(0, 0, 0))",
+  );
 });
 
 test("the capture clone freezes CSS playback without replacing paint and modifier styles", () => {
@@ -178,13 +236,21 @@ test("the capture clone freezes CSS playback without replacing paint and modifie
     ["filter", "drop-shadow(0 2px 4px red)"],
     ["transform", "rotate(30deg)"],
   ]);
-  const child = { style: { setProperty: (name: string, value: string) => styles.set(name, value) } };
+  const child = {
+    style: {
+      setProperty: (name: string, value: string) => styles.set(name, value),
+    },
+  };
   const rootStyles = new Map<string, string>();
   const clone = {
-    style: { setProperty: (name: string, value: string) => rootStyles.set(name, value) },
+    style: {
+      setProperty: (name: string, value: string) => rootStyles.set(name, value),
+    },
     querySelectorAll: () => [child],
   };
-  const plugin = REMOVAL_CAPTURE_OPTIONS.plugins?.[0] as { beforeRender: (context: unknown) => void };
+  const plugin = REMOVAL_CAPTURE_OPTIONS.plugins?.[0] as {
+    beforeRender: (context: unknown) => void;
+  };
   plugin.beforeRender({ clone });
   expect(styles.get("animation")).toBe("none");
   expect(styles.get("transition")).toBe("none");
@@ -200,7 +266,9 @@ test("none and reduced motion remove immediately without invoking a renderer", (
     installAnimationWindow(reducedMotion);
     const manager = new MessageRemovalManager();
     let removed = 0;
-    manager.remove({} as HTMLElement, reducedMotion ? "thanos" : "none", () => { removed += 1; });
+    manager.remove({} as HTMLElement, reducedMotion ? "thanos" : "none", () => {
+      removed += 1;
+    });
     expect(removed).toBe(1);
     manager.destroy();
   }
@@ -217,13 +285,19 @@ test("disabling lifetime animation preserves the timeout and removes without an 
     },
     clearTimeout: (id: number) => callbacks.delete(id),
   };
-  const config = createChatPresentationConfig({ ...DEFAULT_CHAT_CONFIG, fade: 15, fadeAnimation: false });
+  const config = createChatPresentationConfig({
+    ...DEFAULT_CHAT_CONFIG,
+    fade: 15,
+    fadeAnimation: false,
+  });
   expect(config.fade.enabled).toBe(true);
   expect(config.fade.fadeOutDuration).toBe(0);
   const manager = new MessageFadeManager(config.fade);
   const element = { isConnected: true, style: {} } as HTMLElement;
   let removed = false;
-  manager.scheduleMessage(element, () => { removed = true; });
+  manager.scheduleMessage(element, () => {
+    removed = true;
+  });
   expect(removed).toBe(false);
   callbacks.get(1)?.();
   expect(removed).toBe(true);
@@ -236,22 +310,40 @@ test("canceling an active lifetime fade restores appearance before a moderation 
   const timers = new Map<number, () => void>();
   let nextId = 0;
   (globalThis as unknown as { window: unknown }).window = {
-    setTimeout: (callback: () => void) => { timers.set(++nextId, callback); return nextId; },
+    setTimeout: (callback: () => void) => {
+      timers.set(++nextId, callback);
+      return nextId;
+    },
     clearTimeout: (id: number) => timers.delete(id),
   };
-  const values = new Map([["opacity", "0.8"], ["transition", "color 200ms ease"]]);
+  const values = new Map([
+    ["opacity", "0.8"],
+    ["transition", "color 200ms ease"],
+  ]);
   const style = {
     getPropertyValue: (name: string) => values.get(name) ?? "",
     getPropertyPriority: () => "",
     setProperty: (name: string, value: string) => values.set(name, value),
     removeProperty: (name: string) => values.delete(name),
-    get opacity() { return values.get("opacity"); },
-    set opacity(value: string | undefined) { values.set("opacity", value ?? ""); },
-    get transition() { return values.get("transition"); },
-    set transition(value: string | undefined) { values.set("transition", value ?? ""); },
+    get opacity() {
+      return values.get("opacity");
+    },
+    set opacity(value: string | undefined) {
+      values.set("opacity", value ?? "");
+    },
+    get transition() {
+      return values.get("transition");
+    },
+    set transition(value: string | undefined) {
+      values.set("transition", value ?? "");
+    },
   };
   const element = { isConnected: true, style } as unknown as HTMLElement;
-  const manager = new MessageFadeManager({ enabled: true, timeout: 10000, fadeOutDuration: 1000 });
+  const manager = new MessageFadeManager({
+    enabled: true,
+    timeout: 10000,
+    fadeOutDuration: 1000,
+  });
   manager.scheduleMessage(element);
   timers.get(1)?.();
   expect(style.opacity).toBe("0");

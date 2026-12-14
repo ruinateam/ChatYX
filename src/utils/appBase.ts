@@ -7,7 +7,10 @@ export function getAppBaseUrl(metaUrl = import.meta.url): string {
     return `${moduleUrl.origin}${basePath}`.replace(/\/$/, "");
   }
 
-  const configuredBase = new URL(import.meta.env.BASE_URL, window.location.origin);
+  const configuredBase = new URL(
+    import.meta.env.BASE_URL,
+    window.location.origin,
+  );
   return configuredBase.toString().replace(/\/$/, "");
 }
 

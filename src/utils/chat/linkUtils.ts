@@ -1,10 +1,8 @@
 import type { ChatMessage } from "~/types/chat";
 
-const DOMAIN =
-  "(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}";
+const DOMAIN = "(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}";
 const HOST = `(?:${DOMAIN}|(?:\\d{1,3}\\.){3}\\d{1,3}|localhost)`;
-const URL_SUFFIX =
-  "(?::\\d{2,5})?(?:[/?#][a-z0-9\\-._~%!$&()*+,;=:@/?#]*)?";
+const URL_SUFFIX = "(?::\\d{2,5})?(?:[/?#][a-z0-9\\-._~%!$&()*+,;=:@/?#]*)?";
 const LINK_PATTERN = new RegExp(
   `(?:https?:\\/\\/${HOST}|www\\.${DOMAIN})${URL_SUFFIX}|${DOMAIN}${URL_SUFFIX}`,
   "gi",
@@ -18,7 +16,9 @@ export type LinkSegment = {
 
 export function tokenizeLinks(text: string): LinkSegment[] {
   const segments: LinkSegment[] = [];
-  const matches = text.matchAll(new RegExp(LINK_PATTERN.source, LINK_PATTERN.flags));
+  const matches = text.matchAll(
+    new RegExp(LINK_PATTERN.source, LINK_PATTERN.flags),
+  );
   let cursor = 0;
 
   for (const match of matches) {

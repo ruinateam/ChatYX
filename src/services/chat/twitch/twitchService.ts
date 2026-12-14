@@ -2,11 +2,7 @@
 
 import { log, LOG_CATEGORIES } from "~/utils/logger";
 import { parseReplyThread } from "~/utils/chat/replyParser";
-import type {
-  ChatGif,
-  ChatMessage,
-  TwitchEvent,
-} from "~/types/chat";
+import type { ChatGif, ChatMessage, TwitchEvent } from "~/types/chat";
 
 function parseGifs(raw: string | undefined): ChatGif[] | undefined {
   if (!raw) return undefined;
@@ -16,7 +12,14 @@ function parseGifs(raw: string | undefined): ChatGif[] | undefined {
     const start = Number.parseInt(startRaw || "", 10);
     const end = Number.parseInt(endRaw || "", 10);
     const url = urlParts.join("|").trim();
-    if (!id || !url || !Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end < start) {
+    if (
+      !id ||
+      !url ||
+      !Number.isSafeInteger(start) ||
+      !Number.isSafeInteger(end) ||
+      start < 0 ||
+      end < start
+    ) {
       return [];
     }
     return [{ start, end, id, url }];
@@ -24,7 +27,9 @@ function parseGifs(raw: string | undefined): ChatGif[] | undefined {
   return gifs.length > 0 ? gifs : undefined;
 }
 
-function getPrivMsgEvent(tags: Record<string, string>): TwitchEvent | undefined {
+function getPrivMsgEvent(
+  tags: Record<string, string>,
+): TwitchEvent | undefined {
   if (tags["msg-id"] === "highlighted-message") {
     return {
       type: "highlighted-message",
@@ -100,7 +105,8 @@ function getUserNoticeEvent(
   }
 
   if (msgId === "resub") {
-    const months = tags["msg-param-cumulative-months"] || tags["msg-param-months"];
+    const months =
+      tags["msg-param-cumulative-months"] || tags["msg-param-months"];
     return {
       type: "subscription",
       label: "Продление подписки",
@@ -269,7 +275,11 @@ export class TwitchService {
         log.ws(LOG_CATEGORIES.TWITCH_IRC, "error", error);
       };
     } catch (error) {
-      log.error(LOG_CATEGORIES.TWITCH_IRC, "Failed to connect to Twitch IRC", error);
+      log.error(
+        LOG_CATEGORIES.TWITCH_IRC,
+        "Failed to connect to Twitch IRC",
+        error,
+      );
       log.error(LOG_CATEGORIES.TWITCH_IRC, "Failed to connect", error);
       this.handleReconnect();
     }
@@ -510,8 +520,8 @@ export class TwitchService {
       const targetChannelId = tags["room-id"] || undefined;
       const isSharedMessage = Boolean(
         sourceChannelId &&
-          targetChannelId &&
-          sourceChannelId !== targetChannelId,
+        targetChannelId &&
+        sourceChannelId !== targetChannelId,
       );
       const badges = isSharedMessage
         ? this.parseBadges(tags["source-badges"] || "")
@@ -594,8 +604,8 @@ export class TwitchService {
       const targetChannelId = tags["room-id"] || undefined;
       const isSharedMessage = Boolean(
         sourceChannelId &&
-          targetChannelId &&
-          sourceChannelId !== targetChannelId,
+        targetChannelId &&
+        sourceChannelId !== targetChannelId,
       );
 
       return {
@@ -686,8 +696,11 @@ export class TwitchService {
 
   private parseSourceChannel(line: string): string {
     return (
-      line.match(/\b(?:PRIVMSG|USERNOTICE|CLEARMSG|CLEARCHAT|ROOMSTATE|JOIN) #([A-Za-z0-9_]+)/i)?.[1]?.toLowerCase() ||
-      ""
+      line
+        .match(
+          /\b(?:PRIVMSG|USERNOTICE|CLEARMSG|CLEARCHAT|ROOMSTATE|JOIN) #([A-Za-z0-9_]+)/i,
+        )?.[1]
+        ?.toLowerCase() || ""
     );
   }
 

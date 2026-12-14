@@ -1,7 +1,10 @@
 import { IVR_API } from "~/config/twitch";
 import { networkClient } from "~/services/network/networkClient";
 import { badgeService } from "~/services/badges";
-import { twitchGqlService, type TwitchGqlBadge } from "../twitch/twitchGqlService";
+import {
+  twitchGqlService,
+  type TwitchGqlBadge,
+} from "../twitch/twitchGqlService";
 
 export type PreviewRealUser = {
   username: string;
@@ -13,9 +16,21 @@ export type PreviewRealUser = {
 };
 
 const PREVIEW_COLORS = [
-  "#FF0000", "#0000FF", "#00FF00", "#B22222", "#FF7F50",
-  "#9ACD32", "#FF4500", "#2E8B57", "#DAA520", "#D2691E",
-  "#5F9EA0", "#1E90FF", "#FF69B4", "#8A2BE2", "#00FF7F",
+  "#FF0000",
+  "#0000FF",
+  "#00FF00",
+  "#B22222",
+  "#FF7F50",
+  "#9ACD32",
+  "#FF4500",
+  "#2E8B57",
+  "#DAA520",
+  "#D2691E",
+  "#5F9EA0",
+  "#1E90FF",
+  "#FF69B4",
+  "#8A2BE2",
+  "#00FF7F",
 ];
 
 const IVR_CHUNK = 50;
@@ -77,16 +92,17 @@ async function fetchActiveChatters(channel: string): Promise<PreviewChatters> {
 
 export async function resolveChannelId(channel: string): Promise<string> {
   try {
-    const resp = await networkClient.requestWithTimeout(
-      IVR_API.user(channel),
-      { timeoutMs: 8000 },
-    );
+    const resp = await networkClient.requestWithTimeout(IVR_API.user(channel), {
+      timeoutMs: 8000,
+    });
     if (resp.ok) {
       const data = await resp.json();
-      const resolved = String(Array.isArray(data) ? data[0]?.id ?? "" : "");
+      const resolved = String(Array.isArray(data) ? (data[0]?.id ?? "") : "");
       if (/^\d+$/.test(resolved)) return resolved;
     }
-  } catch { /* fallback */ }
+  } catch {
+    /* fallback */
+  }
   return "0";
 }
 
@@ -131,20 +147,22 @@ export async function fetchChannelUsers(
   channelId = "0",
 ): Promise<void> {
   previewRealUsers = [];
-  previewRealUsers.push({ username: channel, displayName: channel, role: "broadcaster" });
+  previewRealUsers.push({
+    username: channel,
+    displayName: channel,
+    role: "broadcaster",
+  });
 
   // Phase 1: mods, VIPs, founders, and public leaderboard users
   try {
     const [modvipResult, foundersResult, leaderboardResult, chattersResult] =
       await Promise.allSettled([
-        networkClient.requestWithTimeout(
-          IVR_API.moderatorsAndVips(channel),
-          { timeoutMs: PREVIEW_FETCH_TIMEOUT_MS },
-        ),
-        networkClient.requestWithTimeout(
-          IVR_API.founders(channel),
-          { timeoutMs: PREVIEW_FETCH_TIMEOUT_MS },
-        ),
+        networkClient.requestWithTimeout(IVR_API.moderatorsAndVips(channel), {
+          timeoutMs: PREVIEW_FETCH_TIMEOUT_MS,
+        }),
+        networkClient.requestWithTimeout(IVR_API.founders(channel), {
+          timeoutMs: PREVIEW_FETCH_TIMEOUT_MS,
+        }),
         twitchGqlService.loadChannelLeaderboardUsers(channelId),
         fetchActiveChatters(channel),
       ]);
@@ -153,20 +171,37 @@ export async function fetchChannelUsers(
       const data = await modvipResult.value.json();
       for (const mod of (data.mods ?? []) as any[]) {
         const login: string = mod.login ?? mod.name ?? "";
-        if (login) previewRealUsers.push({ username: login, displayName: mod.displayName ?? login, role: "moderator" });
+        if (login)
+          previewRealUsers.push({
+            username: login,
+            displayName: mod.displayName ?? login,
+            role: "moderator",
+          });
       }
       for (const vip of (data.vips ?? []) as any[]) {
         const login: string = vip.login ?? vip.name ?? "";
-        if (login) previewRealUsers.push({ username: login, displayName: vip.displayName ?? login, role: "vip" });
+        if (login)
+          previewRealUsers.push({
+            username: login,
+            displayName: vip.displayName ?? login,
+            role: "vip",
+          });
       }
     }
 
     if (foundersResult.status === "fulfilled" && foundersResult.value.ok) {
       const data = await foundersResult.value.json();
-      const founders: any[] = Array.isArray(data) ? data : (data.founders ?? []);
+      const founders: any[] = Array.isArray(data)
+        ? data
+        : (data.founders ?? []);
       for (const founder of founders) {
         const login: string = founder.login ?? founder.name ?? "";
-        if (login) previewRealUsers.push({ username: login, displayName: founder.displayName ?? login, role: "founder" });
+        if (login)
+          previewRealUsers.push({
+            username: login,
+            displayName: founder.displayName ?? login,
+            role: "founder",
+          });
       }
     }
 
@@ -232,12 +267,17 @@ export async function fetchChannelUsers(
   const [channelBadgesResult, ...colorResults] = await Promise.allSettled([
     twitchGqlService.loadBadgeSets(channelId),
     ...loginChunks.map((chunk) =>
-      networkClient.requestWithTimeout(IVR_API.user(chunk), { timeoutMs: PREVIEW_FETCH_TIMEOUT_MS }),
+      networkClient.requestWithTimeout(IVR_API.user(chunk), {
+        timeoutMs: PREVIEW_FETCH_TIMEOUT_MS,
+      }),
     ),
   ]);
 
   // Apply colors + displayNames
-  const infoMap = new Map<string, { color: string; displayName: string; userId: string }>();
+  const infoMap = new Map<
+    string,
+    { color: string; displayName: string; userId: string }
+  >();
   for (const result of colorResults) {
     if (result.status !== "fulfilled" || !result.value.ok) continue;
     const users: any[] = await result.value.json().catch(() => []);
@@ -245,7 +285,10 @@ export async function fetchChannelUsers(
       const login: string = (u.login ?? "").toLowerCase();
       if (!login) continue;
       const userId = String(u.id ?? "");
-      const color: string = typeof u.chatColor === "string" && u.chatColor.startsWith("#") ? u.chatColor : "";
+      const color: string =
+        typeof u.chatColor === "string" && u.chatColor.startsWith("#")
+          ? u.chatColor
+          : "";
       infoMap.set(login, { color, displayName: u.displayName ?? "", userId });
     }
   }
@@ -254,7 +297,8 @@ export async function fetchChannelUsers(
     if (info?.displayName) user.displayName = info.displayName;
     if (info?.userId) user.userId = info.userId;
     let hash = 0;
-    for (let ci = 0; ci < user.username.length; ci++) hash = (hash * 31 + user.username.charCodeAt(ci)) >>> 0;
+    for (let ci = 0; ci < user.username.length; ci++)
+      hash = (hash * 31 + user.username.charCodeAt(ci)) >>> 0;
     user.color = info?.color || PREVIEW_COLORS[hash % PREVIEW_COLORS.length];
   }
 

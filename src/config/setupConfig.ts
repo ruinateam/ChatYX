@@ -151,9 +151,15 @@ export function buildSetupConfig(
     ),
     fontCustom: form.fontCustom,
     shadow: toPositiveIntOrFalse(form.shadow),
-    shadowColor: normalizeHexColor(form.shadowColor, DEFAULT_CHAT_CONFIG.shadowColor),
+    shadowColor: normalizeHexColor(
+      form.shadowColor,
+      DEFAULT_CHAT_CONFIG.shadowColor,
+    ),
     stroke: toPositiveIntOrFalse(form.stroke),
-    strokeColor: normalizeHexColor(form.strokeColor, DEFAULT_CHAT_CONFIG.strokeColor),
+    strokeColor: normalizeHexColor(
+      form.strokeColor,
+      DEFAULT_CHAT_CONFIG.strokeColor,
+    ),
     fade: toPositiveIntOrFalse(form.fade),
     animation: form.animation,
     removalAnimation: form.removalAnimation,
@@ -211,7 +217,10 @@ export function buildSetupConfig(
       form.overlayBackgroundRadius,
       DEFAULT_CHAT_CONFIG.overlayBackgroundRadius,
     ),
-    overlayPadding: toInt(form.overlayPadding, DEFAULT_CHAT_CONFIG.overlayPadding),
+    overlayPadding: toInt(
+      form.overlayPadding,
+      DEFAULT_CHAT_CONFIG.overlayPadding,
+    ),
     overlayBorderWidth: toInt(
       form.overlayBorderWidth,
       DEFAULT_CHAT_CONFIG.overlayBorderWidth,
@@ -242,7 +251,10 @@ export function buildSetupConfig(
       : "",
     readableColorsMode: form.readableColorsMode,
     readableColorsContrast: normalizeReadableColorContrast(
-      toFloat(form.readableColorsContrast, DEFAULT_CHAT_CONFIG.readableColorsContrast),
+      toFloat(
+        form.readableColorsContrast,
+        DEFAULT_CHAT_CONFIG.readableColorsContrast,
+      ),
     ),
     hideLinkRewards: form.hideLinkRewards,
     rteProxy: form.rteProxy,
@@ -269,7 +281,9 @@ export function buildOverlayUrl(
     params.delete("ms");
   }
   if (extraParams) {
-    Object.entries(extraParams).forEach(([key, value]) => params.set(key, value));
+    Object.entries(extraParams).forEach(([key, value]) =>
+      params.set(key, value),
+    );
   }
   const query = params.toString();
   const baseUrl = options?.baseUrl ?? getAppBaseUrl();

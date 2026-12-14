@@ -1,4 +1,12 @@
-import { createEffect, createSignal, onCleanup, onMount, Show, type JSX, type Setter } from "solid-js";
+import {
+  createEffect,
+  createSignal,
+  onCleanup,
+  onMount,
+  Show,
+  type JSX,
+  type Setter,
+} from "solid-js";
 import LiveStreaming02Icon from "@hugeicons/core-free-icons/LiveStreaming02Icon";
 import MessageSquareMoreIcon from "@hugeicons/core-free-icons/MessageSquareMoreIcon";
 import PauseIcon from "@hugeicons/core-free-icons/PauseIcon";
@@ -82,12 +90,14 @@ export function PreviewControls(props: PreviewControlsProps): JSX.Element {
   // eslint-disable-next-line no-unassigned-vars -- assigned by SolidJS ref={}
   let previewEmoteOptionRef: HTMLButtonElement | undefined;
 
-  const [previewModeThumbStyle, setPreviewModeThumbStyle] = createSignal<JSX.CSSProperties>({
-    opacity: "0",
-  });
-  const [previewDemoThumbStyle, setPreviewDemoThumbStyle] = createSignal<JSX.CSSProperties>({
-    opacity: "0",
-  });
+  const [previewModeThumbStyle, setPreviewModeThumbStyle] =
+    createSignal<JSX.CSSProperties>({
+      opacity: "0",
+    });
+  const [previewDemoThumbStyle, setPreviewDemoThumbStyle] =
+    createSignal<JSX.CSSProperties>({
+      opacity: "0",
+    });
 
   const getPreviewSelectorThumbStyle = (
     selector: HTMLDivElement | undefined,
@@ -132,49 +142,79 @@ export function PreviewControls(props: PreviewControlsProps): JSX.Element {
 
   return (
     <div class="setup-preview-options">
-      <div class="setup-preview-controls" ref={(element) => (previewControlsRef = element)}>
+      <div
+        class="setup-preview-controls"
+        ref={(element) => (previewControlsRef = element)}
+      >
         <div class="setup-preview-control-panel">
-           <div class="setup-preview-control-title">{t("setup.demoBackgroundColor")}</div>
+          <div class="setup-preview-control-title">
+            {t("setup.demoBackgroundColor")}
+          </div>
           <div
             class="setup-stage-switcher"
             role="group"
-             aria-label={t("setup.previewBackground")}
+            aria-label={t("setup.previewBackground")}
           >
             <button
               type="button"
-              class={cn("setup-stage-option", stageBackdrop() === "dark" && "setup-stage-option--active")}
+              class={cn(
+                "setup-stage-option",
+                stageBackdrop() === "dark" && "setup-stage-option--active",
+              )}
               aria-pressed={stageBackdrop() === "dark"}
-               aria-label={t("setup.blackBackground")}
+              aria-label={t("setup.blackBackground")}
               onClick={() => setStageBackdrop("dark")}
             >
-              <span class="setup-stage-swatch setup-stage-swatch--dark" aria-hidden="true" />
+              <span
+                class="setup-stage-swatch setup-stage-swatch--dark"
+                aria-hidden="true"
+              />
             </button>
             <button
               type="button"
-              class={cn("setup-stage-option", stageBackdrop() === "light" && "setup-stage-option--active")}
+              class={cn(
+                "setup-stage-option",
+                stageBackdrop() === "light" && "setup-stage-option--active",
+              )}
               aria-pressed={stageBackdrop() === "light"}
-               aria-label={t("setup.whiteBackground")}
+              aria-label={t("setup.whiteBackground")}
               onClick={() => setStageBackdrop("light")}
             >
-              <span class="setup-stage-swatch setup-stage-swatch--light" aria-hidden="true" />
+              <span
+                class="setup-stage-swatch setup-stage-swatch--light"
+                aria-hidden="true"
+              />
             </button>
             <button
               type="button"
-              class={cn("setup-stage-option", stageBackdrop() === "checker" && "setup-stage-option--active")}
+              class={cn(
+                "setup-stage-option",
+                stageBackdrop() === "checker" && "setup-stage-option--active",
+              )}
               aria-pressed={stageBackdrop() === "checker"}
-               aria-label={t("setup.checkerBackground")}
+              aria-label={t("setup.checkerBackground")}
               onClick={() => setStageBackdrop("checker")}
             >
-              <span class="setup-stage-swatch setup-stage-swatch--checker" aria-hidden="true" />
+              <span
+                class="setup-stage-swatch setup-stage-swatch--checker"
+                aria-hidden="true"
+              />
             </button>
             <button
               type="button"
-              class={cn("setup-stage-option", stageBackdrop() === "custom" && "setup-stage-option--active")}
+              class={cn(
+                "setup-stage-option",
+                stageBackdrop() === "custom" && "setup-stage-option--active",
+              )}
               aria-pressed={stageBackdrop() === "custom"}
-               aria-label={t("setup.customBackgroundColor")}
+              aria-label={t("setup.customBackgroundColor")}
               onClick={() => setStageBackdrop("custom")}
             >
-              <span class="setup-stage-swatch" style={`background-color: ${stageColor()}`} aria-hidden="true" />
+              <span
+                class="setup-stage-swatch"
+                style={`background-color: ${stageColor()}`}
+                aria-hidden="true"
+              />
             </button>
           </div>
           <Show when={stageBackdrop() === "custom"}>
@@ -184,22 +224,26 @@ export function PreviewControls(props: PreviewControlsProps): JSX.Element {
                 opacity={100}
                 showOpacity={false}
                 showTransparencyGrid={false}
-                 label={t("setup.backgroundColor")}
+                label={t("setup.backgroundColor")}
                 onChange={(value) => setStageColor(value.color)}
               />
             </div>
           </Show>
         </div>
         <div class="setup-preview-control-panel">
-           <div class="setup-preview-control-title">{t("setup.previewSettings")}</div>
+          <div class="setup-preview-control-title">
+            {t("setup.previewSettings")}
+          </div>
           <div class="setup-preview-setting-grid">
             <div class="setup-preview-setting">
-               <div class="setup-preview-setting-title">{t("setup.chatMode")}</div>
+              <div class="setup-preview-setting-title">
+                {t("setup.chatMode")}
+              </div>
               <div
                 class="setup-preview-selector"
                 ref={(element) => (previewModeSelectorRef = element)}
                 role="radiogroup"
-                 aria-label={t("setup.previewChatMode")}
+                aria-label={t("setup.previewChatMode")}
               >
                 <div
                   class="setup-selection-thumb"
@@ -212,11 +256,19 @@ export function PreviewControls(props: PreviewControlsProps): JSX.Element {
                   ref={(element) => (previewLiveOptionRef = element)}
                   disabled={!hasPreviewChannel()}
                   aria-checked={previewMode() === "live"}
-                  class={cn("setup-preview-selector-option", previewMode() === "live" && "setup-preview-selector-option--selected")}
+                  class={cn(
+                    "setup-preview-selector-option",
+                    previewMode() === "live" &&
+                      "setup-preview-selector-option--selected",
+                  )}
                   onClick={() => setPreviewMode("live")}
                 >
-                  <Icon icon={LiveStreaming02Icon} class="setup-preview-selector-icon" aria-hidden="true" />
-                   <span>{t("setup.channelChat")}</span>
+                  <Icon
+                    icon={LiveStreaming02Icon}
+                    class="setup-preview-selector-icon"
+                    aria-hidden="true"
+                  />
+                  <span>{t("setup.channelChat")}</span>
                 </button>
                 <Show when={!isExternalOnly()}>
                   <button
@@ -224,26 +276,37 @@ export function PreviewControls(props: PreviewControlsProps): JSX.Element {
                     role="radio"
                     ref={(element) => (previewDemoOptionRef = element)}
                     aria-checked={previewMode() === "demo"}
-                    class={cn("setup-preview-selector-option", previewMode() === "demo" && "setup-preview-selector-option--selected")}
+                    class={cn(
+                      "setup-preview-selector-option",
+                      previewMode() === "demo" &&
+                        "setup-preview-selector-option--selected",
+                    )}
                     onClick={() => setPreviewMode("demo")}
                   >
-                    <Icon icon={TestTube01Icon} class="setup-preview-selector-icon" aria-hidden="true" />
-                     <span>{t("setup.demo")}</span>
+                    <Icon
+                      icon={TestTube01Icon}
+                      class="setup-preview-selector-icon"
+                      aria-hidden="true"
+                    />
+                    <span>{t("setup.demo")}</span>
                   </button>
                 </Show>
               </div>
             </div>
             <Show when={!isExternalOnly()}>
               <div class="setup-preview-setting">
-                 <div class="setup-preview-setting-title">{t("setup.demoScenario")}</div>
+                <div class="setup-preview-setting-title">
+                  {t("setup.demoScenario")}
+                </div>
                 <div
                   class={cn(
                     "setup-preview-selector",
-                    previewMode() !== "demo" && "setup-preview-selector--disabled",
+                    previewMode() !== "demo" &&
+                      "setup-preview-selector--disabled",
                   )}
                   ref={(element) => (previewDemoSelectorRef = element)}
                   role="radiogroup"
-                 aria-label={t("setup.demoScenario")}
+                  aria-label={t("setup.demoScenario")}
                 >
                   <div
                     class="setup-selection-thumb"
@@ -256,11 +319,19 @@ export function PreviewControls(props: PreviewControlsProps): JSX.Element {
                     ref={(element) => (previewPastaOptionRef = element)}
                     disabled={previewMode() !== "demo"}
                     aria-checked={previewDemoKind() === "pasta"}
-                    class={cn("setup-preview-selector-option", previewDemoKind() === "pasta" && "setup-preview-selector-option--selected")}
+                    class={cn(
+                      "setup-preview-selector-option",
+                      previewDemoKind() === "pasta" &&
+                        "setup-preview-selector-option--selected",
+                    )}
                     onClick={() => setPreviewDemoKind("pasta")}
                   >
-                    <Icon icon={MessageSquareMoreIcon} class="setup-preview-selector-icon" aria-hidden="true" />
-                     <span>{t("setup.messages")}</span>
+                    <Icon
+                      icon={MessageSquareMoreIcon}
+                      class="setup-preview-selector-icon"
+                      aria-hidden="true"
+                    />
+                    <span>{t("setup.messages")}</span>
                   </button>
                   <button
                     type="button"
@@ -268,11 +339,19 @@ export function PreviewControls(props: PreviewControlsProps): JSX.Element {
                     ref={(element) => (previewEmoteOptionRef = element)}
                     disabled={previewMode() !== "demo"}
                     aria-checked={previewDemoKind() === "emote"}
-                    class={cn("setup-preview-selector-option", previewDemoKind() === "emote" && "setup-preview-selector-option--selected")}
+                    class={cn(
+                      "setup-preview-selector-option",
+                      previewDemoKind() === "emote" &&
+                        "setup-preview-selector-option--selected",
+                    )}
                     onClick={() => setPreviewDemoKind("emote")}
                   >
-                    <Icon icon={RubberDuckIcon} class="setup-preview-selector-icon" aria-hidden="true" />
-                     <span>{t("setup.emotes")}</span>
+                    <Icon
+                      icon={RubberDuckIcon}
+                      class="setup-preview-selector-icon"
+                      aria-hidden="true"
+                    />
+                    <span>{t("setup.emotes")}</span>
                   </button>
                 </div>
               </div>
@@ -285,18 +364,17 @@ export function PreviewControls(props: PreviewControlsProps): JSX.Element {
         <div class="setup-preview-playback">
           <div class="setup-preview-speed">
             <span class="text-xs font-medium sm:text-sm">
-               {t("setup.speed")}
+              {t("setup.speed")}
             </span>
             <Slider
-               aria-label={t("setup.messageSpeed")}
+              aria-label={t("setup.messageSpeed")}
               minValue={MIN_MESSAGE_SPEED}
               maxValue={MAX_MESSAGE_SPEED}
-               step={MESSAGE_SPEED_STEP}
+              step={MESSAGE_SPEED_STEP}
               value={[messageSpeedValue()]}
               onChange={(values) => {
                 const next = values[0];
-                if (next !== undefined)
-                  setMessageSpeed(String(next));
+                if (next !== undefined) setMessageSpeed(String(next));
               }}
               class="min-w-0 flex-1 px-1"
             />
@@ -313,13 +391,18 @@ export function PreviewControls(props: PreviewControlsProps): JSX.Element {
             onClick={() => setDemoPaused((value) => !value)}
             aria-pressed={demoPaused()}
           >
-            <Show when={demoPaused()} fallback={<Icon icon={PauseIcon} size={14} aria-hidden="true" />}>
+            <Show
+              when={demoPaused()}
+              fallback={<Icon icon={PauseIcon} size={14} aria-hidden="true" />}
+            >
               <Icon icon={PlayIcon} size={14} aria-hidden="true" />
             </Show>
-             {demoPaused() ? t("setup.resume") : t("setup.pause")}
+            {demoPaused() ? t("setup.resume") : t("setup.pause")}
           </button>
         </div>
-        <p class="text-xs text-muted-foreground">{t("setup.demoModerationHint")}</p>
+        <p class="text-xs text-muted-foreground">
+          {t("setup.demoModerationHint")}
+        </p>
       </Show>
     </div>
   );

@@ -16,14 +16,14 @@ function sequenceFetch(responses: Array<Response | Error>) {
 
 describe("RTE cosmetics service", () => {
   test("caches an empty Reyohoho badge response per user", async () => {
-    const { fetch, urls } = sequenceFetch([new Response(null, { status: 204 })]);
+    const { fetch, urls } = sequenceFetch([
+      new Response(null, { status: 204 }),
+    ]);
     const service = new RteCosmeticsService(fetch);
 
     expect(await service.loadBadge("123")).toBeNull();
     expect(await service.loadBadge("123")).toBeNull();
-    expect(urls).toEqual([
-      "https://ext.rte.net.ru:8443/api/badge-users/123",
-    ]);
+    expect(urls).toEqual(["https://ext.rte.net.ru:8443/api/badge-users/123"]);
   });
 
   test("parses a valid HTTPS Reyohoho badge defensively", async () => {
@@ -83,9 +83,7 @@ describe("RTE cosmetics service", () => {
             { at: 0, color: 4278190335 },
             { at: 1, color: 16711935 },
           ],
-          shadows: [
-            { x_offset: 1, y_offset: 2, radius: 3, color: 255 },
-          ],
+          shadows: [{ x_offset: 1, y_offset: 2, radius: 3, color: 255 }],
         },
       }),
     ]);
@@ -135,7 +133,9 @@ describe("RTE cosmetics service", () => {
         });
       }
       return Promise.resolve(
-        Response.json({ data: { badge_url: "https://cdn.example.com/badge.webp" } }),
+        Response.json({
+          data: { badge_url: "https://cdn.example.com/badge.webp" },
+        }),
       );
     };
     const service = new RteCosmeticsService(fetch);
@@ -143,7 +143,9 @@ describe("RTE cosmetics service", () => {
     const pending = service.loadBadge("123");
     service.clear();
     resolveFirst(
-      Response.json({ data: { badge_url: "https://cdn.example.com/stale.webp" } }),
+      Response.json({
+        data: { badge_url: "https://cdn.example.com/stale.webp" },
+      }),
     );
 
     await expect(pending).resolves.toBeNull();

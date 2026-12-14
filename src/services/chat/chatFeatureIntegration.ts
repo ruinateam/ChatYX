@@ -90,26 +90,57 @@ export class ChatFeatureIntegrationService {
       return;
     }
 
-    log.info(LOG_CATEGORIES.INTEGRATION, "Initializing Chat feature integration...");
+    log.info(
+      LOG_CATEGORIES.INTEGRATION,
+      "Initializing Chat feature integration...",
+    );
 
     const generation = this.generation.capture();
     try {
       await Promise.all([
         this.options.showFFZAPBadges
-          ? ffzapBadgeService.loadBadges()
-              .catch((err) => log.error(LOG_CATEGORIES.INTEGRATION, "Failed to load FFZAP badges", err))
+          ? ffzapBadgeService
+              .loadBadges()
+              .catch((err) =>
+                log.error(
+                  LOG_CATEGORIES.INTEGRATION,
+                  "Failed to load FFZAP badges",
+                  err,
+                ),
+              )
           : Promise.resolve(),
         this.options.showBTTVBadges
-          ? bttvBadgeService.loadBadges()
-              .catch((err) => log.error(LOG_CATEGORIES.INTEGRATION, "Failed to load BTTV badges", err))
+          ? bttvBadgeService
+              .loadBadges()
+              .catch((err) =>
+                log.error(
+                  LOG_CATEGORIES.INTEGRATION,
+                  "Failed to load BTTV badges",
+                  err,
+                ),
+              )
           : Promise.resolve(),
         this.options.showChatterinoBadges
-          ? chatterinoBadgeService.loadBadges()
-              .catch((err) => log.error(LOG_CATEGORIES.INTEGRATION, "Failed to load Chatterino badges", err))
+          ? chatterinoBadgeService
+              .loadBadges()
+              .catch((err) =>
+                log.error(
+                  LOG_CATEGORIES.INTEGRATION,
+                  "Failed to load Chatterino badges",
+                  err,
+                ),
+              )
           : Promise.resolve(),
         this.options.showChatisBadges
-          ? chatisBadgeService.loadBadges()
-              .catch((err) => log.error(LOG_CATEGORIES.INTEGRATION, "Failed to load ChatIS badges", err))
+          ? chatisBadgeService
+              .loadBadges()
+              .catch((err) =>
+                log.error(
+                  LOG_CATEGORIES.INTEGRATION,
+                  "Failed to load ChatIS badges",
+                  err,
+                ),
+              )
           : Promise.resolve(),
       ]);
 
@@ -117,7 +148,11 @@ export class ChatFeatureIntegrationService {
         await bitsService
           .loadCheers(channelId)
           .catch((err) =>
-            log.error(LOG_CATEGORIES.INTEGRATION, "Failed to load bits service", err),
+            log.error(
+              LOG_CATEGORIES.INTEGRATION,
+              "Failed to load bits service",
+              err,
+            ),
           );
       }
       if (!this.generation.isCurrent(generation)) return;
@@ -154,7 +189,10 @@ export class ChatFeatureIntegrationService {
         LOG_CATEGORIES.INTEGRATION,
         "7TV EventAPI requires numeric channel ID, skipping (got username instead)",
       );
-      log.warn(LOG_CATEGORIES.INTEGRATION, `7TV EventAPI requires numeric channel ID, got: ${channelId}`);
+      log.warn(
+        LOG_CATEGORIES.INTEGRATION,
+        `7TV EventAPI requires numeric channel ID, got: ${channelId}`,
+      );
       return;
     }
 
@@ -179,7 +217,11 @@ export class ChatFeatureIntegrationService {
     } catch (error) {
       if (!this.generation.isCurrent(generation)) return;
 
-      log.error(LOG_CATEGORIES.INTEGRATION, "Failed to connect 7TV EventAPI", error);
+      log.error(
+        LOG_CATEGORIES.INTEGRATION,
+        "Failed to connect 7TV EventAPI",
+        error,
+      );
       log.error(
         LOG_CATEGORIES.INTEGRATION,
         "Failed to connect 7TV EventAPI:",

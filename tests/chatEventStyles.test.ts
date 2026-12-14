@@ -1,6 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { getChatEventStyleVariables } from "../src/styles/chatEventStyles";
-import { getOverlayStyleVariables, SIZE_CONFIGS } from "../src/styles/chatStyles";
+import {
+  getOverlayStyleVariables,
+  SIZE_CONFIGS,
+} from "../src/styles/chatStyles";
 import { DEFAULT_CHAT_CONFIG } from "../src/config/chatUrlParams";
 import { DEFAULT_EVENT_COLORS } from "../src/config/eventColors";
 
@@ -8,7 +11,8 @@ describe("chat event style variables", () => {
   test("uses the configured color for each semantic event", () => {
     const variables = getChatEventStyleVariables({
       event: { type: "reward", label: "" },
-      colors: { ...DEFAULT_EVENT_COLORS, eventColorReward: "#ff00ff" }, opacity: 35,
+      colors: { ...DEFAULT_EVENT_COLORS, eventColorReward: "#ff00ff" },
+      opacity: 35,
     });
 
     expect(variables["--chat-event-color"]).toBe("#ff00ff");
@@ -18,7 +22,8 @@ describe("chat event style variables", () => {
   test("allows Twitch announcement levels to provide their resolved accent", () => {
     const variables = getChatEventStyleVariables({
       event: { type: "announcement", label: "", level: "GREEN" },
-      colors: { ...DEFAULT_EVENT_COLORS, eventColorAnnGreen: "#abcdef" }, opacity: 0,
+      colors: { ...DEFAULT_EVENT_COLORS, eventColorAnnGreen: "#abcdef" },
+      opacity: 0,
     });
 
     expect(variables["--chat-event-color"]).toBe("#abcdef");
@@ -30,10 +35,16 @@ describe("chat event style variables", () => {
         type: "announcement",
         label: "",
       },
-      colors: { ...DEFAULT_EVENT_COLORS, eventColorAnnPrimary: "url(javascript:invalid)" }, opacity: 22,
+      colors: {
+        ...DEFAULT_EVENT_COLORS,
+        eventColorAnnPrimary: "url(javascript:invalid)",
+      },
+      opacity: 22,
     });
 
-    expect(variables["--chat-event-color"]).toBe(DEFAULT_EVENT_COLORS.eventColorAnnPrimary);
+    expect(variables["--chat-event-color"]).toBe(
+      DEFAULT_EVENT_COLORS.eventColorAnnPrimary,
+    );
   });
 
   test("publishes the scaled gigantified emote width for every size preset", () => {
@@ -75,14 +86,18 @@ describe("chat event style variables", () => {
 
   test("clamps the line height percentage", () => {
     expect(
-      getOverlayStyleVariables({ ...DEFAULT_CHAT_CONFIG, size: 1, lineHeight: 900 })[
-        "--chat-line-height"
-      ],
+      getOverlayStyleVariables({
+        ...DEFAULT_CHAT_CONFIG,
+        size: 1,
+        lineHeight: 900,
+      })["--chat-line-height"],
     ).toBe("60px");
     expect(
-      getOverlayStyleVariables({ ...DEFAULT_CHAT_CONFIG, size: 1, lineHeight: 0 })[
-        "--chat-line-height"
-      ],
+      getOverlayStyleVariables({
+        ...DEFAULT_CHAT_CONFIG,
+        size: 1,
+        lineHeight: 0,
+      })["--chat-line-height"],
     ).toBe("24px");
   });
 
@@ -114,7 +129,9 @@ describe("chat event style variables", () => {
       shadow: 3,
       stroke: 4,
     });
-    expect(on["--chat-shadow-filter"]).toBe("drop-shadow(2px 2px 0.5rem #000000)");
+    expect(on["--chat-shadow-filter"]).toBe(
+      "drop-shadow(2px 2px 0.5rem #000000)",
+    );
     expect(on["--chat-stroke"]).toBe("4px #000000");
     expect(on["--chat-paint-order"]).toBe("stroke fill");
   });
@@ -127,7 +144,9 @@ describe("chat event style variables", () => {
       shadowColor: "#ff0000",
       strokeColor: "#00ff00",
     });
-    expect(custom["--chat-shadow-filter"]).toBe("drop-shadow(2px 2px 0.2rem #ff0000)");
+    expect(custom["--chat-shadow-filter"]).toBe(
+      "drop-shadow(2px 2px 0.2rem #ff0000)",
+    );
     expect(custom["--chat-stroke"]).toBe("2px #00ff00");
 
     const invalid = getOverlayStyleVariables({
@@ -137,7 +156,9 @@ describe("chat event style variables", () => {
       shadowColor: "red; color: blue",
       strokeColor: "",
     });
-    expect(invalid["--chat-shadow-filter"]).toBe("drop-shadow(2px 2px 0.2rem #000000)");
+    expect(invalid["--chat-shadow-filter"]).toBe(
+      "drop-shadow(2px 2px 0.2rem #000000)",
+    );
     expect(invalid["--chat-stroke"]).toBe("2px #000000");
   });
 });

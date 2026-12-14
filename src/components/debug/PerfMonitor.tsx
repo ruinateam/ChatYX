@@ -1,6 +1,10 @@
 import { createSignal, onCleanup, onMount, type JSX } from "solid-js";
 import type { CollectorSnapshot } from "./perfCollector";
-import { start as collectorStart, stop as collectorStop, subscribe } from "./perfCollector";
+import {
+  start as collectorStart,
+  stop as collectorStop,
+  subscribe,
+} from "./perfCollector";
 import { PerfPanel } from "./PerfPanel";
 
 export interface PerfMonitorProps {
@@ -42,7 +46,9 @@ export function PerfMonitor(props: PerfMonitorProps): JSX.Element {
         type="button"
         class="perf-toggle"
         onClick={() => setVisible((v) => !v)}
-        aria-label={visible() ? "Collapse performance panel" : "Expand performance panel"}
+        aria-label={
+          visible() ? "Collapse performance panel" : "Expand performance panel"
+        }
         aria-expanded={visible()}
       >
         {visible() ? "▼ perf" : "▶ perf"}

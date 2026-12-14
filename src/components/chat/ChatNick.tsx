@@ -26,7 +26,9 @@ export const ChatNick = (props: ChatNickProps): JSX.Element => {
         {props.uppercase ? displayName().toUpperCase() : displayName()}
       </span>
       {props.isAction || props.showColon === false ? (
-        props.isAction ? <span>&nbsp;</span> : null
+        props.isAction ? (
+          <span>&nbsp;</span>
+        ) : null
       ) : (
         <span
           class="colon"

@@ -13,7 +13,11 @@ type RecentMessagesResponse = {
   error_code?: unknown;
 };
 
-function buildRecentMessagesUrl(baseUrl: string, channel: string, limit: number) {
+function buildRecentMessagesUrl(
+  baseUrl: string,
+  channel: string,
+  limit: number,
+) {
   const url = new URL(`${baseUrl}/${encodeURIComponent(channel)}`);
   url.searchParams.set("limit", String(limit));
   return url.toString();
@@ -86,6 +90,8 @@ export async function fetchRecentMessages(
   }
 
   return [...uniqueMessages.values()]
-    .sort((left, right) => getMessageTimestamp(left) - getMessageTimestamp(right))
+    .sort(
+      (left, right) => getMessageTimestamp(left) - getMessageTimestamp(right),
+    )
     .slice(-limit);
 }

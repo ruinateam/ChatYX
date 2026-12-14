@@ -48,7 +48,9 @@ afterEach(() => {
   emoteService.reset();
   badgeService.reset();
   sevenTVCosmeticsService.clearAllCaches();
-  for (const username of Object.keys(sevenTVCosmeticsService.getUserCosmetics())) {
+  for (const username of Object.keys(
+    sevenTVCosmeticsService.getUserCosmetics(),
+  )) {
     delete sevenTVCosmeticsService.getUserCosmetics()[username];
   }
   for (const id of Object.keys(sevenTVCosmeticsService.getCosmetics())) {
@@ -81,7 +83,9 @@ describe("emote store teardown", () => {
                 flags: 0,
                 host: {
                   url: "//cdn.7tv.app/emote/emote-1",
-                  files: [{ format: "WEBP", name: "4x.webp", width: 32, height: 32 }],
+                  files: [
+                    { format: "WEBP", name: "4x.webp", width: 32, height: 32 },
+                  ],
                 },
               },
             },
@@ -119,7 +123,9 @@ describe("emote store teardown", () => {
               flags: 0,
               host: {
                 url: "//cdn.7tv.app/emote/global-1",
-                files: [{ format: "WEBP", name: "4x.webp", width: 32, height: 32 }],
+                files: [
+                  { format: "WEBP", name: "4x.webp", width: 32, height: 32 },
+                ],
               },
             },
           },
@@ -145,7 +151,8 @@ describe("badge store teardown", () => {
     });
 
     const load = badgeService.loadBadges("channel", "123");
-    while (!channelRequested) await new Promise((resolve) => setTimeout(resolve, 0));
+    while (!channelRequested)
+      await new Promise((resolve) => setTimeout(resolve, 0));
 
     badgeService.reset();
     channelBadges.resolve(
@@ -177,7 +184,8 @@ describe("badge store teardown", () => {
     });
 
     const load = badgeService.loadBadges("channel", "123");
-    while (!thirdPartyRequested) await new Promise((resolve) => setTimeout(resolve, 0));
+    while (!thirdPartyRequested)
+      await new Promise((resolve) => setTimeout(resolve, 0));
 
     badgeService.reset();
     thirdParty.resolve(
@@ -198,18 +206,22 @@ describe("badge store teardown", () => {
   });
 
   test("a user badge lookup that resolves after reset does not commit into the store", async () => {
-    const sender = deferred<{ displayBadges: Array<{ setID: string; version: string; image4x: string }> }>();
+    const sender = deferred<{
+      displayBadges: Array<{ setID: string; version: string; image4x: string }>;
+    }>();
     const originalLoadSender = twitchGqlService.loadSender;
     let senderRequested = false;
-    (twitchGqlService as unknown as { loadSender: unknown }).loadSender = () => {
-      senderRequested = true;
-      return sender.promise;
-    };
+    (twitchGqlService as unknown as { loadSender: unknown }).loadSender =
+      () => {
+        senderRequested = true;
+        return sender.promise;
+      };
     stubRequests(() => Promise.resolve(jsonResponse({})));
 
     try {
       const lookup = badgeService.loadUserBadges("viewer", "7", true);
-      while (!senderRequested) await new Promise((resolve) => setTimeout(resolve, 0));
+      while (!senderRequested)
+        await new Promise((resolve) => setTimeout(resolve, 0));
 
       badgeService.reset();
       sender.resolve({
@@ -226,7 +238,8 @@ describe("badge store teardown", () => {
       expect(badgeService.getTwitchBadge("probe", "9")).toBeUndefined();
       expect(badgeService.getUserBadges("viewer")).toEqual([]);
     } finally {
-      (twitchGqlService as unknown as { loadSender: unknown }).loadSender = originalLoadSender;
+      (twitchGqlService as unknown as { loadSender: unknown }).loadSender =
+        originalLoadSender;
     }
   });
 });
@@ -253,7 +266,9 @@ describe("7TV cosmetics teardown", () => {
       head: { appendChild: (element: unknown) => head.push(element as never) },
       querySelectorAll: (selector: string) =>
         selector.includes("chatyx-seventv-paint-styles")
-          ? head.filter((element) => element.id === "chatyx-seventv-paint-styles")
+          ? head.filter(
+              (element) => element.id === "chatyx-seventv-paint-styles",
+            )
           : [],
     };
 
@@ -268,7 +283,9 @@ describe("7TV cosmetics teardown", () => {
       });
       sevenTVCosmeticsService.addUserCosmetic("probeuser", "paint-1");
 
-      expect(sevenTVCosmeticsService.calculatePaintCSS("probeuser")).toBeTruthy();
+      expect(
+        sevenTVCosmeticsService.calculatePaintCSS("probeuser"),
+      ).toBeTruthy();
       expect(head).toHaveLength(1);
 
       // What `ChatPresentationService.cleanup()` does on runtime teardown.
@@ -278,13 +295,16 @@ describe("7TV cosmetics teardown", () => {
 
       // The reference was dropped as well, so the next render rebuilds the
       // element instead of writing into the detached sheet.
-      expect(sevenTVCosmeticsService.calculatePaintCSS("probeuser")).toBeTruthy();
+      expect(
+        sevenTVCosmeticsService.calculatePaintCSS("probeuser"),
+      ).toBeTruthy();
       expect(head).toHaveLength(1);
     } finally {
       if (previousDocument === undefined) {
         Reflect.deleteProperty(globalThis, "document");
       } else {
-        (globalThis as unknown as { document: unknown }).document = previousDocument;
+        (globalThis as unknown as { document: unknown }).document =
+          previousDocument;
       }
     }
   });
@@ -449,7 +469,8 @@ describe("chat feature integration teardown", () => {
     const originalDisconnect = sevenTVEventApi.disconnect;
     let disconnects = 0;
 
-    sevenTVEventApi.connect = (async () => {}) as typeof sevenTVEventApi.connect;
+    sevenTVEventApi.connect =
+      (async () => {}) as typeof sevenTVEventApi.connect;
     sevenTVEventApi.disconnect = (() => {
       disconnects += 1;
     }) as typeof sevenTVEventApi.disconnect;
@@ -464,5 +485,4 @@ describe("chat feature integration teardown", () => {
       sevenTVEventApi.disconnect = originalDisconnect;
     }
   });
-
 });

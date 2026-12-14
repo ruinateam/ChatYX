@@ -11,13 +11,29 @@ export type SetupImportSource = "auto" | "chatyx" | "chatis" | "cyan" | "davii";
 export type DetectedSetupImportSource = Exclude<SetupImportSource, "auto">;
 
 type RuntimeOnlySetting =
-  | "youtubeWebSocketUrl" | "kickWebSocketUrl" | "ffzBotMix" | "ffzBotMixCustom"
-  | "ttsReadChat" | "ttsReadBots" | "ttsVoice" | "ttsChatIsVoice"
-  | "ttsVolume" | "ttsMaxLength";
+  | "youtubeWebSocketUrl"
+  | "kickWebSocketUrl"
+  | "ffzBotMix"
+  | "ffzBotMixCustom"
+  | "ttsReadChat"
+  | "ttsReadBots"
+  | "ttsVoice"
+  | "ttsChatIsVoice"
+  | "ttsVolume"
+  | "ttsMaxLength";
 
-export type SetupImportPatch = Readonly<Partial<Omit<
-  ChatConfig, RuntimeOnlySetting | "botNames" | "kickBotNames" | "youtubeBotNames" | "singleChatter"
->>> & {
+export type SetupImportPatch = Readonly<
+  Partial<
+    Omit<
+      ChatConfig,
+      | RuntimeOnlySetting
+      | "botNames"
+      | "kickBotNames"
+      | "youtubeBotNames"
+      | "singleChatter"
+    >
+  >
+> & {
   readonly botNames?: readonly string[];
   readonly kickBotNames?: readonly string[];
   readonly youtubeBotNames?: readonly string[];
@@ -31,13 +47,33 @@ export type SetupImportMapping = {
 
 export function mapChatYxParams(params: URLSearchParams): SetupImportMapping {
   const {
-    youtubeWebSocketUrl, kickWebSocketUrl, ffzBotMix, ffzBotMixCustom,
-    ttsReadChat, ttsReadBots, ttsVoice, ttsChatIsVoice, ttsVolume, ttsMaxLength,
-    botNames, kickBotNames, youtubeBotNames, singleChatter, ...settings
+    youtubeWebSocketUrl,
+    kickWebSocketUrl,
+    ffzBotMix,
+    ffzBotMixCustom,
+    ttsReadChat,
+    ttsReadBots,
+    ttsVoice,
+    ttsChatIsVoice,
+    ttsVolume,
+    ttsMaxLength,
+    botNames,
+    kickBotNames,
+    youtubeBotNames,
+    singleChatter,
+    ...settings
   } = parseChatConfigFromSearchParams(params);
   const runtimeOnly = {
-    youtubeWebSocketUrl, kickWebSocketUrl, ffzBotMix, ffzBotMixCustom,
-    ttsReadChat, ttsReadBots, ttsVoice, ttsChatIsVoice, ttsVolume, ttsMaxLength,
+    youtubeWebSocketUrl,
+    kickWebSocketUrl,
+    ffzBotMix,
+    ffzBotMixCustom,
+    ttsReadChat,
+    ttsReadBots,
+    ttsVoice,
+    ttsChatIsVoice,
+    ttsVolume,
+    ttsMaxLength,
   };
   return {
     patch: {
@@ -47,48 +83,126 @@ export function mapChatYxParams(params: URLSearchParams): SetupImportMapping {
       youtubeBotNames: parseBotNames(youtubeBotNames),
       singleChatter: parseBotNames(singleChatter),
     },
-    unsupported: (Object.keys(runtimeOnly) as RuntimeOnlySetting[])
-      .filter((key) => runtimeOnly[key] !== DEFAULT_CHAT_CONFIG[key]),
+    unsupported: (Object.keys(runtimeOnly) as RuntimeOnlySetting[]).filter(
+      (key) => runtimeOnly[key] !== DEFAULT_CHAT_CONFIG[key],
+    ),
   };
 }
 
 export const CHATIS_UNIQUE_KEYS = [
-  "hide_special_badges", "show_homies", "fontCustom", "nl_after_name",
-  "hide_names", "botNames", "reverse_line_order", "horizontal",
-  "single_chatter", "show_7tv_unlisted", "markdown", "md_image",
-  "last_emote_background", "dynamicEmoteScale", "desRegular", "desMulti", "desSingle",
+  "hide_special_badges",
+  "show_homies",
+  "fontCustom",
+  "nl_after_name",
+  "hide_names",
+  "botNames",
+  "reverse_line_order",
+  "horizontal",
+  "single_chatter",
+  "show_7tv_unlisted",
+  "markdown",
+  "md_image",
+  "last_emote_background",
+  "dynamicEmoteScale",
+  "desRegular",
+  "desMulti",
+  "desSingle",
 ] as const;
 
 export const SHARED_UNIQUE_KEYS = [
-  "yt", "hide_commands", "hide_badges", "weight", "highlight", "gigantify",
-  "show_redeems", "allow", "big_emotes", "link_urls", "center", "height",
-  "hide_paints", "hide_colon", "platform_indicator", "pi_sides", "pi_style",
-  "pi_thickness", "pi_radius",
+  "yt",
+  "hide_commands",
+  "hide_badges",
+  "weight",
+  "highlight",
+  "gigantify",
+  "show_redeems",
+  "allow",
+  "big_emotes",
+  "link_urls",
+  "center",
+  "height",
+  "hide_paints",
+  "hide_colon",
+  "platform_indicator",
+  "pi_sides",
+  "pi_style",
+  "pi_thickness",
+  "pi_radius",
 ] as const;
 
 export const COMMON_KEYS = [
-  "channel", "animate", "bots", "fade", "size", "font", "stroke", "shadow",
-  "small_caps", "emoteScale",
+  "channel",
+  "animate",
+  "bots",
+  "fade",
+  "size",
+  "font",
+  "stroke",
+  "shadow",
+  "small_caps",
+  "emoteScale",
 ] as const;
 
 const CHATIS_UNSUPPORTED = [
-  "markdown", "md_image", "last_emote_background",
-  "dynamicEmoteScale", "desRegular", "desMulti", "desSingle",
+  "markdown",
+  "md_image",
+  "last_emote_background",
+  "dynamicEmoteScale",
+  "desRegular",
+  "desMulti",
+  "desSingle",
 ] as const;
 const SHARED_UNSUPPORTED = [
-  "big_emotes", "link_urls", "center", "height", "hide_paints", "hide_colon",
-  "sms", "invert", "block", "readable", "disable_sync", "disable_pruning",
-  "yt_emotes", "voice", "highlight_mentions", "highlight_mention_color",
-  "normal_chat", "streamer_chat", "off_commands", "scale", "pronouns",
-  "pronoun_color_mode", "pronoun_single_color1", "pronoun_single_color2",
-  "pronoun_custom_colors", "filters", "regex", "cN", "img", "preview",
-  "pi_sides", "pi_style", "pi_thickness", "pi_radius",
+  "big_emotes",
+  "link_urls",
+  "center",
+  "height",
+  "hide_paints",
+  "hide_colon",
+  "sms",
+  "invert",
+  "block",
+  "readable",
+  "disable_sync",
+  "disable_pruning",
+  "yt_emotes",
+  "voice",
+  "highlight_mentions",
+  "highlight_mention_color",
+  "normal_chat",
+  "streamer_chat",
+  "off_commands",
+  "scale",
+  "pronouns",
+  "pronoun_color_mode",
+  "pronoun_single_color1",
+  "pronoun_single_color2",
+  "pronoun_custom_colors",
+  "filters",
+  "regex",
+  "cN",
+  "img",
+  "preview",
+  "pi_sides",
+  "pi_style",
+  "pi_thickness",
+  "pi_radius",
 ] as const;
 // Cyan font ids in query order. The first ten match ChatYX presets 1-10;
 // the last two exist only in Cyan/Davii and become ChatYX custom fonts.
 const CYAN_FONT_IDS = [
-  "BalooTammudu", "SegoeUI", "Roboto", "Lato", "NotoSans", "SourceCodePro",
-  "Impact", "Comfortaa", "DancingScript", "IndieFlower", "PressStart2P",
+  "BalooTammudu",
+  "SegoeUI",
+  "Roboto",
+  "Lato",
+  "NotoSans",
+  "SourceCodePro",
+  "Impact",
+  "Comfortaa",
+  "DancingScript",
+  "IndieFlower",
+  "PressStart2P",
   "Wallpoet",
 ] as const;
 const CYAN_ONLY_FONTS = [
@@ -98,7 +212,10 @@ const CYAN_ONLY_FONTS = [
 // Cyan weight presets one..five; raw values from 100 up are CSS font-weights.
 const CYAN_WEIGHT_PRESETS = [200, 400, 600, 800, 1000] as const;
 
-function booleanValue(params: URLSearchParams, key: string): boolean | undefined {
+function booleanValue(
+  params: URLSearchParams,
+  key: string,
+): boolean | undefined {
   const value = params.get(key)?.trim().toLowerCase();
   if (value === "true") return true;
   if (value === "false") return false;
@@ -119,65 +236,102 @@ function indexedNumber(
   maximum: number,
 ): number | undefined {
   const value = numberValue(params, key);
-  return value !== undefined && Number.isInteger(value) && value >= minimum && value <= maximum
+  return value !== undefined &&
+    Number.isInteger(value) &&
+    value >= minimum &&
+    value <= maximum
     ? value
     : undefined;
 }
 
-function falseOrNonNegative(params: URLSearchParams, key: string): number | false | undefined {
+function falseOrNonNegative(
+  params: URLSearchParams,
+  key: string,
+): number | false | undefined {
   const value = numberValue(params, key);
   if (value === undefined || value < 0) return undefined;
   return value === 0 ? false : value;
 }
 
 // ChatIS drops out-of-range preset indices; 0 disables the effect.
-function chatIsPreset(params: URLSearchParams, key: string, maximum: number): number | false | undefined {
+function chatIsPreset(
+  params: URLSearchParams,
+  key: string,
+  maximum: number,
+): number | false | undefined {
   const value = numberValue(params, key);
-  if (value === undefined || !Number.isInteger(value) || value < 0) return undefined;
+  if (value === undefined || !Number.isInteger(value) || value < 0)
+    return undefined;
   if (value === 0) return false;
   return value <= maximum ? value : undefined;
 }
 
 // Cyan clamps oversized preset indices to the strongest step; 0 disables.
-function clampedPreset(params: URLSearchParams, key: string, maximum: number): number | false | undefined {
+function clampedPreset(
+  params: URLSearchParams,
+  key: string,
+  maximum: number,
+): number | false | undefined {
   const value = numberValue(params, key);
-  if (value === undefined || !Number.isInteger(value) || value < 0) return undefined;
+  if (value === undefined || !Number.isInteger(value) || value < 0)
+    return undefined;
   if (value === 0) return false;
   return Math.min(value, maximum);
 }
 
-function normalizedText(params: URLSearchParams, key: string): string | undefined {
+function normalizedText(
+  params: URLSearchParams,
+  key: string,
+): string | undefined {
   const value = params.get(key)?.trim();
   return value ? value.replace(/^@/, "").toLowerCase() : undefined;
 }
 
-function normalizedList(params: URLSearchParams, key: string): readonly string[] | undefined {
+function normalizedList(
+  params: URLSearchParams,
+  key: string,
+): readonly string[] | undefined {
   const raw = params.get(key);
   if (raw === null) return undefined;
-  const values = raw.split(/[\s,]+/).map((value) => value.trim().replace(/^@/, "").toLowerCase()).filter(Boolean);
+  const values = raw
+    .split(/[\s,]+/)
+    .map((value) => value.trim().replace(/^@/, "").toLowerCase())
+    .filter(Boolean);
   return values.length > 0 ? [...new Set(values)] : undefined;
 }
 
-function unsupportedKeys(params: URLSearchParams, known: readonly string[]): readonly string[] {
+function unsupportedKeys(
+  params: URLSearchParams,
+  known: readonly string[],
+): readonly string[] {
   return known.filter((key) => params.has(key));
 }
 
 function cyanWeight(params: URLSearchParams): number | undefined {
   const value = numberValue(params, "weight");
-  if (value === undefined || !Number.isInteger(value) || value <= 0) return undefined;
+  if (value === undefined || !Number.isInteger(value) || value <= 0)
+    return undefined;
   if (value >= 100) return value;
   return CYAN_WEIGHT_PRESETS[Math.min(value, 5) - 1];
 }
 
-function cyanFontById(id: string): Pick<SetupImportPatch, "font" | "fontCustom"> {
+function cyanFontById(
+  id: string,
+): Pick<SetupImportPatch, "font" | "fontCustom"> {
   const lowered = id.toLowerCase();
-  const cyanOnly = CYAN_ONLY_FONTS.find((font) => font.id.toLowerCase() === lowered);
+  const cyanOnly = CYAN_ONLY_FONTS.find(
+    (font) => font.id.toLowerCase() === lowered,
+  );
   if (cyanOnly) return { font: 0, fontCustom: cyanOnly.family };
-  const index = CYAN_FONT_IDS.findIndex((name) => name.toLowerCase() === lowered);
+  const index = CYAN_FONT_IDS.findIndex(
+    (name) => name.toLowerCase() === lowered,
+  );
   return index >= 0 ? { font: index + 1 } : { font: 0, fontCustom: id };
 }
 
-function cyanFont(params: URLSearchParams): Pick<SetupImportPatch, "font" | "fontCustom"> {
+function cyanFont(
+  params: URLSearchParams,
+): Pick<SetupImportPatch, "font" | "fontCustom"> {
   const raw = params.get("font")?.trim();
   if (!raw) return {};
   const numeric = Number.parseInt(raw, 10);
@@ -188,14 +342,20 @@ function cyanFont(params: URLSearchParams): Pick<SetupImportPatch, "font" | "fon
   return cyanFontById(raw);
 }
 
-function cyanPlatformMarker(params: URLSearchParams): PlatformMarkerMode | undefined {
+function cyanPlatformMarker(
+  params: URLSearchParams,
+): PlatformMarkerMode | undefined {
   switch (params.get("platform_indicator")?.trim().toLowerCase()) {
-    case "none": return "none";
-    case "badge": return "icon";
+    case "none":
+      return "none";
+    case "badge":
+      return "icon";
     // Cyan's minimal dot and configurable outline both identify the source with a border.
     case "minimal":
-    case "outline": return "stripe";
-    default: return undefined;
+    case "outline":
+      return "stripe";
+    default:
+      return undefined;
   }
 }
 
@@ -286,13 +446,17 @@ export function mapSharedParams(params: URLSearchParams): SetupImportMapping {
       ...(emoteScale !== undefined && { emoteScale }),
       ...(highlight !== undefined && { showHighlightedMessages: highlight }),
       ...(gigantify !== undefined && { showGigantifiedEmotes: gigantify }),
-      ...(showRedeems !== undefined && { showChannelPointRewards: showRedeems }),
+      ...(showRedeems !== undefined && {
+        showChannelPointRewards: showRedeems,
+      }),
       ...(allow !== undefined && { singleChatter: allow }),
       ...(platformMarker !== undefined && { platformMarker }),
     },
     unsupported: [
       ...unsupportedKeys(params, SHARED_UNSUPPORTED),
-      ...(params.has("platform_indicator") && platformMarker === undefined ? ["platform_indicator"] : []),
+      ...(params.has("platform_indicator") && platformMarker === undefined
+        ? ["platform_indicator"]
+        : []),
     ],
   };
 }

@@ -17,7 +17,11 @@ type ExternalReply = {
 
 type ExternalRun =
   | { text?: string }
-  | { emoji?: { image?: Array<{ url?: string; width?: number; height?: number }> } };
+  | {
+      emoji?: {
+        image?: Array<{ url?: string; width?: number; height?: number }>;
+      };
+    };
 
 type ExternalChatMessage = {
   type: "message";
@@ -64,7 +68,13 @@ type ExternalChatCallbacks = {
   onError?: (error: string) => void;
 };
 
-const FALLBACK_COLORS = ["#ff0033", "#ff4d8d", "#d946ef", "#a855f7", "#f97316"] as const;
+const FALLBACK_COLORS = [
+  "#ff0033",
+  "#ff4d8d",
+  "#d946ef",
+  "#a855f7",
+  "#f97316",
+] as const;
 
 function normalizeWebSocketBase(value: string) {
   return value.trim().replace(/\/+$/, "") || "wss://ytwss.ruina.team";
@@ -91,34 +101,44 @@ function normalizeAuthorBadges(author?: ExternalAuthor) {
   return (author?.badges || [])
     .map((badge) => {
       const url = String(badge.url || "");
-      return url ? { url, title: String(badge.tooltip || "Platform badge") } : null;
+      return url
+        ? { url, title: String(badge.tooltip || "Platform badge") }
+        : null;
     })
     .filter((badge): badge is { url: string; title: string } => badge !== null);
 }
 
-function buildMessageFromRuns(id: string, fallbackMessage: string, runs?: ExternalRun[]) {
+function buildMessageFromRuns(
+  id: string,
+  fallbackMessage: string,
+  runs?: ExternalRun[],
+) {
   const snapshot = new Map<string, any>();
-  if (!Array.isArray(runs) || runs.length === 0) return { message: fallbackMessage, snapshot };
+  if (!Array.isArray(runs) || runs.length === 0)
+    return { message: fallbackMessage, snapshot };
 
   let emojiIndex = 0;
-  const message = runs.map((run) => {
-    if ("text" in run && run.text) return run.text;
-    if (!("emoji" in run)) return "";
-    const image = run.emoji?.image?.find((candidate) => candidate.url);
-    if (!image?.url) return "";
-    const token = `external_emoji_${sanitizeIdentifier(id)}_${emojiIndex}`;
-    emojiIndex += 1;
-    snapshot.set(token, {
-      id: token,
-      name: token,
-      url: image.url,
-      source: "external",
-      zero_width: false,
-      width: image.width,
-      height: image.height,
-    });
-    return token;
-  }).join("").trim();
+  const message = runs
+    .map((run) => {
+      if ("text" in run && run.text) return run.text;
+      if (!("emoji" in run)) return "";
+      const image = run.emoji?.image?.find((candidate) => candidate.url);
+      if (!image?.url) return "";
+      const token = `external_emoji_${sanitizeIdentifier(id)}_${emojiIndex}`;
+      emojiIndex += 1;
+      snapshot.set(token, {
+        id: token,
+        name: token,
+        url: image.url,
+        source: "external",
+        zero_width: false,
+        width: image.width,
+        height: image.height,
+      });
+      return token;
+    })
+    .join("")
+    .trim();
 
   return { message: message || fallbackMessage, snapshot };
 }
@@ -130,7 +150,11 @@ export function externalEventToMessage(
   const username = getAuthorLogin(author);
   const rawId = event.id || `${username}-${event.unix || Date.now()}`;
   const id = `${event.platform}-${sanitizeIdentifier(rawId)}`;
-  const { message, snapshot } = buildMessageFromRuns(id, event.message || "", event.runs);
+  const { message, snapshot } = buildMessageFromRuns(
+    id,
+    event.message || "",
+    event.runs,
+  );
   const replyAuthor = event.reply?.author;
   const color = /^#[0-9a-f]{6}$/i.test(author?.color || "")
     ? author!.color!
@@ -218,14 +242,18 @@ export class ExternalChatService {
         return;
       }
       if (payload.platform !== platform) return;
-      if (payload.type === "message") callbacks.onMessage(externalEventToMessage(payload));
+      if (payload.type === "message")
+        callbacks.onMessage(externalEventToMessage(payload));
       if (payload.type === "history") {
         callbacks.onHistory(payload.messages.map(externalEventToMessage));
       }
       if (payload.type === "delete" && payload.messageId) {
-        callbacks.onDelete(`${platform}-${sanitizeIdentifier(payload.messageId)}`);
+        callbacks.onDelete(
+          `${platform}-${sanitizeIdentifier(payload.messageId)}`,
+        );
       }
-      if (payload.type === "ban" && payload.userId) callbacks.onBan(payload.userId);
+      if (payload.type === "ban" && payload.userId)
+        callbacks.onBan(payload.userId);
       if (payload.type === "status" && payload.state === "error") {
         this.retryable = payload.retryable !== false;
         callbacks.onError?.(payload.error || `${platform} source error`);
@@ -235,7 +263,11 @@ export class ExternalChatService {
       if (this.socket !== socket || this.intentionallyDisconnected) return;
       if (this.socket === socket) this.socket = null;
       callbacks.onConnectionChange(false);
-      if (!this.intentionallyDisconnected && this.retryable && event.code !== 1000) {
+      if (
+        !this.intentionallyDisconnected &&
+        this.retryable &&
+        event.code !== 1000
+      ) {
         this.scheduleReconnect(url, platform, callbacks);
       }
     };

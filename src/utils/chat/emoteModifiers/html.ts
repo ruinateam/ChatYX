@@ -10,9 +10,7 @@ export function escapeAttr(value: string): string {
     .replace(/'/g, "&#039;");
 }
 
-export function getRenderedImageSize(
-  html: string,
-): EmoteSizeBox | undefined {
+export function getRenderedImageSize(html: string): EmoteSizeBox | undefined {
   const styleWidth = html.match(/style="[^"]*width:\s*([\d.]+)px/);
   const styleHeight = html.match(/style="[^"]*height:\s*([\d.]+)px/);
   const attributeWidth = html.match(/\swidth="([\d.]+)"/);
@@ -37,9 +35,11 @@ function modifierAttributes(
   accessibleText?: string,
 ): string {
   const classes = effects.map((effect) => `emote-modifier-${effect}`).join(" ");
-  const needsLayoutSize = effects.includes("wide") || effects.some(
-    (effect) => effect === "rotate-left" || effect === "rotate-right",
-  );
+  const needsLayoutSize =
+    effects.includes("wide") ||
+    effects.some(
+      (effect) => effect === "rotate-left" || effect === "rotate-right",
+    );
   const imageSize = needsLayoutSize ? getRenderedImageSize(html) : undefined;
   const style = ` style="${buildModifierStyleVars(effects, imageSize).join("; ")};"`;
   const label = accessibleText
@@ -85,7 +85,11 @@ export function wrapEmoteModifiers(
   let result = "";
   let cursor = 0;
 
-  for (let match = openingPattern.exec(html); match; match = openingPattern.exec(html)) {
+  for (
+    let match = openingPattern.exec(html);
+    match;
+    match = openingPattern.exec(html)
+  ) {
     if (match.index < cursor) continue;
     const closeIndex = findContainerCloseIndex(html, match.index);
     if (closeIndex === -1) return html;
@@ -166,10 +170,7 @@ export function insertZeroWidthOverlays(
   return (
     html.slice(0, containerMatch.index) +
     markedOpening +
-    html.slice(
-      containerMatch.index + containerMatch[0].length,
-      closeIndex,
-    ) +
+    html.slice(containerMatch.index + containerMatch[0].length, closeIndex) +
     overlays.join("") +
     html.slice(closeIndex)
   );

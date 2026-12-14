@@ -39,7 +39,9 @@ export type RteTogglesSource = {
   setRteCustomCosmetics: (value: boolean) => void;
 };
 
-export function createContentToggles(source: ContentTogglesSource): ToggleRow[] {
+export function createContentToggles(
+  source: ContentTogglesSource,
+): ToggleRow[] {
   const {
     showHighlightedMessages,
     setShowHighlightedMessages,
@@ -134,7 +136,8 @@ export function createTtsToggles(source: TtsTogglesSource): ToggleRow[] {
 }
 
 export function createRteToggles(source: RteTogglesSource): ToggleRow[] {
-  const { rteProxy, setRteProxy, rteCustomCosmetics, setRteCustomCosmetics } = source;
+  const { rteProxy, setRteProxy, rteCustomCosmetics, setRteCustomCosmetics } =
+    source;
 
   return [
     {

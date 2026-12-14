@@ -1,4 +1,11 @@
-import { createEffect, createMemo, For, Show, onCleanup, onMount } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  For,
+  Show,
+  onCleanup,
+  onMount,
+} from "solid-js";
 import { LIST_MOTION_EASING } from "~/config/chatAnimation";
 import type { ChatConfig } from "~/config/chatUrlParams";
 import type { ChatMessage, ChatPresentationService } from "~/services/chat";
@@ -7,8 +14,15 @@ import {
   measureFlowBatch,
   remainingOffsetsAfterRowResize,
 } from "~/components/chat/flowBatch";
-import { getListMotionMode, usesRowShift, type ListMotionMode } from "~/components/chat/listMotion";
-import { indexMessageRows, pruneMessageIds } from "~/components/chat/messageKeys";
+import {
+  getListMotionMode,
+  usesRowShift,
+  type ListMotionMode,
+} from "~/components/chat/listMotion";
+import {
+  indexMessageRows,
+  pruneMessageIds,
+} from "~/components/chat/messageKeys";
 import { installMessageImageFallback } from "~/utils/chat/messageImageFallback";
 import { shouldHideLinkedReward } from "~/utils/chat/linkUtils";
 
@@ -29,14 +43,18 @@ function currentTransformY(element: HTMLElement): number {
   try {
     return (new DOMMatrixReadOnly(transform).m42 || 0) + translateY;
   } catch {
-    const match = transform.match(/matrix\([^,]+,[^,]+,[^,]+,[^,]+,[^,]+,\s*([^)]+)\)/);
+    const match = transform.match(
+      /matrix\([^,]+,[^,]+,[^,]+,[^,]+,[^,]+,\s*([^)]+)\)/,
+    );
     const parsed = match ? Number.parseFloat(match[1] ?? "") : Number.NaN;
     return (Number.isFinite(parsed) ? parsed : 0) + translateY;
   }
 }
 
 function prefersReducedMotion(): boolean {
-  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  return (
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
+  );
 }
 
 export const ChatMessageList = (props: ChatMessageListProps) => {
@@ -83,7 +101,10 @@ export const ChatMessageList = (props: ChatMessageListProps) => {
       // The caller samples the in-flight position before replacing the animation.
       rowAnimations.get(row)?.cancel();
       const animation = row.animate(
-        [{ transform: `translateY(${offset}px)` }, { transform: "translateY(0px)" }],
+        [
+          { transform: `translateY(${offset}px)` },
+          { transform: "translateY(0px)" },
+        ],
         {
           duration: props.animationDurationMs,
           easing: LIST_MOTION_EASING,
@@ -102,7 +123,10 @@ export const ChatMessageList = (props: ChatMessageListProps) => {
       const from = currentTransformY(trackElement) + delta;
       trackAnimation?.cancel();
       trackAnimation = trackElement.animate(
-        [{ transform: `translateY(${from}px)` }, { transform: "translateY(0px)" }],
+        [
+          { transform: `translateY(${from}px)` },
+          { transform: "translateY(0px)" },
+        ],
         {
           duration: props.animationDurationMs,
           easing: LIST_MOTION_EASING,
@@ -137,7 +161,9 @@ export const ChatMessageList = (props: ChatMessageListProps) => {
 
       // A late emote or badge resizes a row after it was painted. Folding every
       // delta of the frame into the running offsets keeps the stack continuous.
-      const rows = Array.from(container.querySelectorAll<HTMLElement>(".chat_line"));
+      const rows = Array.from(
+        container.querySelectorAll<HTMLElement>(".chat_line"),
+      );
       const currentOffsets = rows.map(currentTransformY);
       const adjusted = remainingOffsetsAfterRowResize(
         currentOffsets,
@@ -145,7 +171,8 @@ export const ChatMessageList = (props: ChatMessageListProps) => {
       );
       rows.forEach((row, index) => {
         const offset = adjusted[index]!;
-        if (Math.abs(offset - currentOffsets[index]!) >= 0.01) playRowShift(row, offset);
+        if (Math.abs(offset - currentOffsets[index]!) >= 0.01)
+          playRowShift(row, offset);
       });
     });
     observeFlowRows = (row) => {
@@ -184,12 +211,15 @@ export const ChatMessageList = (props: ChatMessageListProps) => {
 
       const previous = trackHeight;
       trackHeight = height;
-      if (!trackReady || previous === undefined || prefersReducedMotion()) return;
+      if (!trackReady || previous === undefined || prefersReducedMotion())
+        return;
       playTrackShift(height - previous);
     });
 
     const handleListChange = () => {
-      const rows = Array.from(container.querySelectorAll<HTMLElement>(".chat_line"));
+      const rows = Array.from(
+        container.querySelectorAll<HTMLElement>(".chat_line"),
+      );
       const mode = getListMotionMode(props.config);
       // Seed every motion mode, so switching modes later never treats the
       // visible history as a fresh batch.
@@ -203,7 +233,9 @@ export const ChatMessageList = (props: ChatMessageListProps) => {
         if (newMessages.length === 0 || prefersReducedMotion()) return;
 
         const newIdSet = new Set(newMessages.map((message) => message.id));
-        const newRows = rows.filter((row) => newIdSet.has(row.dataset.id ?? ""));
+        const newRows = rows.filter((row) =>
+          newIdSet.has(row.dataset.id ?? ""),
+        );
         const addedHeight = measureFlowBatch(newRows);
 
         if (mode === "track") {
@@ -281,10 +313,13 @@ export const ChatMessageList = (props: ChatMessageListProps) => {
           {(key) => {
             const initialMessage = indexedMessages().messages.get(key)!;
             // Keep the last value until Solid disposes a removed row.
-            const currentMessage = createMemo<ChatMessage>((previous) =>
-              indexedMessages().messages.get(key) ?? previous, initialMessage);
+            const currentMessage = createMemo<ChatMessage>(
+              (previous) => indexedMessages().messages.get(key) ?? previous,
+              initialMessage,
+            );
             const message = initialMessage;
-            const animateEntry = firstBatchDone && !animatedMessageIds.has(message.id);
+            const animateEntry =
+              firstBatchDone && !animatedMessageIds.has(message.id);
             animatedMessageIds.add(message.id);
             if (!firstBatchDone && !firstBatchScheduled) {
               firstBatchScheduled = true;

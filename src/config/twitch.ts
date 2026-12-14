@@ -36,7 +36,10 @@ export const IVR_API = {
     `${IVR_API_BASE}/badges/channel?login=${encodeURIComponent(channelName)}`,
   user: (channelName: string) =>
     `${IVR_API_BASE}/user?login=${encodeURIComponent(channelName)}`,
-  moderatorsAndVips: (channelName: string, options: { skipCache?: boolean } = {}) =>
+  moderatorsAndVips: (
+    channelName: string,
+    options: { skipCache?: boolean } = {},
+  ) =>
     `${IVR_API_BASE}/modvip/${encodeURIComponent(channelName)}${
       options.skipCache ? "?skipCache=true" : ""
     }`,

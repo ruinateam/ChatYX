@@ -17,7 +17,9 @@ export function normalizeHexColor(
 ): string {
   const value = raw.trim();
   const withHash = value.startsWith("#") ? value : `#${value}`;
-  const pattern = allowAlpha ? /^#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?$/ : /^#[0-9a-fA-F]{6}$/;
+  const pattern = allowAlpha
+    ? /^#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?$/
+    : /^#[0-9a-fA-F]{6}$/;
   return pattern.test(withHash) ? withHash : fallback;
 }
 

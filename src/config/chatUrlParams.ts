@@ -1,4 +1,8 @@
-import { DEFAULT_BOT_NAMES, DEFAULT_KICK_BOT_NAMES, DEFAULT_YOUTUBE_BOT_NAMES } from "./botNames";
+import {
+  DEFAULT_BOT_NAMES,
+  DEFAULT_KICK_BOT_NAMES,
+  DEFAULT_YOUTUBE_BOT_NAMES,
+} from "./botNames";
 import {
   DEFAULT_EVENT_COLORS,
   EVENT_COLOR_FIELDS,
@@ -225,7 +229,9 @@ export function normalizeFontWeight(
 
 export function normalizeLineHeight(value: number | undefined): number {
   const numeric = Number(value);
-  const resolved = Number.isFinite(numeric) ? numeric : DEFAULT_CHAT_CONFIG.lineHeight;
+  const resolved = Number.isFinite(numeric)
+    ? numeric
+    : DEFAULT_CHAT_CONFIG.lineHeight;
   return Math.min(Math.max(Math.round(resolved), 80), 200);
 }
 
@@ -281,12 +287,7 @@ export function mergeBotNames(
 }
 
 type ParamKind =
-  | "bool"
-  | "int"
-  | "float"
-  | "string"
-  | "intOrFalse"
-  | "secondsOrFalse";
+  "bool" | "int" | "float" | "string" | "intOrFalse" | "secondsOrFalse";
 
 type ParamDef<K extends keyof ChatConfig> = {
   query: string;
@@ -302,7 +303,9 @@ const PARAMS: { [K in keyof ChatConfig]?: ParamDef<K> } = {
     kind: "string",
     aliases: ["youtube", "youtube_channel", "youtubeChannel"],
     serialize: (value) => {
-      const normalized = String(value || "").trim().replace(/^@/, "");
+      const normalized = String(value || "")
+        .trim()
+        .replace(/^@/, "");
       return normalized || null;
     },
   },
@@ -311,7 +314,9 @@ const PARAMS: { [K in keyof ChatConfig]?: ParamDef<K> } = {
     kind: "string",
     aliases: ["youtube_ws", "youtubeWebSocketUrl"],
     serialize: (value) => {
-      const normalized = String(value || "").trim().replace(/\/+$/, "");
+      const normalized = String(value || "")
+        .trim()
+        .replace(/\/+$/, "");
       return normalized || null;
     },
   },
@@ -320,7 +325,9 @@ const PARAMS: { [K in keyof ChatConfig]?: ParamDef<K> } = {
     kind: "string",
     aliases: ["kick_channel", "kickChannel"],
     serialize: (value) => {
-      const normalized = String(value || "").trim().replace(/^@/, "");
+      const normalized = String(value || "")
+        .trim()
+        .replace(/^@/, "");
       return normalized || null;
     },
   },
@@ -329,7 +336,9 @@ const PARAMS: { [K in keyof ChatConfig]?: ParamDef<K> } = {
     kind: "string",
     aliases: ["kick_ws", "kickWebSocketUrl"],
     serialize: (value) => {
-      const normalized = String(value || "").trim().replace(/\/+$/, "");
+      const normalized = String(value || "")
+        .trim()
+        .replace(/\/+$/, "");
       return normalized || null;
     },
   },
@@ -339,7 +348,11 @@ const PARAMS: { [K in keyof ChatConfig]?: ParamDef<K> } = {
     aliases: ["platform_marker", "platformMarker"],
   },
   showGifs: { query: "gifs", kind: "bool", aliases: ["show_gifs", "showGifs"] },
-  gifScale: { query: "gifscale", kind: "float", aliases: ["gif_scale", "gifScale"] },
+  gifScale: {
+    query: "gifscale",
+    kind: "float",
+    aliases: ["gif_scale", "gifScale"],
+  },
   gigantifiedEmoteScale: {
     query: "gigantifyscale",
     kind: "float",
@@ -348,7 +361,11 @@ const PARAMS: { [K in keyof ChatConfig]?: ParamDef<K> } = {
 
   size: { query: "s", kind: "int", aliases: ["size"] },
   font: { query: "f", kind: "int", aliases: ["font"] },
-  lineHeight: { query: "lh", kind: "int", aliases: ["line_height", "lineHeight"] },
+  lineHeight: {
+    query: "lh",
+    kind: "int",
+    aliases: ["line_height", "lineHeight"],
+  },
   fontWeight: {
     query: "fw",
     kind: "int",
@@ -370,11 +387,23 @@ const PARAMS: { [K in keyof ChatConfig]?: ParamDef<K> } = {
   },
   shadow: { query: "sh", kind: "intOrFalse", aliases: ["shadow"] },
   stroke: { query: "st", kind: "intOrFalse", aliases: ["stroke"] },
-  shadowColor: { query: "shadowcolor", kind: "string", aliases: ["shadow_color"] },
-  strokeColor: { query: "strokecolor", kind: "string", aliases: ["stroke_color"] },
+  shadowColor: {
+    query: "shadowcolor",
+    kind: "string",
+    aliases: ["shadow_color"],
+  },
+  strokeColor: {
+    query: "strokecolor",
+    kind: "string",
+    aliases: ["stroke_color"],
+  },
   fade: { query: "fd", kind: "secondsOrFalse", aliases: ["fade"] },
   animation: { query: "an", kind: "string", aliases: ["animation"] },
-  removalAnimation: { query: "removean", kind: "string", aliases: ["removalAnimation"] },
+  removalAnimation: {
+    query: "removean",
+    kind: "string",
+    aliases: ["removalAnimation"],
+  },
   fadeAnimation: { query: "fadean", kind: "bool", aliases: ["fadeAnimation"] },
   messageSpeed: {
     query: "ms",
@@ -382,14 +411,46 @@ const PARAMS: { [K in keyof ChatConfig]?: ParamDef<K> } = {
     aliases: ["message_speed", "messageSpeed"],
   },
   showHomies: { query: "hm", kind: "bool", aliases: ["show_homies"] },
-  showTwitchBadges: { query: "twb", kind: "bool", aliases: ["show_twitch_badges", "showTwitchBadges"] },
-  showYouTubeBadges: { query: "ytb", kind: "bool", aliases: ["show_youtube_badges", "showYouTubeBadges"] },
-  showKickBadges: { query: "kcb", kind: "bool", aliases: ["show_kick_badges", "showKickBadges"] },
-  show7tvBadges: { query: "s7b", kind: "bool", aliases: ["show_7tv_badges", "show7tvBadges"] },
-  showFfzBadges: { query: "ffzb", kind: "bool", aliases: ["show_ffz_badges", "showFfzBadges"] },
-  showBttvBadges: { query: "bttvb", kind: "bool", aliases: ["show_bttv_badges", "showBttvBadges"] },
-  showChatterinoBadges: { query: "chb", kind: "bool", aliases: ["show_chatterino_badges", "showChatterinoBadges"] },
-  showChatisBadges: { query: "cidb", kind: "bool", aliases: ["show_chatis_badges", "showChatisBadges"] },
+  showTwitchBadges: {
+    query: "twb",
+    kind: "bool",
+    aliases: ["show_twitch_badges", "showTwitchBadges"],
+  },
+  showYouTubeBadges: {
+    query: "ytb",
+    kind: "bool",
+    aliases: ["show_youtube_badges", "showYouTubeBadges"],
+  },
+  showKickBadges: {
+    query: "kcb",
+    kind: "bool",
+    aliases: ["show_kick_badges", "showKickBadges"],
+  },
+  show7tvBadges: {
+    query: "s7b",
+    kind: "bool",
+    aliases: ["show_7tv_badges", "show7tvBadges"],
+  },
+  showFfzBadges: {
+    query: "ffzb",
+    kind: "bool",
+    aliases: ["show_ffz_badges", "showFfzBadges"],
+  },
+  showBttvBadges: {
+    query: "bttvb",
+    kind: "bool",
+    aliases: ["show_bttv_badges", "showBttvBadges"],
+  },
+  showChatterinoBadges: {
+    query: "chb",
+    kind: "bool",
+    aliases: ["show_chatterino_badges", "showChatterinoBadges"],
+  },
+  showChatisBadges: {
+    query: "cidb",
+    kind: "bool",
+    aliases: ["show_chatis_badges", "showChatisBadges"],
+  },
   recentMessages: {
     query: "rm",
     kind: "bool",
@@ -758,14 +819,17 @@ export function serializeHiddenBadgeProviders(cfg: ChatConfig): string | null {
   return hidden.length > 0 ? hidden.join(",") : null;
 }
 
-export function hideAllThirdPartyBadgesPatch(): Readonly<Pick<ChatConfig,
-  | "show7tvBadges"
-  | "showFfzBadges"
-  | "showBttvBadges"
-  | "showHomies"
-  | "showChatterinoBadges"
-  | "showChatisBadges"
->> {
+export function hideAllThirdPartyBadgesPatch(): Readonly<
+  Pick<
+    ChatConfig,
+    | "show7tvBadges"
+    | "showFfzBadges"
+    | "showBttvBadges"
+    | "showHomies"
+    | "showChatterinoBadges"
+    | "showChatisBadges"
+  >
+> {
   return {
     show7tvBadges: false,
     showFfzBadges: false,
@@ -784,7 +848,10 @@ function parseBool(raw: string): boolean | null {
 }
 
 export const CHAT_CONFIG_QUERY_KEYS: readonly string[] = [
-  ...Object.values(PARAMS).flatMap((def) => [def.query, ...(def.aliases ?? [])]),
+  ...Object.values(PARAMS).flatMap((def) => [
+    def.query,
+    ...(def.aliases ?? []),
+  ]),
   BADGES_HIDDEN_PARAM.query,
   ...BADGES_HIDDEN_PARAM.aliases,
   BOT_NAMES_ADDED_PARAM.query,
@@ -805,7 +872,8 @@ export const CHAT_CONFIG_QUERY_KEYS: readonly string[] = [
   ...EVENT_OPACITY_PARAM.aliases,
   ...LEGACY_EVENT_COLOR_PARAMS.color,
   ...LEGACY_EVENT_COLOR_PARAMS.opacity,
-  "a", "animate",
+  "a",
+  "animate",
 ];
 
 // Import must not turn a typo into a full reset via the runtime parser's fallbacks.
@@ -817,39 +885,82 @@ export function isValidChatConfigImport(params: URLSearchParams): boolean {
         if (def.kind === "bool" && parseBool(raw) === null) return false;
         if (def.kind !== "bool" && def.kind !== "string") {
           if (!raw.trim() || !Number.isFinite(Number(raw))) return false;
-          const numericPattern = def.kind === "float"
-            ? /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i
-            : /^[+-]?\d+$/;
+          const numericPattern =
+            def.kind === "float"
+              ? /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i
+              : /^[+-]?\d+$/;
           if (!numericPattern.test(raw.trim())) return false;
         }
-        if (key === "animation" && normalizeChatAnimationMode(raw) !== raw) return false;
-        if (key === "removalAnimation" && normalizeMessageRemovalMode(raw) !== raw) return false;
-        if (key === "linkMode" && !["normal", "hide", "highlight"].includes(raw)) return false;
-        if (key === "platformMarker" && !["none", "stripe", "icon"].includes(raw)) return false;
-        if (key === "overlayBorderColor" && !/^#?[0-9a-f]{6}(?:[0-9a-f]{2})?$/i.test(raw)) return false;
-        if (key !== "overlayBorderColor" && key.endsWith("Color") && !/^#?[0-9a-f]{6}$/i.test(raw)) return false;
-        if (key === "overlayWidthMode" && !["parent", "content"].includes(raw)) return false;
-        if (key === "readableColorsMode" && !isReadableColorMode(raw)) return false;
+        if (key === "animation" && normalizeChatAnimationMode(raw) !== raw)
+          return false;
+        if (
+          key === "removalAnimation" &&
+          normalizeMessageRemovalMode(raw) !== raw
+        )
+          return false;
+        if (
+          key === "linkMode" &&
+          !["normal", "hide", "highlight"].includes(raw)
+        )
+          return false;
+        if (
+          key === "platformMarker" &&
+          !["none", "stripe", "icon"].includes(raw)
+        )
+          return false;
+        if (
+          key === "overlayBorderColor" &&
+          !/^#?[0-9a-f]{6}(?:[0-9a-f]{2})?$/i.test(raw)
+        )
+          return false;
+        if (
+          key !== "overlayBorderColor" &&
+          key.endsWith("Color") &&
+          !/^#?[0-9a-f]{6}$/i.test(raw)
+        )
+          return false;
+        if (key === "overlayWidthMode" && !["parent", "content"].includes(raw))
+          return false;
+        if (key === "readableColorsMode" && !isReadableColorMode(raw))
+          return false;
       }
     }
   }
-  for (const query of [BADGES_HIDDEN_PARAM.query, ...BADGES_HIDDEN_PARAM.aliases]) {
+  for (const query of [
+    BADGES_HIDDEN_PARAM.query,
+    ...BADGES_HIDDEN_PARAM.aliases,
+  ]) {
     for (const raw of params.getAll(query)) {
       if (!raw.trim()) return false;
       const tokens = raw.split(",").map((token) => token.trim().toLowerCase());
-      if (tokens.some((token) => !BADGE_PROVIDER_SETTINGS.some((provider) => provider.token === token))) {
+      if (
+        tokens.some(
+          (token) =>
+            !BADGE_PROVIDER_SETTINGS.some(
+              (provider) => provider.token === token,
+            ),
+        )
+      ) {
         return false;
       }
     }
   }
-  for (const query of [EVENT_COLORS_PARAM.query, ...EVENT_COLORS_PARAM.aliases]) {
-    if (params.getAll(query).some((raw) => parseEventColors(raw) === null)) return false;
+  for (const query of [
+    EVENT_COLORS_PARAM.query,
+    ...EVENT_COLORS_PARAM.aliases,
+  ]) {
+    if (params.getAll(query).some((raw) => parseEventColors(raw) === null))
+      return false;
   }
-  for (const query of [EVENT_OPACITY_PARAM.query, ...EVENT_OPACITY_PARAM.aliases]) {
+  for (const query of [
+    EVENT_OPACITY_PARAM.query,
+    ...EVENT_OPACITY_PARAM.aliases,
+  ]) {
     if (params.getAll(query).some((raw) => !/^\d+$/.test(raw))) return false;
   }
   for (const query of LEGACY_EVENT_COLOR_PARAMS.color) {
-    if (params.getAll(query).some((raw) => !/^#?[0-9a-f]{6}$/i.test(raw))) return false;
+    if (params.getAll(query).some((raw) => !/^#?[0-9a-f]{6}$/i.test(raw)))
+      return false;
   }
   for (const query of LEGACY_EVENT_COLOR_PARAMS.opacity) {
     if (params.getAll(query).some((raw) => !/^\d+$/.test(raw))) return false;
@@ -958,12 +1069,17 @@ export function parseChatConfigFromSearchParams(
     EVENT_COLORS_PARAM.query,
     ...EVENT_COLORS_PARAM.aliases,
   ]);
-  const parsedEventColors = eventColors === null ? null : parseEventColors(eventColors);
+  const parsedEventColors =
+    eventColors === null ? null : parseEventColors(eventColors);
   if (parsedEventColors) {
     Object.assign(cfg, parsedEventColors);
   } else if (eventColors === null) {
-    const legacyColor = getFirstParam(searchParams, [...LEGACY_EVENT_COLOR_PARAMS.color]);
-    const legacyOpacity = getFirstParam(searchParams, [...LEGACY_EVENT_COLOR_PARAMS.opacity]);
+    const legacyColor = getFirstParam(searchParams, [
+      ...LEGACY_EVENT_COLOR_PARAMS.color,
+    ]);
+    const legacyOpacity = getFirstParam(searchParams, [
+      ...LEGACY_EVENT_COLOR_PARAMS.opacity,
+    ]);
     if (legacyColor !== null || legacyOpacity !== null) {
       const color = normalizeEventColor(
         legacyColor ?? DEFAULT_EVENT_COLORS.eventColorDefault,
@@ -972,9 +1088,10 @@ export function parseChatConfigFromSearchParams(
       for (const field of EVENT_COLOR_FIELDS) {
         cfg[field] = color;
       }
-      cfg.eventColorOpacity = legacyOpacity === null
-        ? 22
-        : Math.min(Math.max(parseIntSafe(legacyOpacity) ?? 22, 0), 100);
+      cfg.eventColorOpacity =
+        legacyOpacity === null
+          ? 22
+          : Math.min(Math.max(parseIntSafe(legacyOpacity) ?? 22, 0), 100);
     }
   }
 
@@ -983,7 +1100,10 @@ export function parseChatConfigFromSearchParams(
     ...EVENT_OPACITY_PARAM.aliases,
   ]);
   if (eventOpacity !== null) {
-    cfg.eventColorOpacity = Math.min(Math.max(parseIntSafe(eventOpacity) ?? 22, 0), 100);
+    cfg.eventColorOpacity = Math.min(
+      Math.max(parseIntSafe(eventOpacity) ?? 22, 0),
+      100,
+    );
   }
 
   const botsDef = PARAMS.bots;
@@ -1025,7 +1145,9 @@ export function parseChatConfigFromSearchParams(
   ]);
 
   if (
-    (hasExplicitBotNamesParam || hasExplicitKickBotNamesParam || hasExplicitYouTubeBotNamesParam) &&
+    (hasExplicitBotNamesParam ||
+      hasExplicitKickBotNamesParam ||
+      hasExplicitYouTubeBotNamesParam) &&
     !hasExplicitBotsParam
   ) {
     cfg.bots = false;
@@ -1037,8 +1159,14 @@ export function parseChatConfigFromSearchParams(
     excluded: { query: string; aliases: readonly string[] },
     defaults: readonly string[],
   ): string | null => {
-    const addedRaw = getFirstParam(searchParams, [added.query, ...added.aliases]);
-    const excludedRaw = getFirstParam(searchParams, [excluded.query, ...excluded.aliases]);
+    const addedRaw = getFirstParam(searchParams, [
+      added.query,
+      ...added.aliases,
+    ]);
+    const excludedRaw = getFirstParam(searchParams, [
+      excluded.query,
+      ...excluded.aliases,
+    ]);
     if (addedRaw !== null || excludedRaw !== null) {
       return mergeBotNames(defaults, addedRaw ?? "", excludedRaw ?? "");
     }
@@ -1068,7 +1196,8 @@ export function parseChatConfigFromSearchParams(
     YOUTUBE_BOT_NAMES_EXCLUDED_PARAM,
     DEFAULT_YOUTUBE_BOT_NAMES,
   );
-  if (resolvedYouTubeBotNames !== null) cfg.youtubeBotNames = resolvedYouTubeBotNames;
+  if (resolvedYouTubeBotNames !== null)
+    cfg.youtubeBotNames = resolvedYouTubeBotNames;
 
   const animationDef = PARAMS.animation;
   const hasExplicitAnimationParam = animationDef
@@ -1079,7 +1208,8 @@ export function parseChatConfigFromSearchParams(
     : false;
   if (!hasExplicitAnimationParam) {
     const legacyAnimate = getFirstParam(searchParams, ["a", "animate"]);
-    const parsedLegacyAnimate = legacyAnimate === null ? null : parseBool(legacyAnimate);
+    const parsedLegacyAnimate =
+      legacyAnimate === null ? null : parseBool(legacyAnimate);
     if (parsedLegacyAnimate !== null) {
       cfg.animation = parsedLegacyAnimate ? "fade" : "none";
     }
@@ -1090,7 +1220,10 @@ export function parseChatConfigFromSearchParams(
   }
 
   // Legacy `hsb`/`hide_special_badges` hid every third-party badge provider.
-  const legacyHideSpecial = getFirstParam(searchParams, ["hsb", "hide_special_badges"]);
+  const legacyHideSpecial = getFirstParam(searchParams, [
+    "hsb",
+    "hide_special_badges",
+  ]);
   if (legacyHideSpecial !== null && parseBool(legacyHideSpecial) === true) {
     for (const field of THIRD_PARTY_BADGE_FIELDS) {
       (cfg as any)[field] = false;
@@ -1177,22 +1310,37 @@ export function chatConfigToSearchParams(cfg: ChatConfig): URLSearchParams {
     params.set(KICK_BOT_NAMES_ADDED_PARAM.query, kickBotDelta.added.join(","));
   }
   if (kickBotDelta.excluded.length > 0) {
-    params.set(KICK_BOT_NAMES_EXCLUDED_PARAM.query, kickBotDelta.excluded.join(","));
+    params.set(
+      KICK_BOT_NAMES_EXCLUDED_PARAM.query,
+      kickBotDelta.excluded.join(","),
+    );
   }
 
-  const youtubeBotDelta = botNamesDelta(cfg.youtubeBotNames, DEFAULT_YOUTUBE_BOT_NAMES);
+  const youtubeBotDelta = botNamesDelta(
+    cfg.youtubeBotNames,
+    DEFAULT_YOUTUBE_BOT_NAMES,
+  );
   if (youtubeBotDelta.added.length > 0) {
-    params.set(YOUTUBE_BOT_NAMES_ADDED_PARAM.query, youtubeBotDelta.added.join(","));
+    params.set(
+      YOUTUBE_BOT_NAMES_ADDED_PARAM.query,
+      youtubeBotDelta.added.join(","),
+    );
   }
   if (youtubeBotDelta.excluded.length > 0) {
-    params.set(YOUTUBE_BOT_NAMES_EXCLUDED_PARAM.query, youtubeBotDelta.excluded.join(","));
+    params.set(
+      YOUTUBE_BOT_NAMES_EXCLUDED_PARAM.query,
+      youtubeBotDelta.excluded.join(","),
+    );
   }
 
   if (cfg.highlightTwitchEvents) {
     const eventColors = serializeEventColors(cfg);
     if (eventColors !== null) params.set(EVENT_COLORS_PARAM.query, eventColors);
     if (cfg.eventColorOpacity !== DEFAULT_CHAT_CONFIG.eventColorOpacity) {
-      params.set(EVENT_OPACITY_PARAM.query, String(Math.min(Math.max(cfg.eventColorOpacity, 0), 100)));
+      params.set(
+        EVENT_OPACITY_PARAM.query,
+        String(Math.min(Math.max(cfg.eventColorOpacity, 0), 100)),
+      );
     }
   }
 
@@ -1202,6 +1350,9 @@ export function chatConfigToSearchParams(cfg: ChatConfig): URLSearchParams {
 export function hasMultipleChatSources(
   config: Pick<ChatConfig, "channel" | "youtubeChannel" | "kickChannel">,
 ): boolean {
-  return [config.channel, config.youtubeChannel, config.kickChannel]
-    .filter((channel) => Boolean(channel.trim())).length > 1;
+  return (
+    [config.channel, config.youtubeChannel, config.kickChannel].filter(
+      (channel) => Boolean(channel.trim()),
+    ).length > 1
+  );
 }

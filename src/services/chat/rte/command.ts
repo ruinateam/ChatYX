@@ -1,7 +1,11 @@
 import { resolveRussianTtsVoice } from "./voices";
 
 export type RteTtsCommand =
-  | { readonly kind: "speak"; readonly text: string; readonly voice: string | null }
+  | {
+      readonly kind: "speak";
+      readonly text: string;
+      readonly voice: string | null;
+    }
   | { readonly kind: "skip" }
   | { readonly kind: "stop" }
   | { readonly kind: "clear" }

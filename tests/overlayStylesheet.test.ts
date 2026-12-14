@@ -5,11 +5,22 @@ import {
   OVERLAY_ATTRIBUTES,
   OVERLAY_STYLE_PROPERTIES,
 } from "../src/styles/chatStyles";
-import { createChromeStyle, createContainerStyle } from "../src/features/chat-overlay";
+import {
+  createChromeStyle,
+  createContainerStyle,
+} from "../src/features/chat-overlay";
 
 const chatCss = (
   await Bun.file(new URL("../src/styles/chat.css", import.meta.url)).text()
 ).replace(/\r\n/g, "\n");
+const cssWithoutComments = chatCss.replace(/\/\*[\s\S]*?\*\//g, "");
+const compact = (value: string) =>
+  value
+    .replace(/\s+/g, " ")
+    .replace(/\(\s+/g, "(")
+    .replace(/\s+\)/g, ")")
+    .trim();
+const compactChatCss = compact(cssWithoutComments);
 
 test("the property list covers exactly what the variables function publishes", () => {
   // A maximal config, so the conditional shadow and stroke properties are present
@@ -22,9 +33,9 @@ test("the property list covers exactly what the variables function publishes", (
   const known = new Set<string>(OVERLAY_STYLE_PROPERTIES);
 
   expect(Object.keys(variables).filter((name) => !known.has(name))).toEqual([]);
-  expect([...OVERLAY_STYLE_PROPERTIES].filter((name) => !(name in variables))).toEqual(
-    [],
-  );
+  expect(
+    [...OVERLAY_STYLE_PROPERTIES].filter((name) => !(name in variables)),
+  ).toEqual([]);
 });
 
 test("every published property is consumed by the stylesheet", () => {
@@ -58,8 +69,12 @@ test("the stylesheet no longer depends on generated style elements", () => {
 });
 
 test("prediction bars reserve space above the message container", () => {
-  expect(chatCss).toContain("#chat_surface.has-prediction {\n  --chat-prediction-meta-height: 22px;");
-  expect(chatCss).toContain("var(--chat-prediction-meta-height) + var(--chat-prediction-gap)");
+  expect(chatCss).toContain(
+    "#chat_surface.has-prediction {\n  --chat-prediction-meta-height: 22px;",
+  );
+  expect(chatCss).toContain(
+    "var(--chat-prediction-meta-height) + var(--chat-prediction-gap)",
+  );
   expect(chatCss).toContain(
     "#chat_surface.has-prediction > #chat_chrome {\n  padding-top: var(--chat-prediction-reserved-height);\n}",
   );
@@ -84,14 +99,16 @@ test("the prediction slot belongs to the fixed surface, not the growing message 
 });
 
 test("event labels and icons keep the opaque event color", () => {
-  expect(chatCss).toContain(".chat-event-fact {\n  min-inline-size: 0;\n  color: var(--chat-event-color, #9146ff);");
+  expect(chatCss).toContain(
+    ".chat-event-fact {\n  min-inline-size: 0;\n  color: var(--chat-event-color, #9146ff);",
+  );
   expect(chatCss).toContain(".chat-event-icon {\n  inline-size: 0.78em;");
   expect(chatCss).toContain("fill: var(--chat-event-color, #9146ff);");
 });
 
 test("horizontal event rows do not shrink into vertical columns", () => {
-  expect(chatCss).toContain(
-    "#chat_container.layout-horizontal .chat_line.chat-event:not(.gigantified-emote) {\n  flex: 0 0 auto;",
+  expect(compactChatCss).toContain(
+    "#chat_container.layout-horizontal .chat_line.chat-event:not(.gigantified-emote) { flex: 0 0 auto;",
   );
 });
 
@@ -116,7 +133,9 @@ test("combined platform and event rails use square corners without changing othe
     /\.chat_line\.chat-event-highlight:not\(\.gigantified-emote\) \{([^}]+)\}/,
   )?.[1];
   expect(highlight).toContain("border-radius: var(--chat-event-radius);");
-  expect(chatCss).toContain("box-shadow: inset 2px 0 var(--chat-platform-marker);");
+  expect(chatCss).toContain(
+    "box-shadow: inset 2px 0 var(--chat-platform-marker);",
+  );
 });
 
 test("horizontal chat aligns the message baseline rather than row bottoms", () => {
@@ -151,8 +170,12 @@ test("media rows fit the surface height without consuming the prediction lane", 
     /:is\(\.gigantified-emote, \.gif-message\) \{([^}]+)\}/,
   )?.[1];
   expect(mediaRule).toContain("grid-template-rows: auto minmax(0, 1fr);");
-  expect(mediaRule).toContain("100cqb - var(--chat-prediction-reserved-height, 0px)");
-  expect(chatCss).toContain("padding-top: var(--chat-prediction-reserved-height);");
+  expect(mediaRule).toContain(
+    "100cqb - var(--chat-prediction-reserved-height, 0px)",
+  );
+  expect(chatCss).toContain(
+    "padding-top: var(--chat-prediction-reserved-height);",
+  );
 });
 
 test("media headers stay on one bounded line instead of overlapping the next item", () => {
@@ -182,7 +205,9 @@ test("giant images and modifier layers can shrink within their media track", () 
   expect(imageRule).toContain("block-size: 100% !important;");
   expect(imageRule).toContain("max-block-size: 100% !important;");
   expect(imageRule).toContain("object-fit: contain;");
-  expect(chatCss).toContain(".gigantified-emote-line .emote-animation-layer {\n  display: grid;\n  min-block-size: 0;");
+  expect(chatCss).toContain(
+    ".gigantified-emote-line .emote-animation-layer {\n  display: grid;\n  min-block-size: 0;",
+  );
 });
 
 test("media does not add a second line break after its existing author track", () => {
@@ -192,50 +217,59 @@ test("media does not add a second line break after its existing author track", (
 });
 
 test("horizontal giants put their author and media in one bottom-aligned row", () => {
-  const rule = chatCss.match(
-    /#chat_container\.layout-horizontal \.gigantified-emote \{([^}]+)\}/,
-  )?.[1];
+  const rule = compact(
+    chatCss.match(
+      /#chat_container\.layout-horizontal \.gigantified-emote \{([^}]+)\}/,
+    )?.[1] ?? "",
+  );
   expect(rule).toContain("grid-template-columns:");
-  expect(rule).toContain("minmax(0, max-content) minmax(0, var(--chat-horizontal-giant-size))");
+  expect(rule).toContain(
+    "minmax(0, max-content) minmax(0, var(--chat-horizontal-giant-size))",
+  );
   expect(rule).toContain("grid-template-rows: minmax(0, 1fr);");
   expect(rule).toContain("align-items: end;");
   expect(rule).toContain("align-self: flex-end;");
   expect(rule).toContain("inline-size: fit-content;");
   expect(rule).toContain("var(--chat-gigantified-emote-max-size)");
-  expect(rule).toContain("100cqb - var(--chat-prediction-reserved-height, 0px)");
-  expect(chatCss).toContain(
-    "grid-row: 1 / -1;\n  inline-size: var(--chat-horizontal-giant-size);\n  block-size: auto;\n  aspect-ratio: 1;",
+  expect(rule).toContain(
+    "100cqb - var(--chat-prediction-reserved-height, 0px)",
   );
-  expect(chatCss).toContain(
-    "#chat_container.layout-horizontal .gigantified-emote-line img.gigantified {\n  object-position: center bottom;\n}",
+  expect(compactChatCss).toContain(
+    "grid-row: 1 / -1; inline-size: var(--chat-horizontal-giant-size); block-size: auto; aspect-ratio: 1;",
   );
-  expect(chatCss).toContain(
-    "#chat_container.layout-horizontal .gigantified-emote-line .emote-modified {\n  margin: 0;\n}",
+  expect(compactChatCss).toContain(
+    "#chat_container.layout-horizontal .gigantified-emote-line img.gigantified { object-position: center bottom; }",
+  );
+  expect(compactChatCss).toContain(
+    "#chat_container.layout-horizontal .gigantified-emote-line .emote-modified { margin: 0; }",
   );
 });
 
 test("horizontal giant replies stay above the author, not in the media column", () => {
-  expect(chatCss).toContain(
-    "#chat_container.layout-horizontal .gigantified-emote:has(> .reply_line) {\n  grid-template-rows: minmax(0, 1fr) minmax(0, auto);\n}",
+  expect(compactChatCss).toContain(
+    "#chat_container.layout-horizontal .gigantified-emote:has(> .reply_line) { grid-template-rows: minmax(0, 1fr) minmax(0, auto); }",
   );
-  expect(chatCss).toContain(
-    "#chat_container.layout-horizontal .gigantified-emote > .reply_line {\n  grid-column: 1;\n  grid-row: 1;\n  align-self: end;\n  min-block-size: 0;\n  max-block-size: 100%;\n}",
+  expect(compactChatCss).toContain(
+    "#chat_container.layout-horizontal .gigantified-emote > .reply_line { grid-column: 1; grid-row: 1; align-self: end; min-block-size: 0; max-block-size: 100%; }",
   );
-  expect(chatCss).toContain(
-    "#chat_container.layout-horizontal .gigantified-emote > .gigantified-emote-header {\n  grid-column: 1;\n  grid-row: -2;\n  min-block-size: 0;\n  max-block-size: 100%;\n}",
+  expect(compactChatCss).toContain(
+    "#chat_container.layout-horizontal .gigantified-emote > .gigantified-emote-header { grid-column: 1; grid-row: -2; min-block-size: 0; max-block-size: 100%; }",
   );
-  expect(chatCss).toContain(
-    "#chat_container.layout-horizontal .gigantified-emote > .message {\n  grid-column: 2;\n  grid-row: 1 / -1;",
+  expect(compactChatCss).toContain(
+    "#chat_container.layout-horizontal .gigantified-emote > .message { grid-column: 2; grid-row: 1 / -1;",
   );
 });
 
 test("horizontal giant author and reply tracks can shrink in short browser sources", () => {
   for (const selector of [".gigantified-emote-header", ".reply_line"]) {
-    const start = chatCss.indexOf(
+    const start = compactChatCss.indexOf(
       `#chat_container.layout-horizontal .gigantified-emote > ${selector} {`,
     );
     expect(start).toBeGreaterThan(0);
-    const rule = chatCss.slice(start, chatCss.indexOf("}", start));
+    const rule = compactChatCss.slice(
+      start,
+      compactChatCss.indexOf("}", start),
+    );
     expect(rule).toContain("min-block-size: 0;");
     expect(rule).toContain("max-block-size: 100%;");
   }

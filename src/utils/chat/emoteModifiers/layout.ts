@@ -19,7 +19,10 @@ export function computeRotatedLayout(size: EmoteSizeBox): WideLayout {
 }
 
 /** Plain wide stretches ×4; rotate+wide only fits the rotated box (no stretch). */
-export function computeWideLayout(size: EmoteSizeBox, rotated: boolean): WideLayout {
+export function computeWideLayout(
+  size: EmoteSizeBox,
+  rotated: boolean,
+): WideLayout {
   if (rotated) {
     return computeRotatedLayout(size);
   }
@@ -73,7 +76,8 @@ export function scaleNaturalSize(
   maxHeight: number,
 ): EmoteSizeBox | undefined {
   if (!naturalWidth || !naturalHeight) return undefined;
-  if (!Number.isFinite(maxWidth) || !Number.isFinite(maxHeight)) return undefined;
+  if (!Number.isFinite(maxWidth) || !Number.isFinite(maxHeight))
+    return undefined;
 
   const scale = Math.min(1, maxWidth / naturalWidth, maxHeight / naturalHeight);
   return {

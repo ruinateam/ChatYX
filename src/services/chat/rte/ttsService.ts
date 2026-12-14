@@ -172,9 +172,10 @@ export class RteTtsService {
       response = await this.fetchSpeech(active);
     } catch (error) {
       if (this.active !== active) return;
-      const code = error instanceof DOMException && error.name === "AbortError"
-        ? null
-        : "fetch_failed";
+      const code =
+        error instanceof DOMException && error.name === "AbortError"
+          ? null
+          : "fetch_failed";
       this.finishWithError(active, code);
       return;
     }
@@ -291,7 +292,12 @@ export class RteTtsService {
     response: Response,
   ): Promise<string | null> {
     if (active.request.provider === "azure") {
-      if (!response.headers.get("content-type")?.toLowerCase().startsWith("audio/mpeg")) {
+      if (
+        !response.headers
+          .get("content-type")
+          ?.toLowerCase()
+          .startsWith("audio/mpeg")
+      ) {
         this.finishWithError(active, "invalid_audio");
         return null;
       }
@@ -315,7 +321,11 @@ export class RteTtsService {
 }
 
 function getChatIsSpeakUrl(payload: unknown): string | null {
-  if (!isRecord(payload) || payload.success !== true || typeof payload.speak_url !== "string") {
+  if (
+    !isRecord(payload) ||
+    payload.success !== true ||
+    typeof payload.speak_url !== "string"
+  ) {
     return null;
   }
   try {
@@ -325,4 +335,3 @@ function getChatIsSpeakUrl(payload: unknown): string | null {
     return null;
   }
 }
-

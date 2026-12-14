@@ -6,7 +6,12 @@ import { KickSourceWorker } from "./sources/kick";
 import { YouTubeSourceWorker } from "./sources/youtube";
 import { getYouTubeProxyUrl, resolveLiveVideoIds } from "./youtube";
 import { searchKickChannels } from "./kickSearch";
-import { resolveWebSocketRoute, sourceKey, type SourceRoute, type WebSocketRoute } from "./routes";
+import {
+  resolveWebSocketRoute,
+  sourceKey,
+  type SourceRoute,
+  type WebSocketRoute,
+} from "./routes";
 import {
   hasForwardedHeaders,
   resolveBridgeLimits,
@@ -32,8 +37,14 @@ const sourceRegistry = new SourceRegistry({
   maxClientsPerSource: limits.maxClientsPerSource,
 });
 
-const legacySessions = new WeakMap<ServerWebSocket<WebSocketData>, LiveChatSession[]>();
-const sourceUnsubscribers = new WeakMap<ServerWebSocket<WebSocketData>, () => void>();
+const legacySessions = new WeakMap<
+  ServerWebSocket<WebSocketData>,
+  LiveChatSession[]
+>();
+const sourceUnsubscribers = new WeakMap<
+  ServerWebSocket<WebSocketData>,
+  () => void
+>();
 
 /** Sources are receive-only, so clients have no reason to send more than this. */
 const MAX_PAYLOAD_BYTES = 4 * 1024;
@@ -52,7 +63,11 @@ function responseHeaders(
   };
 }
 
-function jsonResponse(payload: unknown, status = 200, origin: string | null = null) {
+function jsonResponse(
+  payload: unknown,
+  status = 200,
+  origin: string | null = null,
+) {
   return Response.json(payload, { status, headers: responseHeaders(origin) });
 }
 
@@ -77,9 +92,10 @@ function send(ws: ServerWebSocket<WebSocketData>, event: unknown) {
 
 async function openLegacyYouTubeChat(ws: ServerWebSocket<WebSocketData>) {
   if (ws.data.kind !== "legacy") return;
-  const videoIds = ws.data.mode === "channel"
-    ? await resolveLiveVideoIds(ws.data.id)
-    : [ws.data.id];
+  const videoIds =
+    ws.data.mode === "channel"
+      ? await resolveLiveVideoIds(ws.data.id)
+      : [ws.data.id];
   // The socket may already be gone: the lookup above can take a while.
   if (ws.data.abort.signal.aborted) return;
 
@@ -123,9 +139,10 @@ async function openSource(ws: ServerWebSocket<WebSocketData>) {
   try {
     unsubscribe = await sourceRegistry.subscribe(
       sourceKey(route),
-      () => route.platform === "youtube"
-        ? new YouTubeSourceWorker(route.mode, route.id)
-        : new KickSourceWorker(route.id),
+      () =>
+        route.platform === "youtube"
+          ? new YouTubeSourceWorker(route.mode, route.id)
+          : new KickSourceWorker(route.id),
       (event) => send(ws, event),
       { signal: ws.data.abort.signal },
     );
@@ -133,7 +150,8 @@ async function openSource(ws: ServerWebSocket<WebSocketData>) {
     // The socket was closed while the source was starting; the registry has
     // already released it, so there is nobody left to report to.
     if (error instanceof DOMException && error.name === "AbortError") return;
-    const reason = error instanceof Error ? error.message : "Source is unavailable";
+    const reason =
+      error instanceof Error ? error.message : "Source is unavailable";
     send(ws, {
       type: "status",
       platform: sourcePlatform(route),
@@ -193,7 +211,8 @@ const server = Bun.serve<WebSocketData>({
     const url = new URL(request.url);
     const origin = request.headers.get("origin");
     const originDecision = guard.checkOrigin(origin);
-    if (!originDecision.allowed) return rejectionResponse(originDecision, origin);
+    if (!originDecision.allowed)
+      return rejectionResponse(originDecision, origin);
 
     if (url.pathname === "/health") {
       return jsonResponse(
@@ -215,12 +234,18 @@ const server = Bun.serve<WebSocketData>({
       const searchDecision = guard.checkSearch(
         resolveClientIp(request.headers, clientAddress, limits.trustProxy),
       );
-      if (!searchDecision.allowed) return rejectionResponse(searchDecision, origin);
+      if (!searchDecision.allowed)
+        return rejectionResponse(searchDecision, origin);
       return searchKickChannels(url.searchParams.get("query") || "")
         .then((channels) => jsonResponse({ channels }, 200, origin))
         .catch(() =>
           jsonResponse(
-            { error: { code: "KICK_SEARCH_UNAVAILABLE", message: "Kick search is unavailable" } },
+            {
+              error: {
+                code: "KICK_SEARCH_UNAVAILABLE",
+                message: "Kick search is unavailable",
+              },
+            },
             502,
             origin,
           ),
@@ -236,7 +261,8 @@ const server = Bun.serve<WebSocketData>({
           {
             error: {
               code: "INVALID_SOURCE_ID",
-              message: "Channel identifier is malformed or longer than the bridge accepts",
+              message:
+                "Channel identifier is malformed or longer than the bridge accepts",
             },
           },
           400,
@@ -260,14 +286,23 @@ const server = Bun.serve<WebSocketData>({
     const { route } = resolved;
     const socketAddress = serverInstance.requestIP(request)?.address;
     noteIgnoredProxyHeaders(request, socketAddress);
-    const ip = resolveClientIp(request.headers, socketAddress, limits.trustProxy);
+    const ip = resolveClientIp(
+      request.headers,
+      socketAddress,
+      limits.trustProxy,
+    );
     const upgradeDecision = guard.checkUpgrade(ip);
-    if (!upgradeDecision.allowed) return rejectionResponse(upgradeDecision, origin);
+    if (!upgradeDecision.allowed)
+      return rejectionResponse(upgradeDecision, origin);
 
     const decision = guard.admit(ip, admissionFor(route));
     if (!decision.allowed) return rejectionResponse(decision, origin);
 
-    if (serverInstance.upgrade(request, { data: { ...route, clientIp: ip, abort: new AbortController() } })) {
+    if (
+      serverInstance.upgrade(request, {
+        data: { ...route, clientIp: ip, abort: new AbortController() },
+      })
+    ) {
       return undefined;
     }
     guard.release(ip, route.kind);
@@ -282,13 +317,25 @@ const server = Bun.serve<WebSocketData>({
     backpressureLimit: BACKPRESSURE_LIMIT_BYTES,
     closeOnBackpressureLimit: true,
     open(ws) {
-      const operation = ws.data.kind === "legacy" ? openLegacyYouTubeChat(ws) : openSource(ws);
+      const operation =
+        ws.data.kind === "legacy" ? openLegacyYouTubeChat(ws) : openSource(ws);
       void operation.catch((error) => {
-        const reason = error instanceof Error ? error.message : "Internal error";
-        const platform = ws.data.kind === "source" ? sourcePlatform(ws.data.route) : "youtube";
-        console.error(`[chat-sources] Failed to open ${platform} source`, error);
+        const reason =
+          error instanceof Error ? error.message : "Internal error";
+        const platform =
+          ws.data.kind === "source" ? sourcePlatform(ws.data.route) : "youtube";
+        console.error(
+          `[chat-sources] Failed to open ${platform} source`,
+          error,
+        );
         if (ws.data.kind === "source") {
-          send(ws, { type: "status", platform, state: "error", error: reason, retryable: true });
+          send(ws, {
+            type: "status",
+            platform,
+            state: "error",
+            error: reason,
+            retryable: true,
+          });
         }
         ws.close(1011, reason);
       });
@@ -308,8 +355,12 @@ const server = Bun.serve<WebSocketData>({
 
 setInterval(() => guard.prune(), RATE_LIMIT_PRUNE_MS);
 
-console.log(`[chat-sources] listening on ws://${server.hostname}:${server.port}`);
-console.log(`[chat-sources] youtube proxy: ${getYouTubeProxyUrl() || "disabled"}`);
+console.log(
+  `[chat-sources] listening on ws://${server.hostname}:${server.port}`,
+);
+console.log(
+  `[chat-sources] youtube proxy: ${getYouTubeProxyUrl() || "disabled"}`,
+);
 console.log(
   `[chat-sources] limits: ${JSON.stringify({
     connectionsPerIp: limits.maxConnectionsPerIp,
@@ -321,6 +372,7 @@ console.log(
     channelNameLength: limits.maxChannelNameLength,
     idleTimeoutSeconds: limits.idleTimeoutSeconds,
     trustProxy: limits.trustProxy,
-    allowedOrigins: limits.allowedOrigins.length > 0 ? limits.allowedOrigins : "*",
+    allowedOrigins:
+      limits.allowedOrigins.length > 0 ? limits.allowedOrigins : "*",
   })}`,
 );

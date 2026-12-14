@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { DEFAULT_CHAT_CONFIG, type ChatConfig } from "../src/config/chatUrlParams";
+import {
+  DEFAULT_CHAT_CONFIG,
+  type ChatConfig,
+} from "../src/config/chatUrlParams";
 import {
   ChatOverlayApplication,
   type ChatOverlayApplicationDependencies,
@@ -14,7 +17,10 @@ function deferred<T>() {
   return { promise, resolve };
 }
 
-const initialConfig: ChatConfig = { ...DEFAULT_CHAT_CONFIG, channel: "streamer" };
+const initialConfig: ChatConfig = {
+  ...DEFAULT_CHAT_CONFIG,
+  channel: "streamer",
+};
 
 function createHooks(): ChatOverlayApplicationHooks {
   return {
@@ -53,7 +59,9 @@ function createHarness(initialize?: () => Promise<void>) {
       };
     },
     createPreviewRuntime: () => {
-      throw new Error("the preview runtime should not be built for a live application");
+      throw new Error(
+        "the preview runtime should not be built for a live application",
+      );
     },
     createPredictionsRuntime: () => {
       calls.push("predictions.create");
@@ -83,14 +91,17 @@ const originalWindow = (globalThis as { window?: unknown }).window;
 function installWindowShim() {
   const listeners = new Set<unknown>();
   (globalThis as unknown as { window: unknown }).window = {
-    addEventListener: (_type: string, listener: unknown) => listeners.add(listener),
-    removeEventListener: (_type: string, listener: unknown) => listeners.delete(listener),
+    addEventListener: (_type: string, listener: unknown) =>
+      listeners.add(listener),
+    removeEventListener: (_type: string, listener: unknown) =>
+      listeners.delete(listener),
   };
   return listeners;
 }
 
 afterEach(() => {
-  if (originalWindow === undefined) delete (globalThis as { window?: unknown }).window;
+  if (originalWindow === undefined)
+    delete (globalThis as { window?: unknown }).window;
   else (globalThis as unknown as { window: unknown }).window = originalWindow;
 });
 
@@ -99,16 +110,32 @@ describe("chat overlay application lifecycle", () => {
     installWindowShim();
     const calls: string[] = [];
     const application = new ChatOverlayApplication(
-      { channel: "streamer", initialConfig, mode: "preview", previewDemoKind: "pasta" },
+      {
+        channel: "streamer",
+        initialConfig,
+        mode: "preview",
+        previewDemoKind: "pasta",
+      },
       createHooks(),
       {
-        createLiveRuntime: () => { throw new Error("unexpected live runtime"); },
+        createLiveRuntime: () => {
+          throw new Error("unexpected live runtime");
+        },
         createPreviewRuntime: () => ({
-          initialize: async () => {}, updateConfig: () => {}, destroy: () => {},
-          debugDisconnect: () => { calls.push("disconnect"); },
-          debugReconnect: () => { calls.push("reconnect"); },
+          initialize: async () => {},
+          updateConfig: () => {},
+          destroy: () => {},
+          debugDisconnect: () => {
+            calls.push("disconnect");
+          },
+          debugReconnect: () => {
+            calls.push("reconnect");
+          },
         }),
-        createPredictionsRuntime: () => ({ update: () => {}, destroy: () => {} }),
+        createPredictionsRuntime: () => ({
+          update: () => {},
+          destroy: () => {},
+        }),
       },
     );
     application.debugDisconnect();
@@ -129,8 +156,12 @@ describe("chat overlay application lifecycle", () => {
     application.destroy();
     application.debugDisconnect();
     application.debugReconnect();
-    expect(calls.filter((call) => call === "runtime.debugDisconnect")).toHaveLength(1);
-    expect(calls.filter((call) => call === "runtime.debugReconnect")).toHaveLength(1);
+    expect(
+      calls.filter((call) => call === "runtime.debugDisconnect"),
+    ).toHaveLength(1);
+    expect(
+      calls.filter((call) => call === "runtime.debugReconnect"),
+    ).toHaveLength(1);
   });
 
   test("destroy before start releases the runtimes the constructor built", () => {
@@ -157,7 +188,9 @@ describe("chat overlay application lifecycle", () => {
     application.destroy();
 
     expect(calls.filter((call) => call === "runtime.destroy")).toHaveLength(1);
-    expect(calls.filter((call) => call === "predictions.destroy")).toHaveLength(1);
+    expect(calls.filter((call) => call === "predictions.destroy")).toHaveLength(
+      1,
+    );
   });
 
   test("start initializes once and detaches its message listener on destroy", async () => {
@@ -167,7 +200,9 @@ describe("chat overlay application lifecycle", () => {
     await application.start();
     await application.start();
 
-    expect(calls.filter((call) => call === "runtime.initialize")).toHaveLength(1);
+    expect(calls.filter((call) => call === "runtime.initialize")).toHaveLength(
+      1,
+    );
     expect(listeners.size).toBe(1);
 
     application.destroy();
@@ -181,7 +216,9 @@ describe("chat overlay application lifecycle", () => {
     application.destroy();
     await application.start();
 
-    expect(calls.filter((call) => call === "runtime.initialize")).toHaveLength(0);
+    expect(calls.filter((call) => call === "runtime.initialize")).toHaveLength(
+      0,
+    );
     expect(calls.filter((call) => call === "runtime.destroy")).toHaveLength(1);
   });
 
@@ -201,6 +238,8 @@ describe("chat overlay application lifecycle", () => {
     // resolved initialization did not re-attach the listener or restart it.
     expect(calls.filter((call) => call === "runtime.destroy")).toHaveLength(1);
     expect(listeners.size).toBe(0);
-    expect(calls.filter((call) => call === "runtime.initialize")).toHaveLength(1);
+    expect(calls.filter((call) => call === "runtime.initialize")).toHaveLength(
+      1,
+    );
   });
 });

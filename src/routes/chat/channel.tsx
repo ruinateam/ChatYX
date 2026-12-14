@@ -73,17 +73,20 @@ export default function ChatOverlay() {
   const [isConnected, setIsConnected] = createSignal(false);
   const [wasConnected, setWasConnected] = createSignal(false);
   const [debugDisconnected, setDebugDisconnected] = createSignal(false);
-  const [chatService, setChatService] = createSignal<ChatPresentationService | null>(null);
+  const [chatService, setChatService] =
+    createSignal<ChatPresentationService | null>(null);
   const [animationDurationMs, setAnimationDurationMs] = createSignal(
     DEFAULT_ANIMATION_OPTIONS.duration,
   );
   const [loadingProgress, setLoadingProgress] = createSignal(0);
-  const [loadingStatus, setLoadingStatus] = createSignal("Подготавливаем чат...");
-  const [isLoading, setIsLoading] = createSignal(true);
-  const [commandStatus, setCommandStatus] = createSignal<ChatCommandStatus | null>(null);
-  const [prediction, setPrediction] = createSignal<TwitchPredictionEvent | null>(
-    null,
+  const [loadingStatus, setLoadingStatus] = createSignal(
+    "Подготавливаем чат...",
   );
+  const [isLoading, setIsLoading] = createSignal(true);
+  const [commandStatus, setCommandStatus] =
+    createSignal<ChatCommandStatus | null>(null);
+  const [prediction, setPrediction] =
+    createSignal<TwitchPredictionEvent | null>(null);
   const [predictionNow, setPredictionNow] = createSignal(Date.now());
   const previewDemoKind = parsePreviewDemoKind(urlParams.get("demo"));
 
@@ -109,7 +112,8 @@ export default function ChatOverlay() {
           },
           onMessagesChange: (updater) => setMessages(updater),
           onAnimationDurationChange: setAnimationDurationMs,
-          onChannelResolved: ({ displayName }) => setChannelDisplayName(displayName),
+          onChannelResolved: ({ displayName }) =>
+            setChannelDisplayName(displayName),
           onPredictionChange: setPrediction,
           onPredictionTimeChange: setPredictionNow,
           onLoadingComplete: () => setIsLoading(false),
@@ -122,7 +126,9 @@ export default function ChatOverlay() {
     if (isPreview) return "ChatYX • Preview";
     return `ChatYX • ${channelDisplayName() || channel || initialConfig.youtubeChannel || initialConfig.kickChannel}`;
   });
-  const chatVisible = createMemo(() => !isLoading() || loadingProgress() >= 100);
+  const chatVisible = createMemo(
+    () => !isLoading() || loadingProgress() >= 100,
+  );
   const connectionInterruptedRaw = createMemo(
     () => debugDisconnected() || (wasConnected() && !isConnected()),
   );
@@ -148,13 +154,15 @@ export default function ChatOverlay() {
   });
 
   const showPredictionsBar = createMemo(
-    () => Boolean((config() ?? runtimeConfig).showPredictions) && Boolean(channel),
+    () =>
+      Boolean((config() ?? runtimeConfig).showPredictions) && Boolean(channel),
   );
   const hasPredictionBar = createMemo(
-    () => shouldShowPrediction(
-      prediction(),
-      (config() ?? runtimeConfig).showPredictionsOnlyWhileActive,
-    ) && showPredictionsBar(),
+    () =>
+      shouldShowPrediction(
+        prediction(),
+        (config() ?? runtimeConfig).showPredictionsOnlyWhileActive,
+      ) && showPredictionsBar(),
   );
   const removeMessageById = (messageId: string) => {
     setMessages((current) =>
@@ -163,12 +171,16 @@ export default function ChatOverlay() {
   };
 
   const overlayRootStyle = createMemo(() =>
-    createOverlayRootStyle(chatVisible(), config()?.overlayWidthMode ?? "parent"),
+    createOverlayRootStyle(
+      chatVisible(),
+      config()?.overlayWidthMode ?? "parent",
+    ),
   );
 
   const surfaceStyle = createMemo(() => {
     const cfg = config() ?? runtimeConfig;
-    const fadeDurationMs = chatService()?.getConfig().fade.fadeOutDuration ?? 1000;
+    const fadeDurationMs =
+      chatService()?.getConfig().fade.fadeOutDuration ?? 1000;
     const widthMode = cfg.overlayWidthMode;
     return createSurfaceStyle(cfg, fadeDurationMs, widthMode);
   });
@@ -270,10 +282,7 @@ export default function ChatOverlay() {
                   />
                 </div>
               </Show>
-              <div
-                id="chat_chrome"
-                style={chromeStyle}
-              >
+              <div id="chat_chrome" style={chromeStyle}>
                 <div
                   id="chat_container"
                   data-connected={isConnected() ? "true" : "false"}
@@ -310,8 +319,12 @@ export default function ChatOverlay() {
       <Show when={isDebug}>
         <PerfMonitor
           isConnected={isConnected()}
-          onDisconnect={application ? () => window.chatyxDebug?.disconnect() : undefined}
-          onReconnect={application ? () => window.chatyxDebug?.reconnect() : undefined}
+          onDisconnect={
+            application ? () => window.chatyxDebug?.disconnect() : undefined
+          }
+          onReconnect={
+            application ? () => window.chatyxDebug?.reconnect() : undefined
+          }
           connectionControlsReady={!isLoading() && Boolean(chatService())}
           debugDisconnected={debugDisconnected()}
         />

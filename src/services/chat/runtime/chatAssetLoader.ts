@@ -93,18 +93,26 @@ export class ChatAssetLoader {
             )
         : undefined,
       channelId
-        ? sevenTVCosmeticsService.loadCosmetics(channelId).catch((error) =>
-            log.error(LOG_CATEGORIES.PAINTS, "Failed to load cosmetics", error),
-          )
+        ? sevenTVCosmeticsService
+            .loadCosmetics(channelId)
+            .catch((error) =>
+              log.error(
+                LOG_CATEGORIES.PAINTS,
+                "Failed to load cosmetics",
+                error,
+              ),
+            )
         : undefined,
       includeChannelRoles
-        ? channelRolesService.loadChannelRoles(this.channel).catch((error) =>
-            log.error(
-              LOG_CATEGORIES.INTEGRATION,
-              "Failed to load channel roles",
-              error,
-            ),
-          )
+        ? channelRolesService
+            .loadChannelRoles(this.channel)
+            .catch((error) =>
+              log.error(
+                LOG_CATEGORIES.INTEGRATION,
+                "Failed to load channel roles",
+                error,
+              ),
+            )
         : undefined,
     ]);
   }

@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { DEFAULT_CHAT_CONFIG, type ChatConfig } from "../src/config/chatUrlParams";
+import {
+  DEFAULT_CHAT_CONFIG,
+  type ChatConfig,
+} from "../src/config/chatUrlParams";
 import { RteRuntimeController } from "../src/services/chat/rte/runtimeController";
 import type {
   RteTtsConfig,
@@ -92,7 +95,7 @@ describe("RTE runtime controller", () => {
 
     controller.updateConfig(
       config({
-      ttsVoice: "Dmitry",
+        ttsVoice: "Dmitry",
         ttsVolume: 0.25,
         ttsMaxLength: 250,
       }),
@@ -102,7 +105,7 @@ describe("RTE runtime controller", () => {
       {
         azureEnabled: true,
         chatisEnabled: false,
-      azureVoice: "Dmitry",
+        azureVoice: "Dmitry",
         chatisVoice: "Maxim",
         volume: 0.25,
         maxLength: 250,
@@ -159,7 +162,9 @@ describe("RTE runtime controller", () => {
     const source = message();
 
     controller.handleAuthorizedCommand("-s Maxim hello", source);
-    controller.handleDisplayedMessage(message({ id: "message-2", message: "all chat" }));
+    controller.handleDisplayedMessage(
+      message({ id: "message-2", message: "all chat" }),
+    );
 
     expect(tts.requests).toEqual([
       {

@@ -42,7 +42,9 @@ function stringOr(value: unknown, fallback = ""): string {
 }
 
 function numberOrUndefined(value: unknown): number | undefined {
-  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+  return typeof value === "number" && Number.isFinite(value)
+    ? value
+    : undefined;
 }
 
 function booleanOrUndefined(value: unknown): boolean | undefined {
@@ -59,7 +61,9 @@ function parseStops(value: unknown): Array<{ at: number; color: number }> {
   });
 }
 
-function parseShadows(value: unknown): SevenTVPaintDefinition["data"]["shadows"] {
+function parseShadows(
+  value: unknown,
+): SevenTVPaintDefinition["data"]["shadows"] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((shadow) => {
     if (!isRecord(shadow)) return [];
@@ -67,7 +71,10 @@ function parseShadows(value: unknown): SevenTVPaintDefinition["data"]["shadows"]
     const y = numberOrUndefined(shadow.y_offset);
     const radius = numberOrUndefined(shadow.radius);
     const color = numberOrUndefined(shadow.color);
-    return x === undefined || y === undefined || radius === undefined || color === undefined
+    return x === undefined ||
+      y === undefined ||
+      radius === undefined ||
+      color === undefined
       ? []
       : [{ x_offset: x, y_offset: y, radius, color }];
   });
@@ -80,7 +87,9 @@ function parseBadges(value: unknown): SevenTVBadgeDefinition[] {
     const id = stringOr(badge.id);
     const hostUrl = isRecord(badge.host) ? stringOr(badge.host.url) : "";
     if (!id || !hostUrl) return [];
-    return [{ id, data: { name: stringOr(badge.name), host: { url: hostUrl } } }];
+    return [
+      { id, data: { name: stringOr(badge.name), host: { url: hostUrl } } },
+    ];
   });
 }
 
@@ -90,29 +99,33 @@ function parsePaints(value: unknown): SevenTVPaintDefinition[] {
     if (!isRecord(paint)) return [];
     const id = stringOr(paint.id);
     if (!id) return [];
-    return [{
-      id,
-      data: {
-        name: stringOr(paint.name),
-        function: typeof paint.function === "string" ? paint.function : undefined,
-        color: numberOrUndefined(paint.color),
-        angle: numberOrUndefined(paint.angle),
-        repeat: booleanOrUndefined(paint.repeat),
-        shape: typeof paint.shape === "string" ? paint.shape : undefined,
-        image_url: stringOr(paint.image_url),
-        stops: parseStops(paint.stops),
-        shadows: parseShadows(paint.shadows),
+    return [
+      {
+        id,
+        data: {
+          name: stringOr(paint.name),
+          function:
+            typeof paint.function === "string" ? paint.function : undefined,
+          color: numberOrUndefined(paint.color),
+          angle: numberOrUndefined(paint.angle),
+          repeat: booleanOrUndefined(paint.repeat),
+          shape: typeof paint.shape === "string" ? paint.shape : undefined,
+          image_url: stringOr(paint.image_url),
+          stops: parseStops(paint.stops),
+          shadows: parseShadows(paint.shadows),
+        },
       },
-    }];
+    ];
   });
 }
 
 export function parseSevenTVCosmeticCatalog(
   payload: unknown,
 ): SevenTVCosmeticCatalog {
-  const cosmetics = isRecord(payload) && isRecord(payload.data)
-    ? payload.data.cosmetics
-    : undefined;
+  const cosmetics =
+    isRecord(payload) && isRecord(payload.data)
+      ? payload.data.cosmetics
+      : undefined;
   if (!isRecord(cosmetics)) return { badges: [], paints: [] };
   return {
     badges: parseBadges(cosmetics.badges),
@@ -126,7 +139,8 @@ export function parseSevenTVCosmeticCatalog(
  * a proxy that does not follow it.
  */
 export function createSevenTVBadgeUrl(hostUrl: string, scale = 3): string {
-  const base = (hostUrl.startsWith("//") ? `https:${hostUrl}` : hostUrl)
-    .replace(/\/+$/, "");
+  const base = (
+    hostUrl.startsWith("//") ? `https:${hostUrl}` : hostUrl
+  ).replace(/\/+$/, "");
   return `${base}/${scale}x.webp`;
 }

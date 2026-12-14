@@ -221,7 +221,10 @@ function findCycles(edges: ImportEdge[]): string[][] {
     for (const target of adjacency.get(node) ?? []) {
       if (!indices.has(target)) {
         connect(target);
-        lowLinks.set(node, Math.min(lowLinks.get(node)!, lowLinks.get(target)!));
+        lowLinks.set(
+          node,
+          Math.min(lowLinks.get(node)!, lowLinks.get(target)!),
+        );
       } else if (onStack.has(target)) {
         lowLinks.set(node, Math.min(lowLinks.get(node)!, indices.get(target)!));
       }

@@ -36,15 +36,51 @@ function message(
 
 describe("chat commands", () => {
   test("parses ChatIS, Cyan Chat, jChat, and legacy refresh aliases", () => {
-    expect(parseChatCommand("!chat refresh")).toEqual({ name: "refresh", args: "", targetChannels: [] });
-    expect(parseChatCommand("!chatis reload")).toEqual({ name: "reload", args: "", targetChannels: [] });
-    expect(parseChatCommand("!chatyx clear")).toEqual({ name: "clear", args: "", targetChannels: [] });
-    expect(parseChatCommand("!refreshoverlay")).toEqual({ name: "refresh", args: "", targetChannels: [] });
-    expect(parseChatCommand("!update -c channel")).toEqual({ name: "refresh", args: "", targetChannels: ["channel"] });
-    expect(parseChatCommand("!clearcache")).toEqual({ name: "refresh", args: "", targetChannels: [] });
-    expect(parseChatCommand("!reloadchat")).toEqual({ name: "reload", args: "", targetChannels: [] });
-    expect(parseChatCommand("!chat hardreload")).toEqual({ name: "hardreload", args: "", targetChannels: [] });
-    expect(parseChatCommand("!hardreload")).toEqual({ name: "hardreload", args: "", targetChannels: [] });
+    expect(parseChatCommand("!chat refresh")).toEqual({
+      name: "refresh",
+      args: "",
+      targetChannels: [],
+    });
+    expect(parseChatCommand("!chatis reload")).toEqual({
+      name: "reload",
+      args: "",
+      targetChannels: [],
+    });
+    expect(parseChatCommand("!chatyx clear")).toEqual({
+      name: "clear",
+      args: "",
+      targetChannels: [],
+    });
+    expect(parseChatCommand("!refreshoverlay")).toEqual({
+      name: "refresh",
+      args: "",
+      targetChannels: [],
+    });
+    expect(parseChatCommand("!update -c channel")).toEqual({
+      name: "refresh",
+      args: "",
+      targetChannels: ["channel"],
+    });
+    expect(parseChatCommand("!clearcache")).toEqual({
+      name: "refresh",
+      args: "",
+      targetChannels: [],
+    });
+    expect(parseChatCommand("!reloadchat")).toEqual({
+      name: "reload",
+      args: "",
+      targetChannels: [],
+    });
+    expect(parseChatCommand("!chat hardreload")).toEqual({
+      name: "hardreload",
+      args: "",
+      targetChannels: [],
+    });
+    expect(parseChatCommand("!hardreload")).toEqual({
+      name: "hardreload",
+      args: "",
+      targetChannels: [],
+    });
   });
 
   test("parses refresh scopes", () => {
@@ -80,21 +116,34 @@ describe("chat commands", () => {
     });
     expect(parseChatCommand("!chat azuretts hello")).toBeNull();
     expect(parseChatCommand("!chat rickroll")).toBeNull();
-    expect(parseChatCommand("!chat ytplay https://youtu.be/dQw4w9WgXcQ")).toBeNull();
+    expect(
+      parseChatCommand("!chat ytplay https://youtu.be/dQw4w9WgXcQ"),
+    ).toBeNull();
     expect(parseChatCommand("!chat ytstop")).toBeNull();
   });
 
   test("supports broadcaster, lead moderator, and moderator roles", () => {
-    expect(resolveChatCommandRole(message("", ["broadcaster/1"]))).toBe("broadcaster");
-    expect(resolveChatCommandRole(message("", ["lead_moderator/1"]))).toBe("lead_moderator");
-    expect(resolveChatCommandRole(message("", ["moderator/1"]))).toBe("moderator");
+    expect(resolveChatCommandRole(message("", ["broadcaster/1"]))).toBe(
+      "broadcaster",
+    );
+    expect(resolveChatCommandRole(message("", ["lead_moderator/1"]))).toBe(
+      "lead_moderator",
+    );
+    expect(resolveChatCommandRole(message("", ["moderator/1"]))).toBe(
+      "moderator",
+    );
     expect(resolveChatCommandRole(message("", [], true))).toBe("moderator");
   });
 
   test("rejects commands from viewers", () => {
-    expect(getAuthorizedChatCommand(message("!chat reload"), "target")).toBeNull();
     expect(
-      getAuthorizedChatCommand(message("!chat reload", ["lead_moderator/1"]), "target"),
+      getAuthorizedChatCommand(message("!chat reload"), "target"),
+    ).toBeNull();
+    expect(
+      getAuthorizedChatCommand(
+        message("!chat reload", ["lead_moderator/1"]),
+        "target",
+      ),
     ).toEqual({ name: "reload", args: "", targetChannels: [] });
   });
 
@@ -150,9 +199,7 @@ describe("chat commands", () => {
       text: "привет",
       voice: "Svetlana",
     });
-    expect(
-      parseRteTtsCommand("привет -s Maxim"),
-    ).toEqual({
+    expect(parseRteTtsCommand("привет -s Maxim")).toEqual({
       kind: "speak",
       text: "привет",
       voice: "Maxim",
@@ -200,7 +247,10 @@ describe("chat commands", () => {
       getAuthorizedChatCommand({ ...developer, userId: "1" }, "target"),
     ).toBeNull();
     expect(
-      getAuthorizedChatCommand({ ...developer, message: "!chatyx refresh" }, "target"),
+      getAuthorizedChatCommand(
+        { ...developer, message: "!chatyx refresh" },
+        "target",
+      ),
     ).toBeNull();
     expect(isDeveloperChatMessage(developer, "target")).toBeTrue();
     expect(isDeveloperChatMessage(developer, "linaryx")).toBeFalse();
@@ -219,12 +269,14 @@ describe("chat commands", () => {
     const parsed = new TwitchService().parseMessageLine(
       "@badges=;display-name=Viewer;gifs=0-33|gif-1|https://media.example/gif.gif?token=a=b;id=gif-msg;mod=0;subscriber=0 PRIVMSG #channel :[GIF]",
     );
-    expect(parsed?.gifs).toEqual([{
-      start: 0,
-      end: 33,
-      id: "gif-1",
-      url: "https://media.example/gif.gif?token=a=b",
-    }]);
+    expect(parsed?.gifs).toEqual([
+      {
+        start: 0,
+        end: 33,
+        id: "gif-1",
+        url: "https://media.example/gif.gif?token=a=b",
+      },
+    ]);
   });
 
   test("caps generated test messages", () => {
@@ -232,5 +284,4 @@ describe("chat commands", () => {
     expect(parseTestMessageCount("12")).toBe(12);
     expect(parseTestMessageCount("500")).toBe(50);
   });
-
 });

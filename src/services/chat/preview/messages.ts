@@ -225,11 +225,14 @@ export function nextPreviewMessage(
     const identityIndex = index % 8;
     const baseLen = PREVIEW_USERNAME_BASES.length;
     const base =
-      PREVIEW_USERNAME_BASES[Math.floor(previewRandom(identityIndex + 900) * baseLen)];
+      PREVIEW_USERNAME_BASES[
+        Math.floor(previewRandom(identityIndex + 900) * baseLen)
+      ];
     const num = Math.floor(previewRandom(identityIndex + 800) * 999999);
-    username = allowedNames.length > 0
-      ? allowedNames[identityIndex % allowedNames.length]
-      : `${base}${num}`;
+    username =
+      allowedNames.length > 0
+        ? allowedNames[identityIndex % allowedNames.length]
+        : `${base}${num}`;
     displayName = username;
     isBroadcaster = index > 0 && previewRandom(index + 100) < 0.08;
     isModerator = !isBroadcaster && previewRandom(index + 200) < 0.18;
@@ -294,9 +297,7 @@ export function nextPreviewMessage(
     platform: "twitch",
     username,
     displayName,
-    message: hasAuthoredText
-      ? isGifPreview ? "[GIF]" : messageText
-      : "",
+    message: hasAuthoredText ? (isGifPreview ? "[GIF]" : messageText) : "",
     color,
     badges,
     emotes: hasAuthoredText && !isGifPreview ? line.emotes : {},
@@ -307,12 +308,14 @@ export function nextPreviewMessage(
     userId: realUserId || String(2000 + index),
     twitchEvent,
     gifs: isGifPreview
-      ? [{
-          start: 0,
-          end: 4,
-          id: "preview-gif-1",
-          url: "https://media4.giphy.com/media/joSNxeswxuc74Juo8X/giphy.webp",
-        }]
+      ? [
+          {
+            start: 0,
+            end: 4,
+            id: "preview-gif-1",
+            url: "https://media4.giphy.com/media/joSNxeswxuc74Juo8X/giphy.webp",
+          },
+        ]
       : undefined,
     msgId:
       twitchEvent?.type === "highlighted-message"
@@ -361,7 +364,14 @@ export function createPreviewMessages(
 ): ChatMessage[] {
   resetMessageState();
   return Array.from({ length: count }, () =>
-    nextPreviewMessage(channel, service, channelId, demoKind, showGifs, allowedNames),
+    nextPreviewMessage(
+      channel,
+      service,
+      channelId,
+      demoKind,
+      showGifs,
+      allowedNames,
+    ),
   ).map((msg, i, list) => ({
     ...msg,
     id: `preview-${i + 1}`,

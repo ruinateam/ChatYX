@@ -8,7 +8,10 @@ import {
   type JSX,
 } from "solid-js";
 import type { ChatConfig } from "~/config/chatUrlParams";
-import { hasMultipleChatSources, normalizeFontWeight } from "~/config/chatUrlParams";
+import {
+  hasMultipleChatSources,
+  normalizeFontWeight,
+} from "~/config/chatUrlParams";
 import {
   sevenTVCosmeticsService,
   type ChatMessage,
@@ -17,7 +20,10 @@ import {
 import { getFontFamily } from "~/styles/chatStyles";
 import { getChatEventStyleVariables } from "~/styles/chatEventStyles";
 import { networkClient } from "~/services/network/networkClient";
-import { hasRowEntryAnimation, LIST_MOTION_EASING } from "~/config/chatAnimation";
+import {
+  hasRowEntryAnimation,
+  LIST_MOTION_EASING,
+} from "~/config/chatAnimation";
 import { getSlideEntryOffset } from "~/components/chat/listMotion";
 import { resolveReadableNickColor } from "~/config/readableColors";
 import { ChatBadges } from "~/components/chat/ChatBadges";
@@ -64,13 +70,14 @@ function formatWatchStreakCount(value: number | undefined): string {
   const abs = Math.abs(value);
   const lastTwo = abs % 100;
   const last = abs % 10;
-  const unit = lastTwo >= 11 && lastTwo <= 14
-    ? "стримов"
-    : last === 1
-      ? "стрим"
-      : last >= 2 && last <= 4
-        ? "стрима"
-        : "стримов";
+  const unit =
+    lastTwo >= 11 && lastTwo <= 14
+      ? "стримов"
+      : last === 1
+        ? "стрим"
+        : last >= 2 && last <= 4
+          ? "стрима"
+          : "стримов";
 
   return `${formatEventCount(value)} ${unit} подряд`;
 }
@@ -81,13 +88,14 @@ function formatRaidViewers(value: number | undefined): string {
   const abs = Math.abs(value);
   const lastTwo = abs % 100;
   const last = abs % 10;
-  const unit = lastTwo >= 11 && lastTwo <= 14
-    ? "зрителей"
-    : last === 1
-      ? "зрителем"
-      : last >= 2 && last <= 4
-        ? "зрителями"
-        : "зрителями";
+  const unit =
+    lastTwo >= 11 && lastTwo <= 14
+      ? "зрителей"
+      : last === 1
+        ? "зрителем"
+        : last >= 2 && last <= 4
+          ? "зрителями"
+          : "зрителями";
 
   return ` с ${formatEventCount(value)} ${unit}`;
 }
@@ -225,9 +233,10 @@ export const ChatMessageRow = (props: ChatMessageRowProps) => {
     }),
     "--chat-event-font-weight": eventFontWeight(),
     "--chat-link-color": safeCssColor(props.config.linkColor, "#53b7ff"),
-    "font-style": styledTwitchEvent() && props.config.twitchEventItalic
-      ? "italic"
-      : "normal",
+    "font-style":
+      styledTwitchEvent() && props.config.twitchEventItalic
+        ? "italic"
+        : "normal",
   }));
 
   const has7tvPaint = createMemo(
@@ -266,7 +275,9 @@ export const ChatMessageRow = (props: ChatMessageRowProps) => {
     }
     return {} as Record<string, string>;
   });
-  const messageTextColor = createMemo(() => (isAction() ? nickColor() : "white"));
+  const messageTextColor = createMemo(() =>
+    isAction() ? nickColor() : "white",
+  );
   const replyText = createMemo(() => {
     // Twitch GIF messages are media-only and cannot be replies.
     if (props.message.gifs?.length) return null;
@@ -294,28 +305,31 @@ export const ChatMessageRow = (props: ChatMessageRowProps) => {
   const platformMarkerMode = createMemo(() =>
     showPlatformMarker() ? props.config.platformMarker : "none",
   );
-  const isGigantifiedEmote = createMemo(
-    () =>
-      Boolean(
-        props.message.isGigantifiedEmote && props.config.showGigantifiedEmotes,
-      ),
+  const isGigantifiedEmote = createMemo(() =>
+    Boolean(
+      props.message.isGigantifiedEmote && props.config.showGigantifiedEmotes,
+    ),
   );
-  const isGifMessage = createMemo(
-    () => Boolean(props.config.showGifs && props.message.gifs?.length),
+  const isGifMessage = createMemo(() =>
+    Boolean(props.config.showGifs && props.message.gifs?.length),
   );
-  const isReward = createMemo(
-    () => visibleTwitchEvent()?.type === "reward",
-  );
+  const isReward = createMemo(() => visibleTwitchEvent()?.type === "reward");
   const MessageIdentity = (identityProps: { showColon?: boolean } = {}) => (
     <>
-      <ChatBadges message={props.message} config={props.config} service={props.service} />
+      <ChatBadges
+        message={props.message}
+        config={props.config}
+        service={props.service}
+      />
       <ChatNick
         message={props.message}
         nickStyle={nickStyle()}
         fontWeight={nickFontWeight()}
         paintClasses={paintClasses()}
         paintAttributes={paintAttributes()}
-        colonColor={usersColor() ? usersColor() : has7tvPaint() ? "#fff" : userColor()}
+        colonColor={
+          usersColor() ? usersColor() : has7tvPaint() ? "#fff" : userColor()
+        }
         isAction={isAction()}
         uppercase={props.config.smallCaps}
         showColon={identityProps.showColon}
@@ -357,7 +371,9 @@ export const ChatMessageRow = (props: ChatMessageRowProps) => {
       if (props.config.animation === "reveal") {
         // The row owns the space it opens: it grows from zero height while the
         // bottom-anchored feed keeps every older row in place.
-        const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        const reduceMotion = window.matchMedia?.(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
         const height = rootRef.getBoundingClientRect().height;
         if (!reduceMotion && height > 0) {
           rootRef.style.overflow = "hidden";
@@ -387,7 +403,9 @@ export const ChatMessageRow = (props: ChatMessageRowProps) => {
       ) {
         // Twir-style side entrance: the row fades in while it slides from the
         // reading edge, and the rest of the feed keeps gliding upward.
-        const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        const reduceMotion = window.matchMedia?.(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
         if (!reduceMotion) {
           const offset = getSlideEntryOffset(props.config.animation);
           entryAnimation = rootRef.animate(
@@ -449,23 +467,25 @@ export const ChatMessageRow = (props: ChatMessageRowProps) => {
       }}
       class="chat_line"
       classList={{
-        "gigantified-emote": Boolean(
-          isGigantifiedEmote(),
-        ),
+        "gigantified-emote": Boolean(isGigantifiedEmote()),
         "gif-message": isGifMessage(),
         "platform-marked": platformMarkerMode() === "stripe",
         "chat-event": Boolean(visibleTwitchEvent()),
         "chat-event-highlight": Boolean(
           visibleTwitchEvent() &&
-            props.config.highlightTwitchEvents &&
-            !(props.message.isGigantifiedEmote && props.config.showGigantifiedEmotes),
+          props.config.highlightTwitchEvents &&
+          !(
+            props.message.isGigantifiedEmote &&
+            props.config.showGigantifiedEmotes
+          ),
         ),
         "chat-event-with-message": hasEventMessageText(),
         "chat-event-authored": hasEventMessageText(),
         "chat-event-notice": Boolean(
           visibleTwitchEvent() && !hasEventMessageText(),
         ),
-        [`chat-event-${visibleTwitchEvent()?.type}`]: Boolean(visibleTwitchEvent()),
+        [`chat-event-${visibleTwitchEvent()?.type}`]:
+          Boolean(visibleTwitchEvent()),
         [`chat-event-announcement-${visibleTwitchEvent()?.level?.toLowerCase()}`]:
           visibleTwitchEvent()?.type === "announcement" &&
           Boolean(visibleTwitchEvent()?.level),
@@ -480,11 +500,7 @@ export const ChatMessageRow = (props: ChatMessageRowProps) => {
     >
       {replyText() && (
         <div class="reply_line" title={replyText() || undefined}>
-          <svg
-            class="reply_icon"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
+          <svg class="reply_icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M9 10h2v2H9v-2Zm6 0h-2v2h2v-2Z" />
             <path
               fill-rule="evenodd"
@@ -621,9 +637,7 @@ export const ChatMessageRow = (props: ChatMessageRowProps) => {
         )}
       </Show>
       <Show
-        when={
-          !visibleTwitchEvent() || processedMessage().trim() || isReward()
-        }
+        when={!visibleTwitchEvent() || processedMessage().trim() || isReward()}
       >
         <Show
           when={isReward()}
@@ -633,10 +647,18 @@ export const ChatMessageRow = (props: ChatMessageRowProps) => {
                 when={isGifMessage()}
                 fallback={
                   <>
-                    <Show when={isGigantifiedEmote()} fallback={<MessageIdentity />}>
+                    <Show
+                      when={isGigantifiedEmote()}
+                      fallback={<MessageIdentity />}
+                    >
                       <span
                         class="gigantified-emote-header"
-                        title={props.config.hideNames ? undefined : props.message.displayName || props.message.username}
+                        title={
+                          props.config.hideNames
+                            ? undefined
+                            : props.message.displayName ||
+                              props.message.username
+                        }
                       >
                         <MessageIdentity />
                       </span>
@@ -647,11 +669,17 @@ export const ChatMessageRow = (props: ChatMessageRowProps) => {
               >
                 <span
                   class="gif-message-header"
-                  title={props.config.hideNames ? undefined : props.message.displayName || props.message.username}
+                  title={
+                    props.config.hideNames
+                      ? undefined
+                      : props.message.displayName || props.message.username
+                  }
                 >
                   <MessageIdentity />
                 </span>
-                <div class="gif-message-line"><MessageText /></div>
+                <div class="gif-message-line">
+                  <MessageText />
+                </div>
               </Show>
             </>
           }

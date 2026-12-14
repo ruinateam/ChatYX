@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { DEFAULT_CHAT_CONFIG, type ChatConfig } from "../src/config/chatUrlParams";
+import {
+  DEFAULT_CHAT_CONFIG,
+  type ChatConfig,
+} from "../src/config/chatUrlParams";
 import { getRteChatSpeechRequest } from "../src/services/chat/rte/messagePolicy";
 import type { ChatMessage } from "../src/types/chat";
 
@@ -68,7 +71,9 @@ describe("RTE all-chat TTS policy", () => {
   test("filters known bots independently of visual bot visibility", () => {
     const botMessage = message({ username: "NightBot" });
 
-    expect(getRteChatSpeechRequest(config({ bots: true }), botMessage)).toBeNull();
+    expect(
+      getRteChatSpeechRequest(config({ bots: true }), botMessage),
+    ).toBeNull();
     expect(
       getRteChatSpeechRequest(
         config({ bots: true, ttsReadBots: true }),

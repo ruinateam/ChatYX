@@ -1,6 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { SourceCapacityError, SourceRegistry } from "./source-registry";
-import type { ChatSourceEvent, ChatSourceListener, ChatSourceWorker } from "./source-events";
+import type {
+  ChatSourceEvent,
+  ChatSourceListener,
+  ChatSourceWorker,
+} from "./source-events";
 
 type FakeWorker = ChatSourceWorker & {
   readonly started: number;
@@ -73,15 +77,18 @@ describe("SourceRegistry", () => {
   test("stops a source when its worker fails to start", async () => {
     const registry = new SourceRegistry();
 
-    await expect(registry.subscribe("kick:dead", failingWorker, record())).rejects.toThrow(
-      "upstream refused",
-    );
+    await expect(
+      registry.subscribe("kick:dead", failingWorker, record()),
+    ).rejects.toThrow("upstream refused");
     expect(registry.sourceCount).toBe(0);
     expect(registry.has("kick:dead")).toBe(false);
   });
 
   test("reports capacity instead of starting more sources", () => {
-    const registry = new SourceRegistry({ maxSources: 1, maxClientsPerSource: 1 });
+    const registry = new SourceRegistry({
+      maxSources: 1,
+      maxClientsPerSource: 1,
+    });
     const worker = createFakeWorker();
 
     expect(registry.capacityIssue("kick:first")).toBeNull();
@@ -92,15 +99,26 @@ describe("SourceRegistry", () => {
   });
 
   test("refuses subscriptions over capacity with a typed error", async () => {
-    const registry = new SourceRegistry({ maxSources: 1, maxClientsPerSource: 1 });
+    const registry = new SourceRegistry({
+      maxSources: 1,
+      maxClientsPerSource: 1,
+    });
     const worker = createFakeWorker();
     await registry.subscribe("kick:first", () => worker, record());
 
-    const secondSource = registry.subscribe("kick:second", () => createFakeWorker(), record());
+    const secondSource = registry.subscribe(
+      "kick:second",
+      () => createFakeWorker(),
+      record(),
+    );
     await expect(secondSource).rejects.toThrow(SourceCapacityError);
     await expect(secondSource).rejects.toMatchObject({ issue: "source_limit" });
 
-    const secondClient = registry.subscribe("kick:first", () => worker, record());
+    const secondClient = registry.subscribe(
+      "kick:first",
+      () => worker,
+      record(),
+    );
     await expect(secondClient).rejects.toMatchObject({ issue: "client_limit" });
   });
 
@@ -121,9 +139,14 @@ describe("SourceRegistry", () => {
       },
     };
 
-    const pending = registry.subscribe("kick:slow", () => slowWorker, record(), {
-      signal: controller.signal,
-    });
+    const pending = registry.subscribe(
+      "kick:slow",
+      () => slowWorker,
+      record(),
+      {
+        signal: controller.signal,
+      },
+    );
     await Promise.resolve();
     expect(registry.sourceCount).toBe(1);
     expect(registry.clientCount).toBe(1);
@@ -135,7 +158,11 @@ describe("SourceRegistry", () => {
     expect(registry.clientCount).toBe(0);
 
     // The same channel can be started again right away.
-    const replacement = await registry.subscribe("kick:slow", () => createFakeWorker(), record());
+    const replacement = await registry.subscribe(
+      "kick:slow",
+      () => createFakeWorker(),
+      record(),
+    );
     expect(registry.sourceCount).toBe(1);
     replacement();
     releaseStart();

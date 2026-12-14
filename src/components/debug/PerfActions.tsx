@@ -46,7 +46,8 @@ export interface PerfActionsProps {
   snapshots: readonly CollectorSnapshot[];
 }
 
-type FeedbackState = "idle" | "copied" | "copy-failed" | "downloaded" | "download-failed";
+type FeedbackState =
+  "idle" | "copied" | "copy-failed" | "downloaded" | "download-failed";
 
 const FEEDBACK_MESSAGES: Record<FeedbackState, string> = {
   idle: "",
@@ -82,7 +83,9 @@ export function PerfActions(props: PerfActionsProps): JSX.Element {
       anchor.click();
       setFeedback("downloaded");
       // Delay revoke to let the browser initiate the download
-      setTimeout((): void => { URL.revokeObjectURL(url); }, 1000);
+      setTimeout((): void => {
+        URL.revokeObjectURL(url);
+      }, 1000);
     } catch {
       setFeedback("download-failed");
       URL.revokeObjectURL(url);
@@ -111,20 +114,17 @@ export function PerfActions(props: PerfActionsProps): JSX.Element {
           Download JSON
         </button>
       </div>
-      <div
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-        class="sr-only"
-      >
+      <div role="status" aria-live="polite" aria-atomic="true" class="sr-only">
         {feedbackMsg()}
       </div>
       {/* Visible feedback for sighted users */}
       {feedback() !== "idle" && (
         <div
           style={{
-            color: feedback() === "copy-failed" || feedback() === "download-failed"
-              ? "#ef4444" : "#22c55e",
+            color:
+              feedback() === "copy-failed" || feedback() === "download-failed"
+                ? "#ef4444"
+                : "#22c55e",
             "font-size": "9px",
             "margin-top": "3px",
             "text-align": "center",

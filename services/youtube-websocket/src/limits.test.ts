@@ -23,7 +23,10 @@ describe("RateLimiter", () => {
 
   test("refills over time and reports retry-after", () => {
     const clock = fakeClock();
-    const limiter = new RateLimiter({ capacity: 2, refillPerSecond: 1 }, clock.now);
+    const limiter = new RateLimiter(
+      { capacity: 2, refillPerSecond: 1 },
+      clock.now,
+    );
 
     expect(limiter.take("ip").allowed).toBe(true);
     expect(limiter.take("ip").allowed).toBe(true);

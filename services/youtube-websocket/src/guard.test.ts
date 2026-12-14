@@ -72,14 +72,21 @@ describe("bridge limits config", () => {
     expect(limits.upgradeRate.capacity).toBe(300);
     expect(limits.idleTimeoutSeconds).toBe(120);
     expect(limits.trustProxy).toBe("always");
-    expect(limits.allowedOrigins).toEqual(["https://example.com", "https://chat.example.com"]);
+    expect(limits.allowedOrigins).toEqual([
+      "https://example.com",
+      "https://chat.example.com",
+    ]);
   });
 
   test("reads the disabled and automatic proxy modes", () => {
     expect(resolveBridgeLimits({ TRUST_PROXY: "0" }).trustProxy).toBe("never");
-    expect(resolveBridgeLimits({ TRUST_PROXY: "auto" }).trustProxy).toBe("auto");
+    expect(resolveBridgeLimits({ TRUST_PROXY: "auto" }).trustProxy).toBe(
+      "auto",
+    );
     expect(resolveBridgeLimits({ TRUST_PROXY: "" }).trustProxy).toBe("auto");
-    expect(resolveBridgeLimits({ TRUST_PROXY: "maybe" }).trustProxy).toBe("auto");
+    expect(resolveBridgeLimits({ TRUST_PROXY: "maybe" }).trustProxy).toBe(
+      "auto",
+    );
   });
 });
 
@@ -124,9 +131,15 @@ describe("client address resolution", () => {
   test("ignores forwarded headers unless a proxy is trusted", () => {
     const headers = new Headers({ "x-forwarded-for": "1.2.3.4, 198.51.100.9" });
 
-    expect(resolveClientIp(headers, "203.0.113.7", "never")).toBe("203.0.113.7");
-    expect(resolveClientIp(headers, "198.51.100.9", "never")).toBe("198.51.100.9");
-    expect(resolveClientIp(headers, "203.0.113.7", "always")).toBe("198.51.100.9");
+    expect(resolveClientIp(headers, "203.0.113.7", "never")).toBe(
+      "203.0.113.7",
+    );
+    expect(resolveClientIp(headers, "198.51.100.9", "never")).toBe(
+      "198.51.100.9",
+    );
+    expect(resolveClientIp(headers, "203.0.113.7", "always")).toBe(
+      "198.51.100.9",
+    );
   });
 
   test("trusts forwarded headers in auto mode only from a private peer", () => {
@@ -135,7 +148,9 @@ describe("client address resolution", () => {
     expect(resolveClientIp(headers, "10.42.0.7", "auto")).toBe("203.0.113.9");
     expect(resolveClientIp(headers, "127.0.0.1", "auto")).toBe("203.0.113.9");
     expect(resolveClientIp(headers, "203.0.113.7", "auto")).toBe("203.0.113.7");
-    expect(resolveClientIp(new Headers(), "10.42.0.7", "auto")).toBe("10.42.0.7");
+    expect(resolveClientIp(new Headers(), "10.42.0.7", "auto")).toBe(
+      "10.42.0.7",
+    );
   });
 
   test("accepts the dedicated proxy headers first", () => {
@@ -144,7 +159,9 @@ describe("client address resolution", () => {
       "x-forwarded-for": "1.2.3.4",
     });
 
-    expect(resolveClientIp(headers, "127.0.0.1", "always")).toBe("198.51.100.1");
+    expect(resolveClientIp(headers, "127.0.0.1", "always")).toBe(
+      "198.51.100.1",
+    );
     expect(hasForwardedHeaders(headers)).toBe(true);
     expect(hasForwardedHeaders(new Headers())).toBe(false);
   });
@@ -167,7 +184,9 @@ describe("origin allowlist", () => {
   });
 
   test("rejects a disallowed origin before anything else", () => {
-    const guard = new SourceGuard(testLimits({ allowedOrigins: ["https://ok.example"] }));
+    const guard = new SourceGuard(
+      testLimits({ allowedOrigins: ["https://ok.example"] }),
+    );
 
     const denied = guard.checkOrigin("https://evil.example");
     expect(denied.allowed).toBe(false);
@@ -205,17 +224,24 @@ describe("SourceGuard admission", () => {
 
   test("rate limits subscriptions that would start a new worker", () => {
     const guard = new SourceGuard(
-      testLimits({ maxSourcesPerIp: 8, newSourceRate: { capacity: 1, refillPerSecond: 1 } }),
+      testLimits({
+        maxSourcesPerIp: 8,
+        newSourceRate: { capacity: 1, refillPerSecond: 1 },
+      }),
     );
 
-    expect(guard.admit("a", { kind: "source", isNewWorker: true }).allowed).toBe(true);
+    expect(
+      guard.admit("a", { kind: "source", isNewWorker: true }).allowed,
+    ).toBe(true);
     const second = guard.admit("a", { kind: "source", isNewWorker: true });
     expect(second.allowed).toBe(false);
     expect(second.code).toBe("RATE_LIMITED");
     expect(second.retryAfterSeconds).toBeGreaterThan(0);
 
     // Sharing an already running channel stays cheap.
-    expect(guard.admit("a", { kind: "source", isNewWorker: false }).allowed).toBe(true);
+    expect(
+      guard.admit("a", { kind: "source", isNewWorker: false }).allowed,
+    ).toBe(true);
   });
 
   test("holds a global ceiling on new workers and on connections", () => {
@@ -228,31 +254,43 @@ describe("SourceGuard admission", () => {
       clock.now,
     );
 
-    expect(guard.admit("a", { kind: "source", isNewWorker: true }).allowed).toBe(true);
+    expect(
+      guard.admit("a", { kind: "source", isNewWorker: true }).allowed,
+    ).toBe(true);
     const second = guard.admit("b", { kind: "source", isNewWorker: true });
     expect(second.allowed).toBe(false);
     expect(second.status).toBe(503);
     expect(second.code).toBe("BRIDGE_BUSY");
 
     clock.advance(1000);
-    expect(guard.admit("b", { kind: "source", isNewWorker: true }).allowed).toBe(true);
+    expect(
+      guard.admit("b", { kind: "source", isNewWorker: true }).allowed,
+    ).toBe(true);
   });
 
   test("rejects when the registry is out of capacity", () => {
     const guard = new SourceGuard(testLimits());
 
-    const sourceLimit = guard.admit("a", { kind: "source", capacityIssue: "source_limit" });
+    const sourceLimit = guard.admit("a", {
+      kind: "source",
+      capacityIssue: "source_limit",
+    });
     expect(sourceLimit.status).toBe(503);
     expect(sourceLimit.code).toBe("BRIDGE_BUSY");
 
-    const clientLimit = guard.admit("a", { kind: "source", capacityIssue: "client_limit" });
+    const clientLimit = guard.admit("a", {
+      kind: "source",
+      capacityIssue: "client_limit",
+    });
     expect(clientLimit.status).toBe(503);
     expect(clientLimit.code).toBe("SOURCE_BUSY");
     expect(guard.activeConnections).toBe(0);
   });
 
   test("caps the global connection pool across IPs", () => {
-    const guard = new SourceGuard(testLimits({ maxConnections: 1, maxConnectionsPerIp: 4 }));
+    const guard = new SourceGuard(
+      testLimits({ maxConnections: 1, maxConnectionsPerIp: 4 }),
+    );
 
     expect(guard.admit("a", { kind: "source" }).allowed).toBe(true);
     const second = guard.admit("b", { kind: "source" });

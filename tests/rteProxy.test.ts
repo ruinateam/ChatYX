@@ -125,9 +125,12 @@ describe("RTE proxy transport", () => {
 
   test("required RTE routes reject unsupported hosts instead of going direct", async () => {
     await expect(
-      networkClient.request("https://cdn.jtvnw.net/emoticons/v2/25/default/dark/3.0", {
-        route: "rte-required",
-      }),
+      networkClient.request(
+        "https://cdn.jtvnw.net/emoticons/v2/25/default/dark/3.0",
+        {
+          route: "rte-required",
+        },
+      ),
     ).rejects.toThrow("RTE route is not available");
   });
 });

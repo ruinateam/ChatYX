@@ -38,7 +38,9 @@ test("writes a trimmed value and removes the key when it becomes empty", () => {
   const storage = memoryStorage();
 
   writeStoredSetupValue("chatyx.setup.twitchChannel", "  streamer  ", storage);
-  expect(readStoredSetupValue("chatyx.setup.twitchChannel", storage)).toBe("streamer");
+  expect(readStoredSetupValue("chatyx.setup.twitchChannel", storage)).toBe(
+    "streamer",
+  );
 
   writeStoredSetupValue("chatyx.setup.twitchChannel", "   ", storage);
   expect(storage.values.has("chatyx.setup.twitchChannel")).toBe(false);
@@ -58,5 +60,7 @@ test("a blocked storage surface never breaks setup", () => {
   };
 
   expect(readStoredSetupValue("missing", throwing)).toBe("");
-  expect(() => writeStoredSetupValue("missing", "value", throwing)).not.toThrow();
+  expect(() =>
+    writeStoredSetupValue("missing", "value", throwing),
+  ).not.toThrow();
 });

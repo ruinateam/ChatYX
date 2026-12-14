@@ -89,7 +89,9 @@ export function buildGigantifiedLine(
   const modifierContainer = target.closest(".emote-modified");
   if (modifierContainer) {
     const giantContainer = modifierContainer.cloneNode(true) as HTMLSpanElement;
-    const giant = giantContainer.querySelector("img") as HTMLImageElement | null;
+    const giant = giantContainer.querySelector(
+      "img",
+    ) as HTMLImageElement | null;
     if (giant) {
       giant.removeAttribute("style");
       applyImageSizeAttrsFromData(giant);

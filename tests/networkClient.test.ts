@@ -14,7 +14,9 @@ test("requestJson parses a successful response", async () => {
       headers: { "Content-Type": "application/json" },
     })) as unknown as typeof fetch;
 
-  await expect(networkClient.requestJson("https://example.test/data")).resolves.toEqual({
+  await expect(
+    networkClient.requestJson("https://example.test/data"),
+  ).resolves.toEqual({
     value: 42,
   });
 });
@@ -23,9 +25,9 @@ test("requestJson treats a non-2xx response as an error", async () => {
   globalThis.fetch = (async () =>
     new Response("missing", { status: 404 })) as unknown as typeof fetch;
 
-  await expect(networkClient.requestJson("https://example.test/data")).rejects.toThrow(
-    "HTTP 404",
-  );
+  await expect(
+    networkClient.requestJson("https://example.test/data"),
+  ).rejects.toThrow("HTTP 404");
 });
 
 test("requestWithTimeout aborts a request that never settles", async () => {
@@ -37,7 +39,9 @@ test("requestWithTimeout aborts a request that never settles", async () => {
     })) as unknown as typeof fetch;
 
   await expect(
-    networkClient.requestWithTimeout("https://example.test/slow", { timeoutMs: 5 }),
+    networkClient.requestWithTimeout("https://example.test/slow", {
+      timeoutMs: 5,
+    }),
   ).rejects.toThrow();
 });
 
@@ -78,6 +82,8 @@ test("requestJson keeps the timeout armed while reading the body", async () => {
     } as unknown as Response)) as unknown as typeof fetch;
 
   await expect(
-    networkClient.requestJson("https://example.test/stalled-body", { timeoutMs: 5 }),
+    networkClient.requestJson("https://example.test/stalled-body", {
+      timeoutMs: 5,
+    }),
   ).rejects.toThrow();
 });

@@ -21,7 +21,8 @@ function stringField(
 ): string | null {
   for (const key of keys) {
     const candidate = value[key];
-    if (typeof candidate === "string" && candidate.trim()) return candidate.trim();
+    if (typeof candidate === "string" && candidate.trim())
+      return candidate.trim();
   }
   return null;
 }
@@ -77,11 +78,17 @@ function parseBadge(value: unknown): ParseResult<Badge> {
   return { kind: "invalid" };
 }
 
-function parseStops(value: unknown): Array<{ at: number; color: number }> | null {
+function parseStops(
+  value: unknown,
+): Array<{ at: number; color: number }> | null {
   if (!Array.isArray(value)) return null;
   const stops: Array<{ at: number; color: number }> = [];
   for (const item of value) {
-    if (!isRecord(item) || typeof item.at !== "number" || typeof item.color !== "number") {
+    if (
+      !isRecord(item) ||
+      typeof item.at !== "number" ||
+      typeof item.color !== "number"
+    ) {
       return null;
     }
     stops.push({ at: item.at, color: item.color });
@@ -89,9 +96,7 @@ function parseStops(value: unknown): Array<{ at: number; color: number }> | null
   return stops;
 }
 
-function parseShadows(
-  value: unknown,
-): Paint["shadows"] | null {
+function parseShadows(value: unknown): Paint["shadows"] | null {
   if (!Array.isArray(value)) return null;
   const shadows: NonNullable<Paint["shadows"]> = [];
   for (const item of value) {
@@ -115,20 +120,28 @@ function parseShadows(
 }
 
 function parsePaint(value: unknown): ParseResult<Paint> {
-  if (!isRecord(value)) return value === null ? { kind: "empty" } : { kind: "invalid" };
-  if (value.has_paint === false || value.paint_id === null) return { kind: "empty" };
+  if (!isRecord(value))
+    return value === null ? { kind: "empty" } : { kind: "invalid" };
+  if (value.has_paint === false || value.paint_id === null)
+    return { kind: "empty" };
 
   const candidate = isRecord(value.paint) ? value.paint : value;
   const id = stringField(candidate, ["id"]) ?? stringField(value, ["paint_id"]);
   const functionName = stringField(candidate, ["function"]);
-  const color = candidate.color === null || typeof candidate.color === "number"
-    ? candidate.color
-    : null;
+  const color =
+    candidate.color === null || typeof candidate.color === "number"
+      ? candidate.color
+      : null;
   const stops = parseStops(candidate.stops);
-  const shadows = candidate.shadows === undefined
-    ? []
-    : parseShadows(candidate.shadows);
-  if (!id || !functionName || color === null && candidate.color !== null || !stops || !shadows) {
+  const shadows =
+    candidate.shadows === undefined ? [] : parseShadows(candidate.shadows);
+  if (
+    !id ||
+    !functionName ||
+    (color === null && candidate.color !== null) ||
+    !stops ||
+    !shadows
+  ) {
     return { kind: "invalid" };
   }
 
@@ -142,7 +155,9 @@ function parsePaint(value: unknown): ParseResult<Paint> {
   };
   if (typeof candidate.angle === "number") paint.angle = candidate.angle;
   if (typeof candidate.shape === "string") paint.shape = candidate.shape;
-  const imageUrl = parseHttpsUrl(stringField(candidate, ["image_url", "imageUrl"]));
+  const imageUrl = parseHttpsUrl(
+    stringField(candidate, ["image_url", "imageUrl"]),
+  );
   if (imageUrl) paint.image_url = imageUrl;
   return { kind: "value", value: paint };
 }

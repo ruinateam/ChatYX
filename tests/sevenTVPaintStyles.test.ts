@@ -31,7 +31,10 @@ describe("7TV paint CSS", () => {
 
   test("renders a radial gradient", () => {
     const css = generateSevenTVPaintCSS(
-      createPaint({ function: "RADIAL_GRADIENT", stops: [{ at: 0.5, color: 0x00ff00 }] }),
+      createPaint({
+        function: "RADIAL_GRADIENT",
+        stops: [{ at: 0.5, color: 0x00ff00 }],
+      }),
     );
 
     expect(css).toContain("radial-gradient(circle");
@@ -41,7 +44,10 @@ describe("7TV paint CSS", () => {
   test("renders a URL paint and a solid colour", () => {
     expect(
       generateSevenTVPaintCSS(
-        createPaint({ function: "URL", image_url: "https://cdn.example/paint.png" }),
+        createPaint({
+          function: "URL",
+          image_url: "https://cdn.example/paint.png",
+        }),
       ),
     ).toContain("background: url(https://cdn.example/paint.png)");
 

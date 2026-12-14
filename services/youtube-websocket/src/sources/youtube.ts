@@ -10,7 +10,9 @@ import { isVideoId, resolveLiveVideoIds } from "../youtube";
 export type YouTubeSourceMode = "channel" | "stream";
 
 function asRecord(value: unknown): Record<string, unknown> {
-  return value && typeof value === "object" ? value as Record<string, unknown> : {};
+  return value && typeof value === "object"
+    ? (value as Record<string, unknown>)
+    : {};
 }
 
 function asString(value: unknown): string {
@@ -18,7 +20,9 @@ function asString(value: unknown): string {
 }
 
 function asId(value: unknown): string {
-  return typeof value === "string" || typeof value === "number" ? String(value) : "";
+  return typeof value === "string" || typeof value === "number"
+    ? String(value)
+    : "";
 }
 
 function normalizeAuthor(value: unknown): ChatSourceAuthor {
@@ -27,7 +31,9 @@ function normalizeAuthor(value: unknown): ChatSourceAuthor {
     ? author.badges.flatMap((value) => {
         const badge = asRecord(value);
         const url = asString(badge.url);
-        return url ? [{ url, tooltip: asString(badge.tooltip) || "YouTube badge" }] : [];
+        return url
+          ? [{ url, tooltip: asString(badge.tooltip) || "YouTube badge" }]
+          : [];
       })
     : [];
   return {
@@ -38,7 +44,9 @@ function normalizeAuthor(value: unknown): ChatSourceAuthor {
   };
 }
 
-export function normalizeYouTubeMessage(value: unknown): ChatSourceEvent | null {
+export function normalizeYouTubeMessage(
+  value: unknown,
+): ChatSourceEvent | null {
   const event = asRecord(value);
   const type = asString(event.type);
   if (type !== "message" && type !== "superchat") return null;
@@ -68,9 +76,8 @@ export class YouTubeSourceWorker implements ChatSourceWorker {
   ) {}
 
   async start(listener: ChatSourceListener): Promise<void> {
-    const videoIds = this.mode === "channel"
-      ? await resolveLiveVideoIds(this.id)
-      : [this.id];
+    const videoIds =
+      this.mode === "channel" ? await resolveLiveVideoIds(this.id) : [this.id];
     // The lookup can outlive the subscription, and a stopped worker must not
     // leave live chats polling behind it.
     if (this.stopped) return;
@@ -87,7 +94,8 @@ export class YouTubeSourceWorker implements ChatSourceWorker {
             listener(message);
           } else if (asRecord(event).info === "deleted") {
             const messageId = asId(asRecord(event).message);
-            if (messageId) listener({ type: "delete", platform: "youtube", messageId });
+            if (messageId)
+              listener({ type: "delete", platform: "youtube", messageId });
           } else if (asRecord(event).info === "banned") {
             const userId = asId(asRecord(event).externalChannelId);
             if (userId) listener({ type: "ban", platform: "youtube", userId });

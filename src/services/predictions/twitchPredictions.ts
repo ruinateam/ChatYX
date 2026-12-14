@@ -1,10 +1,6 @@
 import { TWITCH_GQL_ENDPOINT, TWITCH_WEB_CLIENT_ID } from "~/config/twitch";
 export type TwitchPredictionStatus =
-  | "ACTIVE"
-  | "LOCKED"
-  | "RESOLVED"
-  | "CANCELED"
-  | "UNKNOWN";
+  "ACTIVE" | "LOCKED" | "RESOLVED" | "CANCELED" | "UNKNOWN";
 
 export type TwitchPredictionOutcome = {
   id: string;
@@ -31,12 +27,7 @@ export type TwitchPredictionEvent = {
 };
 
 export type TwitchPredictionsConnectionState =
-  | "idle"
-  | "resolving"
-  | "connecting"
-  | "connected"
-  | "polling"
-  | "error";
+  "idle" | "resolving" | "connecting" | "connected" | "polling" | "error";
 
 export type TwitchPredictionsClientOptions = {
   channelLogin: string;
@@ -170,7 +161,8 @@ async function fetchPredictionSnapshot(
   const rawEvent =
     asArray(channel?.activePredictionEvents)[0] ||
     asArray(channel?.lockedPredictionEvents)[0] ||
-    asRecord(asArray(asRecord(channel?.resolvedPredictionEvents)?.edges)[0])?.node;
+    asRecord(asArray(asRecord(channel?.resolvedPredictionEvents)?.edges)[0])
+      ?.node;
 
   const event = normalizePredictionEvent(rawEvent, "gql");
   if (!event) return null;
@@ -261,7 +253,9 @@ function asNullableString(value: unknown): string | null {
   return text || null;
 }
 
-function extractHermesPredictionEvent(payload: unknown): TwitchPredictionEvent | null {
+function extractHermesPredictionEvent(
+  payload: unknown,
+): TwitchPredictionEvent | null {
   const record = asRecord(payload);
   if (!record) return null;
 
@@ -270,7 +264,9 @@ function extractHermesPredictionEvent(payload: unknown): TwitchPredictionEvent |
     asRecord(record.notification)?.message ??
     record.message;
   const pubSubMessage =
-    typeof directMessage === "string" ? parseJson(directMessage) : directMessage;
+    typeof directMessage === "string"
+      ? parseJson(directMessage)
+      : directMessage;
   const messageRecord = asRecord(pubSubMessage);
   const event =
     asRecord(messageRecord?.data)?.event ??
@@ -294,7 +290,8 @@ export function createTwitchPredictionsClient(
   };
 
   const reportError = (error: unknown) => {
-    const normalized = error instanceof Error ? error : new Error(String(error));
+    const normalized =
+      error instanceof Error ? error : new Error(String(error));
     options.onError?.(normalized);
   };
 
@@ -357,10 +354,13 @@ export function createTwitchPredictionsClient(
 
     setState("connecting");
     socket?.close();
-    socket = new WebSocket(`${TWITCH_HERMES_ENDPOINT}?clientId=${TWITCH_WEB_CLIENT_ID}`);
+    socket = new WebSocket(
+      `${TWITCH_HERMES_ENDPOINT}?clientId=${TWITCH_WEB_CLIENT_ID}`,
+    );
 
     socket.addEventListener("message", (event) => {
-      const raw = typeof event.data === "string" ? event.data : String(event.data);
+      const raw =
+        typeof event.data === "string" ? event.data : String(event.data);
       const payload = parseJson(raw);
       const record = asRecord(payload);
       const type = asString(record?.type);

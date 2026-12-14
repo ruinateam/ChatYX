@@ -22,9 +22,11 @@ export type ChatAnimationMode = (typeof CHAT_ANIMATION_MODES)[number];
 export const MESSAGE_REMOVAL_MODES = ["none", "fade", "thanos"] as const;
 export type MessageRemovalMode = (typeof MESSAGE_REMOVAL_MODES)[number];
 
-export function normalizeMessageRemovalMode(value: unknown): MessageRemovalMode {
+export function normalizeMessageRemovalMode(
+  value: unknown,
+): MessageRemovalMode {
   return MESSAGE_REMOVAL_MODES.includes(value as MessageRemovalMode)
-    ? value as MessageRemovalMode
+    ? (value as MessageRemovalMode)
     : "none";
 }
 
@@ -95,8 +97,14 @@ export function normalizeChatAnimationMode(
 }
 
 export function hasMessageEntryAnimation(mode: ChatAnimationMode): boolean {
-  return mode === "fade" || mode === "flow" || mode === "reveal" ||
-    mode === "track" || mode === "slide" || mode === "slide-right";
+  return (
+    mode === "fade" ||
+    mode === "flow" ||
+    mode === "reveal" ||
+    mode === "track" ||
+    mode === "slide" ||
+    mode === "slide-right"
+  );
 }
 
 /**
@@ -105,8 +113,12 @@ export function hasMessageEntryAnimation(mode: ChatAnimationMode): boolean {
  * on the row.
  */
 export function hasRowEntryAnimation(mode: ChatAnimationMode): boolean {
-  return mode === "fade" || mode === "reveal" ||
-    mode === "slide" || mode === "slide-right";
+  return (
+    mode === "fade" ||
+    mode === "reveal" ||
+    mode === "slide" ||
+    mode === "slide-right"
+  );
 }
 
 export function getAnimationScrollBehavior(

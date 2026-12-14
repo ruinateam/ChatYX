@@ -136,11 +136,17 @@ const eventColorPalette: ReadonlyArray<{
   { field: "eventColorFirst", label: () => t("setup.eventColorFirst") },
   { field: "eventColorHighlight", label: () => t("setup.eventColorHighlight") },
   { field: "eventColorReward", label: () => t("setup.eventColorReward") },
-  { field: "eventColorSubscription", label: () => t("setup.eventColorSubscription") },
+  {
+    field: "eventColorSubscription",
+    label: () => t("setup.eventColorSubscription"),
+  },
   { field: "eventColorRaid", label: () => t("setup.eventColorRaid") },
   { field: "eventColorStreak", label: () => t("setup.eventColorStreak") },
   { field: "eventColorPowerUp", label: () => t("setup.eventColorPowerUp") },
-  { field: "eventColorAnnPrimary", label: () => t("setup.eventColorAnnPrimary") },
+  {
+    field: "eventColorAnnPrimary",
+    label: () => t("setup.eventColorAnnPrimary"),
+  },
   { field: "eventColorAnnPurple", label: () => t("setup.eventColorAnnPurple") },
   { field: "eventColorAnnBlue", label: () => t("setup.eventColorAnnBlue") },
   { field: "eventColorAnnGreen", label: () => t("setup.eventColorAnnGreen") },
@@ -172,7 +178,9 @@ export default function ChatSetup() {
   );
   const [size, setSize] = createSignal(String(DEFAULT_CHAT_CONFIG.size));
   const [font, setFont] = createSignal(String(DEFAULT_CHAT_CONFIG.font));
-  const [lineHeight, setLineHeight] = createSignal(String(DEFAULT_CHAT_CONFIG.lineHeight));
+  const [lineHeight, setLineHeight] = createSignal(
+    String(DEFAULT_CHAT_CONFIG.lineHeight),
+  );
   const [fontWeight, setFontWeight] = createSignal(
     String(DEFAULT_CHAT_CONFIG.fontWeight),
   );
@@ -215,16 +223,24 @@ export default function ChatSetup() {
       ? "0"
       : String(DEFAULT_CHAT_CONFIG.stroke),
   );
-  const [shadowColor, setShadowColor] = createSignal(DEFAULT_CHAT_CONFIG.shadowColor);
-  const [strokeColor, setStrokeColor] = createSignal(DEFAULT_CHAT_CONFIG.strokeColor);
+  const [shadowColor, setShadowColor] = createSignal(
+    DEFAULT_CHAT_CONFIG.shadowColor,
+  );
+  const [strokeColor, setStrokeColor] = createSignal(
+    DEFAULT_CHAT_CONFIG.strokeColor,
+  );
   const [fade, setFade] = createSignal(
     DEFAULT_CHAT_CONFIG.fade === false ? "0" : String(DEFAULT_CHAT_CONFIG.fade),
   );
   const [animation, setAnimation] = createSignal<ChatAnimationMode>(
     DEFAULT_CHAT_CONFIG.animation,
   );
-  const [removalAnimation, setRemovalAnimation] = createSignal(DEFAULT_CHAT_CONFIG.removalAnimation);
-  const [fadeAnimation, setFadeAnimation] = createSignal(DEFAULT_CHAT_CONFIG.fadeAnimation);
+  const [removalAnimation, setRemovalAnimation] = createSignal(
+    DEFAULT_CHAT_CONFIG.removalAnimation,
+  );
+  const [fadeAnimation, setFadeAnimation] = createSignal(
+    DEFAULT_CHAT_CONFIG.fadeAnimation,
+  );
   const [messageSpeed, setMessageSpeed] = createSignal(
     String(DEFAULT_CHAT_CONFIG.messageSpeed),
   );
@@ -234,10 +250,7 @@ export default function ChatSetup() {
     "dark" | "light" | "checker" | "custom"
   >(
     (readStoredSetupValue(SETUP_STORAGE_KEYS.previewStageBackdrop) as
-      | "dark"
-      | "light"
-      | "checker"
-      | "custom") || "dark",
+      "dark" | "light" | "checker" | "custom") || "dark",
   );
   const storedStageColor = readStoredSetupValue(
     SETUP_STORAGE_KEYS.previewStageColor,
@@ -262,12 +275,16 @@ export default function ChatSetup() {
     }
   });
   const [reducedMotion, setReducedMotion] = createSignal(false);
-  const [mobileView, setMobileView] = createSignal<"settings" | "preview">("settings");
-  const [copyStatus, setCopyStatus] = createSignal<"idle" | "copying" | "success" | "error">("idle");
+  const [mobileView, setMobileView] = createSignal<"settings" | "preview">(
+    "settings",
+  );
+  const [copyStatus, setCopyStatus] = createSignal<
+    "idle" | "copying" | "success" | "error"
+  >("idle");
   const [resetPending, setResetPending] = createSignal(false);
-  const [previewDemoKind, setPreviewDemoKind] = createSignal<
-    "pasta" | "emote"
-  >("pasta");
+  const [previewDemoKind, setPreviewDemoKind] = createSignal<"pasta" | "emote">(
+    "pasta",
+  );
   const [showHomies, setShowHomies] = createSignal(
     DEFAULT_CHAT_CONFIG.showHomies,
   );
@@ -307,7 +324,9 @@ export default function ChatSetup() {
     String(DEFAULT_CHAT_CONFIG.emoteScale),
   );
   const [showGifs, setShowGifs] = createSignal(DEFAULT_CHAT_CONFIG.showGifs);
-  const [gifScale, setGifScale] = createSignal(String(DEFAULT_CHAT_CONFIG.gifScale));
+  const [gifScale, setGifScale] = createSignal(
+    String(DEFAULT_CHAT_CONFIG.gifScale),
+  );
   const [gigantifiedEmoteScale, setGigantifiedEmoteScale] = createSignal(
     String(DEFAULT_CHAT_CONFIG.gigantifiedEmoteScale),
   );
@@ -372,9 +391,9 @@ export default function ChatSetup() {
   const [overlayBorderColor, setOverlayBorderColor] = createSignal(
     DEFAULT_CHAT_CONFIG.overlayBorderColor,
   );
-  const [overlayWidthMode, setOverlayWidthMode] = createSignal<"parent" | "content">(
-    DEFAULT_CHAT_CONFIG.overlayWidthMode,
-  );
+  const [overlayWidthMode, setOverlayWidthMode] = createSignal<
+    "parent" | "content"
+  >(DEFAULT_CHAT_CONFIG.overlayWidthMode);
   const borderColorOpacity = createMemo(() => {
     const alpha = overlayBorderColor().slice(7);
     return /^[0-9a-f]{2}$/i.test(alpha)
@@ -384,9 +403,8 @@ export default function ChatSetup() {
   const [highlightTwitchEvents, setHighlightTwitchEvents] = createSignal(
     DEFAULT_CHAT_CONFIG.highlightTwitchEvents,
   );
-  const [eventColors, setEventColors] = createSignal<EventColorConfig>(
-    DEFAULT_EVENT_COLORS,
-  );
+  const [eventColors, setEventColors] =
+    createSignal<EventColorConfig>(DEFAULT_EVENT_COLORS);
   const [eventColorOpacity, setEventColorOpacity] = createSignal(
     String(DEFAULT_CHAT_CONFIG.eventColorOpacity),
   );
@@ -414,9 +432,8 @@ export default function ChatSetup() {
   const [showPredictions, setShowPredictions] = createSignal(
     DEFAULT_CHAT_CONFIG.showPredictions,
   );
-  const [showPredictionsOnlyWhileActive, setShowPredictionsOnlyWhileActive] = createSignal(
-    DEFAULT_CHAT_CONFIG.showPredictionsOnlyWhileActive,
-  );
+  const [showPredictionsOnlyWhileActive, setShowPredictionsOnlyWhileActive] =
+    createSignal(DEFAULT_CHAT_CONFIG.showPredictionsOnlyWhileActive);
   const [linkMode, setLinkMode] = createSignal<LinkDisplayMode>(
     DEFAULT_CHAT_CONFIG.linkMode,
   );
@@ -482,7 +499,7 @@ export default function ChatSetup() {
     });
   });
 
-const [activeSection, setActiveSection] =
+  const [activeSection, setActiveSection] =
     createSignal<SetupSectionId>("appearance");
   const [setupSearch, setSetupSearch] = createSignal("");
   const [setupSearchIndex, setSetupSearchIndex] = createSignal(0);
@@ -492,9 +509,14 @@ const [activeSection, setActiveSection] =
     if (query.length < MIN_SETUP_SEARCH_LENGTH) return [] as SetupSearchHit[];
     return collectSetupSearchHits(query);
   });
-  const matchedSearchSections = createMemo(() => new Set(
-    setupSearchHits().flatMap((hit) => (hit.sectionId ? [hit.sectionId] : [])),
-  ));
+  const matchedSearchSections = createMemo(
+    () =>
+      new Set(
+        setupSearchHits().flatMap((hit) =>
+          hit.sectionId ? [hit.sectionId] : [],
+        ),
+      ),
+  );
   const setupSearchCounter = createMemo(() =>
     formatSetupSearchCounter(setupSearchIndex(), setupSearchHits().length),
   );
@@ -581,17 +603,22 @@ const [activeSection, setActiveSection] =
       eventColorOpacity: setEventColorOpacity,
       eventColorDefault: (value) => setEventColor("eventColorDefault", value),
       eventColorFirst: (value) => setEventColor("eventColorFirst", value),
-      eventColorHighlight: (value) => setEventColor("eventColorHighlight", value),
+      eventColorHighlight: (value) =>
+        setEventColor("eventColorHighlight", value),
       eventColorReward: (value) => setEventColor("eventColorReward", value),
-      eventColorSubscription: (value) => setEventColor("eventColorSubscription", value),
+      eventColorSubscription: (value) =>
+        setEventColor("eventColorSubscription", value),
       eventColorRaid: (value) => setEventColor("eventColorRaid", value),
       eventColorStreak: (value) => setEventColor("eventColorStreak", value),
       eventColorPowerUp: (value) => setEventColor("eventColorPowerUp", value),
-      eventColorAnnPrimary: (value) => setEventColor("eventColorAnnPrimary", value),
-      eventColorAnnPurple: (value) => setEventColor("eventColorAnnPurple", value),
+      eventColorAnnPrimary: (value) =>
+        setEventColor("eventColorAnnPrimary", value),
+      eventColorAnnPurple: (value) =>
+        setEventColor("eventColorAnnPurple", value),
       eventColorAnnBlue: (value) => setEventColor("eventColorAnnBlue", value),
       eventColorAnnGreen: (value) => setEventColor("eventColorAnnGreen", value),
-      eventColorAnnOrange: (value) => setEventColor("eventColorAnnOrange", value),
+      eventColorAnnOrange: (value) =>
+        setEventColor("eventColorAnnOrange", value),
       twitchEventBold: setTwitchEventBold,
       twitchEventItalic: setTwitchEventItalic,
       showPredictions: setShowPredictions,
@@ -600,7 +627,8 @@ const [activeSection, setActiveSection] =
       linkColor: setLinkColor,
       usersColor: setUsersColor,
       readableColorsMode: setReadableColorsMode,
-      readableColorsContrast: (value) => setReadableColorsContrast(String(value)),
+      readableColorsContrast: (value) =>
+        setReadableColorsContrast(String(value)),
       hideLinkRewards: setHideLinkRewards,
       rteProxy: setRteProxy,
       rteAzureTts: setRteAzureTts,
@@ -616,7 +644,8 @@ const [activeSection, setActiveSection] =
   const scrollToSection = (id: SetupSectionId) => {
     if (id === activeSection()) return;
     const scroller = window.matchMedia("(min-width: 1100px)").matches
-      ? settingsScrollRef : bodyScrollRef;
+      ? settingsScrollRef
+      : bodyScrollRef;
     sectionScrollPositions.set(activeSection(), scroller?.scrollTop ?? 0);
     setActiveSection(id);
     if (scroller) scroller.scrollTop = sectionScrollPositions.get(id) ?? 0;
@@ -737,8 +766,9 @@ const [activeSection, setActiveSection] =
   });
 
   createEffect(() => {
-    const persistedConfig = chatConfigToSearchParams(buildConfig(channel().trim()))
-      .toString();
+    const persistedConfig = chatConfigToSearchParams(
+      buildConfig(channel().trim()),
+    ).toString();
     if (canPersistSetupConfig) {
       writeStoredSetupValue(SETUP_STORAGE_KEYS.config, persistedConfig);
     }
@@ -753,8 +783,10 @@ const [activeSection, setActiveSection] =
   const hasPreviewChannel = createMemo(
     () => hasTwitchChannel() || hasYouTubeChannel() || hasKickChannel(),
   );
-  const previewChannel = createMemo(() =>
-    channel().trim() || (hasYouTubeChannel() || hasKickChannel() ? "" : "chatyxpreview"),
+  const previewChannel = createMemo(
+    () =>
+      channel().trim() ||
+      (hasYouTubeChannel() || hasKickChannel() ? "" : "chatyxpreview"),
   );
   // Preview playback is deliberately separate from the exported OBS configuration.
   const previewConfig = createMemo(() => ({
@@ -1133,8 +1165,16 @@ const [activeSection, setActiveSection] =
     hint: () => t("setup.messageSourceHint"),
     control: (labelId) => (
       <div class="flex items-center gap-2">
-        <img class="size-5 rounded-sm" src={getPublicAssetUrl("img/platform-twitch.svg")} alt="Twitch" />
-        <img class="size-5 rounded-sm" src={getPublicAssetUrl("img/platform-youtube.svg")} alt="YouTube" />
+        <img
+          class="size-5 rounded-sm"
+          src={getPublicAssetUrl("img/platform-twitch.svg")}
+          alt="Twitch"
+        />
+        <img
+          class="size-5 rounded-sm"
+          src={getPublicAssetUrl("img/platform-youtube.svg")}
+          alt="YouTube"
+        />
         <SetupSelect
           aria-labelledby={labelId}
           value={platformMarker()}
@@ -1150,7 +1190,14 @@ const [activeSection, setActiveSection] =
     ),
   };
 
-  const behaviorRows = createBehaviorRows({ animation, setAnimation, removalAnimation, setRemovalAnimation, linkMode, setLinkMode });
+  const behaviorRows = createBehaviorRows({
+    animation,
+    setAnimation,
+    removalAnimation,
+    setRemovalAnimation,
+    linkMode,
+    setLinkMode,
+  });
 
   const behaviorToggles = createBehaviorToggles({
     fadeAnimation,
@@ -1193,7 +1240,6 @@ const [activeSection, setActiveSection] =
     show7tvUnlisted,
     setShow7tvUnlisted,
   });
-
 
   const ttsToggles = createTtsToggles({
     rteChatIsTts,
@@ -1330,13 +1376,29 @@ const [activeSection, setActiveSection] =
     <>
       <Title>ChatYX • {t("common.settings")}</Title>
 
-      <div class="setup-root dark" lang={locale()} data-mobile-view={mobileView()}>
+      <div
+        class="setup-root dark"
+        lang={locale()}
+        data-mobile-view={mobileView()}
+      >
         <div class="setup-shell">
-          <a class="setup-skip-link" href={mobileView() === "settings" ? "#setup-settings" : "#setup-preview"}>{t("common.skipToWorkspace")}</a>
+          <a
+            class="setup-skip-link"
+            href={
+              mobileView() === "settings" ? "#setup-settings" : "#setup-preview"
+            }
+          >
+            {t("common.skipToWorkspace")}
+          </a>
           <header class="setup-toolbar">
             <div class="setup-brand">
-              <span class="setup-brand-mark" aria-hidden="true"><img src={getPublicAssetUrl("img/emote-2x.webp")} alt="" /></span>
-              <div><h1>{t("toolbar.title")}</h1><p>{t("toolbar.description")}</p></div>
+              <span class="setup-brand-mark" aria-hidden="true">
+                <img src={getPublicAssetUrl("img/emote-2x.webp")} alt="" />
+              </span>
+              <div>
+                <h1>{t("toolbar.title")}</h1>
+                <p>{t("toolbar.description")}</p>
+              </div>
             </div>
             <div class="setup-toolbar-actions">
               <LanguageSwitcher />
@@ -1369,473 +1431,715 @@ const [activeSection, setActiveSection] =
               </a>
             </div>
           </header>
-          <div class="setup-view-switch" role="group" aria-label={t("common.workspace")}>
-            <button type="button" aria-pressed={mobileView() === "settings"} aria-controls="setup-settings" onClick={() => selectMobileView("settings")}><Icon icon={SlidersHorizontalIcon} size={16} aria-hidden="true" />{t("common.settings")}</button>
-            <button type="button" aria-pressed={mobileView() === "preview"} aria-controls="setup-preview" onClick={() => selectMobileView("preview")}><Icon icon={MonitorIcon} size={16} aria-hidden="true" />{t("common.preview")}</button>
+          <div
+            class="setup-view-switch"
+            role="group"
+            aria-label={t("common.workspace")}
+          >
+            <button
+              type="button"
+              aria-pressed={mobileView() === "settings"}
+              aria-controls="setup-settings"
+              onClick={() => selectMobileView("settings")}
+            >
+              <Icon icon={SlidersHorizontalIcon} size={16} aria-hidden="true" />
+              {t("common.settings")}
+            </button>
+            <button
+              type="button"
+              aria-pressed={mobileView() === "preview"}
+              aria-controls="setup-preview"
+              onClick={() => selectMobileView("preview")}
+            >
+              <Icon icon={MonitorIcon} size={16} aria-hidden="true" />
+              {t("common.preview")}
+            </button>
           </div>
           <main class="setup-body setup-pane-scroll" ref={bodyScrollRef}>
             <div class="setup-source-row">
-            <section class="setup-connection" aria-label={t("setup.channelsConnection")}>
-              <div class="setup-channel-field">
-                <label class="setup-field-label setup-platform-label" for="setup-twitch">
-                  <PlatformGlyph
-                    name="twitch"
-                    class="setup-platform-logo setup-platform-logo--twitch"
+              <section
+                class="setup-connection"
+                aria-label={t("setup.channelsConnection")}
+              >
+                <div class="setup-channel-field">
+                  <label
+                    class="setup-field-label setup-platform-label"
+                    for="setup-twitch"
+                  >
+                    <PlatformGlyph
+                      name="twitch"
+                      class="setup-platform-logo setup-platform-logo--twitch"
+                    />
+                    Twitch
+                  </label>
+                  <TwitchChannelField
+                    inputId="setup-twitch"
+                    value={channel()}
+                    onChange={setChannel}
                   />
-                  Twitch
-                </label>
-                <TwitchChannelField inputId="setup-twitch" value={channel()} onChange={setChannel} />
-              </div>
-              <div class="setup-channel-field">
-                <label class="setup-field-label setup-platform-label" for="setup-youtube">
-                  <PlatformGlyph
-                    name="youtube"
-                    class="setup-platform-logo setup-platform-logo--youtube"
+                </div>
+                <div class="setup-channel-field">
+                  <label
+                    class="setup-field-label setup-platform-label"
+                    for="setup-youtube"
+                  >
+                    <PlatformGlyph
+                      name="youtube"
+                      class="setup-platform-logo setup-platform-logo--youtube"
+                    />
+                    YouTube
+                  </label>
+                  <TwitchChannelField
+                    inputId="setup-youtube"
+                    value={youtubeChannel()}
+                    onChange={setYoutubeChannel}
+                    placeholder={t("setup.channelOrIdPlaceholder")}
+                    platformName="YouTube"
+                    platform="youtube"
+                    loadSummary={false}
                   />
-                  YouTube
-                </label>
-                <TwitchChannelField
-                  inputId="setup-youtube"
-                  value={youtubeChannel()}
-                  onChange={setYoutubeChannel}
-                  placeholder={t("setup.channelOrIdPlaceholder")}
-                  platformName="YouTube"
-                  platform="youtube"
-                  loadSummary={false}
-                />
-              </div>
-              <div class="setup-channel-field">
-                <label class="setup-field-label setup-platform-label" for="setup-kick">
-                  <img class="setup-platform-logo" src={getPublicAssetUrl("img/platform-kick.svg")} alt="" />
-                  Kick
-                </label>
-                <TwitchChannelField
-                  inputId="setup-kick"
-                  value={kickChannel()}
-                  onChange={setKickChannel}
-                  placeholder={t("setup.channelNamePlaceholder")}
-                  platformName="Kick"
-                  platform="kick"
-                  loadSummary={false}
-                />
-              </div>
-            </section>
-            <div class="setup-export">
-              <div class="setup-export-link">
-                <h2 class="setup-export-title">{t("setup.obsUrl")}</h2>
-                <Input id="setup-obs-url" type="text" readonly value={generatedUrl()} placeholder={t("setup.obsUrlPlaceholder")} onFocus={(event) => event.currentTarget.select()} class="setup-url-input" aria-label={t("setup.obsUrl")} />
-              </div>
-              <div class="setup-export-actions">
-                <div class="setup-export-primary-actions">
+                </div>
+                <div class="setup-channel-field">
+                  <label
+                    class="setup-field-label setup-platform-label"
+                    for="setup-kick"
+                  >
+                    <img
+                      class="setup-platform-logo"
+                      src={getPublicAssetUrl("img/platform-kick.svg")}
+                      alt=""
+                    />
+                    Kick
+                  </label>
+                  <TwitchChannelField
+                    inputId="setup-kick"
+                    value={kickChannel()}
+                    onChange={setKickChannel}
+                    placeholder={t("setup.channelNamePlaceholder")}
+                    platformName="Kick"
+                    platform="kick"
+                    loadSummary={false}
+                  />
+                </div>
+              </section>
+              <div class="setup-export">
+                <div class="setup-export-link">
+                  <h2 class="setup-export-title">{t("setup.obsUrl")}</h2>
+                  <Input
+                    id="setup-obs-url"
+                    type="text"
+                    readonly
+                    value={generatedUrl()}
+                    placeholder={t("setup.obsUrlPlaceholder")}
+                    onFocus={(event) => event.currentTarget.select()}
+                    class="setup-url-input"
+                    aria-label={t("setup.obsUrl")}
+                  />
+                </div>
+                <div class="setup-export-actions">
+                  <div class="setup-export-primary-actions">
+                    <Button
+                      type="button"
+                      onClick={copyToClipboard}
+                      disabled={!generatedUrl() || copyStatus() === "copying"}
+                      class={cn(
+                        "setup-export-action setup-url-copy-button",
+                        copyStatus() === "success" &&
+                          "setup-url-copy-button--success",
+                      )}
+                    >
+                      <Icon
+                        icon={Copy01Icon}
+                        class="setup-export-icon"
+                        aria-hidden="true"
+                      />
+                      {copyStatus() === "success"
+                        ? t("setup.copied")
+                        : t("setup.copy")}
+                    </Button>
+                    <Show when={generatedUrl()}>
+                      <a
+                        class="setup-export-action setup-open-link"
+                        href={generatedUrl()}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={t("setup.openOverlayNewTab")}
+                      >
+                        <Icon
+                          icon={LinkSquare01Icon}
+                          class="setup-export-icon"
+                          aria-hidden="true"
+                        />
+                        <span>{t("setup.open")}</span>
+                      </a>
+                    </Show>
+                  </div>
                   <Button
                     type="button"
-                    onClick={copyToClipboard}
-                    disabled={!generatedUrl() || copyStatus() === "copying"}
-                    class={cn(
-                      "setup-export-action setup-url-copy-button",
-                      copyStatus() === "success" && "setup-url-copy-button--success",
-                    )}
+                    variant="outline"
+                    class="setup-export-action setup-reset-button"
+                    onClick={resetSettings}
                   >
-                    <Icon icon={Copy01Icon} class="setup-export-icon" aria-hidden="true" />
-                    {copyStatus() === "success" ? t("setup.copied") : t("setup.copy")}
+                    <Icon
+                      icon={TrashIcon}
+                      class="setup-export-icon"
+                      aria-hidden="true"
+                    />
+                    {resetPending() ? t("setup.confirm") : t("setup.reset")}
                   </Button>
-                  <Show when={generatedUrl()}><a class="setup-export-action setup-open-link" href={generatedUrl()} target="_blank" rel="noreferrer" aria-label={t("setup.openOverlayNewTab")}><Icon icon={LinkSquare01Icon} class="setup-export-icon" aria-hidden="true" /><span>{t("setup.open")}</span></a></Show>
-                </div>
-                <Button type="button" variant="outline" class="setup-export-action setup-reset-button" onClick={resetSettings}>
-                  <Icon icon={TrashIcon} class="setup-export-icon" aria-hidden="true" />
-                  {resetPending() ? t("setup.confirm") : t("setup.reset")}
-                </Button>
-              </div>
-            </div>
-            </div>
-          <div class="setup-workspace">
-            <aside class="setup-sidebar setup-pane-scroll">
-              <p class="setup-sidebar-caption">{t("setup.overlaySettings")}</p>
-                <SetupNav active={activeSection()} onSelect={scrollToSection} matchedSections={matchedSearchSections()} />
-            </aside>
-
-            <div class="setup-settings-column">
-              <div class="setup-section-select">
-                <label for="setup-section-picker" class="setup-field-label">{t("setup.settingsSection")}</label>
-                <SetupSelect id="setup-section-picker" value={activeSection()} onChange={(event) => scrollToSection(event.currentTarget.value as SetupSectionId)}>
-                  <For each={SETUP_NAV}>{(item) => <option value={item.id}>{t(item.labelKey)}</option>}</For>
-                </SetupSelect>
-              </div>
-
-              <div class="setup-settings-search">
-                <div class="flex h-9 w-full items-center gap-2 rounded-md border border-input bg-background pl-2 pr-1 transition-colors focus-within:border-white focus-within:shadow-[inset_0_0_0_1px_white]">
-                  <button
-                    type="button"
-                    class="shrink-0 size-5 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
-                    aria-label={setupSearch() ? t("setup.clearSearch") : t("setup.searchSettings")}
-                    onClick={() => setSetupSearch("")}
-                    onMouseDown={(e) => e.preventDefault()}
-                  >
-                    <Show when={!setupSearch()}>
-                      <Icon icon={SearchingIcon} aria-hidden="true" />
-                    </Show>
-                    <Show when={setupSearch()}>
-                      <Icon icon={XIcon} class="text-sm" aria-hidden="true" />
-                    </Show>
-                  </button>
-                  <label for="setup-settings-search" class="sr-only">{t("setup.searchSettings")}</label>
-                  <input
-                    id="setup-settings-search"
-                    type="search"
-                    value={setupSearch()}
-                    onInput={(event) => setSetupSearch(event.currentTarget.value)}
-                    placeholder={t("setup.searchSettings")}
-                    class="h-7 min-w-0 flex-1 appearance-none border-0 bg-transparent px-0 text-sm text-foreground outline-none ring-0 placeholder:text-muted-foreground focus:border-0 focus:outline-none focus:ring-0"
-                  />
-                  <Show when={setupSearch().length > 0}>
-                    <div class="ml-auto flex shrink-0 items-center gap-1">
-                      <span class="whitespace-nowrap text-xs tabular-nums text-muted-foreground" aria-live="polite">{setupSearchCounter()}</span>
-                      <Button type="button" size="icon" variant="outline" class="size-7" disabled={setupSearchHits().length === 0} onClick={() => focusSearchResult(setupSearchIndex() - 1)} aria-label={t("setup.searchPrevious")}><Icon icon={ArrowLeft01Icon} aria-hidden="true" /></Button>
-                      <Button type="button" size="icon" variant="outline" class="size-7" disabled={setupSearchHits().length === 0} onClick={() => focusSearchResult(setupSearchIndex() + 1)} aria-label={t("setup.searchNext")}><Icon icon={ArrowRight01Icon} aria-hidden="true" /></Button>
-                    </div>
-                  </Show>
                 </div>
               </div>
+            </div>
+            <div class="setup-workspace">
+              <aside class="setup-sidebar setup-pane-scroll">
+                <p class="setup-sidebar-caption">
+                  {t("setup.overlaySettings")}
+                </p>
+                <SetupNav
+                  active={activeSection()}
+                  onSelect={scrollToSection}
+                  matchedSections={matchedSearchSections()}
+                />
+              </aside>
 
-              <div
-                id="setup-settings"
-                tabIndex={-1}
-                class="setup-settings"
-              >
-              <div
-                class="setup-settings-scroll setup-pane-scroll"
-                ref={(el) => {
-                  settingsScrollRef = el;
-                }}
-              >
-              <SetupImportCard
-                hidden={activeSection() !== "import"}
-                onImport={importSettings}
-                getCurrentTemplateSettings={() => toVisualSetupPatch(buildConfig(channel().trim()))}
-              />
-
-              <SectionCard
-                id="setup-section-appearance"
-                title={t("setup.appearanceTitle")}
-                description={t("setup.appearanceDescription")}
-                icon={TextIcon}
-                hidden={activeSection() !== "appearance"}
-              >
-                <div class="setup-field-group"><h3>{t("setup.messageFont")}</h3><ControlRows rows={appearanceRows.slice(0, 3)} /></div>
-                <div class="setup-field-group"><h3>{t("setup.weightAndEmotes")}</h3><ControlRows rows={appearanceRows.slice(3)} /></div>
-              </SectionCard>
-
-              <SectionCard
-                id="setup-section-styling"
-                title={t("setup.stylingTitle")}
-                description={t("setup.stylingDescription")}
-                icon={ColorsIcon}
-                hidden={activeSection() !== "styling"}
-              >
-                <div class="setup-field-group"><h3>{t("setup.textReadability")}</h3><ControlRows rows={stylingRows.slice(0, 5)} /></div>
-                <div class="setup-field-group"><h3>{t("setup.messageBacking")}</h3><ControlRows rows={stylingRows.slice(5)} /></div>
-                <Show when={toInt(overlayBorderWidth(), 0) > 0}>
-                  <div class="setup-field-group"><h3>{t("setup.borderColor")}</h3><ColorPickerField label={t("setup.borderColor")} color={overlayBorderColor().slice(0, 7)} opacity={borderColorOpacity()} onChange={({ color, opacity }) => setOverlayBorderColor(`${color}${Math.round(opacity * 2.55).toString(16).padStart(2, "0")}`)} /></div>
-                </Show>
-                <div class="setup-field-group">
-                  <h3>{t("setup.overlayWidthMode")}</h3>
+              <div class="setup-settings-column">
+                <div class="setup-section-select">
+                  <label for="setup-section-picker" class="setup-field-label">
+                    {t("setup.settingsSection")}
+                  </label>
                   <SetupSelect
-                    aria-label={t("setup.overlayWidthMode")}
-                    value={overlayWidthMode()}
-                    onChange={(e) => setOverlayWidthMode(e.currentTarget.value as "parent" | "content")}
+                    id="setup-section-picker"
+                    value={activeSection()}
+                    onChange={(event) =>
+                      scrollToSection(
+                        event.currentTarget.value as SetupSectionId,
+                      )
+                    }
                   >
-                    <option value="parent">{t("setup.overlayWidthModeParent")}</option>
-                    <option value="content">{t("setup.overlayWidthModeContent")}</option>
+                    <For each={SETUP_NAV}>
+                      {(item) => (
+                        <option value={item.id}>{t(item.labelKey)}</option>
+                      )}
+                    </For>
                   </SetupSelect>
                 </div>
-                <div class="setup-field-group"><h3>{t("setup.eventStyling")}</h3>
-                  <ToggleRows rows={[{
-                    label: () => t("setup.highlightTwitchEvents"),
-                    hint: () => t("setup.twitchEventsHighlightHint"),
-                    checked: highlightTwitchEvents,
-                    onChange: setHighlightTwitchEvents,
-                  }]} />
-                  <div class="mt-3 flex flex-col gap-3">
-                    <label class="text-xs font-medium text-foreground" for="setup-event-opacity">{t("setup.eventColorsOpacity")}</label>
-                    <div class="flex items-center gap-3">
-                      <Slider id="setup-event-opacity" minValue={0} maxValue={100} step={1} value={[toInt(eventColorOpacity(), DEFAULT_CHAT_CONFIG.eventColorOpacity)]} onChange={(value) => setEventColorOpacity(String(value[0] ?? 0))} class="flex-1" />
-                      <output class="w-10 text-right text-xs tabular-nums text-muted-foreground">{eventColorOpacity()}%</output>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                      <For each={eventColorPalette}>{(item) => (
-                        <ColorPickerField compact label={item.label()} triggerLabel={item.label()} color={eventColors()[item.field]} opacity={100} showOpacity={false} onChange={({ color }) => setEventColor(item.field, color)} />
-                      )}</For>
-                    </div>
-                  </div>
-                </div>
-                <div class="setup-field-group"><h3>{t("setup.nicknameColor")}</h3>
-                  <ToggleRows rows={[{
-                    label: () => t("setup.uniformNicknameColor"),
-                    hint: () => t("setup.uniformNicknameColorHint"),
-                    checked: usersColorEnabled,
-                    onChange: setUsersColorEnabled,
-                  }]} />
-                  <Show when={usersColorEnabled()}>
-                    <div class="pt-1">
-                      <ColorPickerField label={t("setup.nicknameColor")} color={usersColor()} opacity={100} showOpacity={false} onChange={({ color }) => setUsersColor(color)} />
-                    </div>
-                  </Show>
-                </div>
-                <div class="setup-field-group">
-                  <h3>{t("setup.readableColors")}</h3>
-                  <ControlRows rows={readableColorRows} />
-                </div>
-              </SectionCard>
 
-              <SectionCard
-                id="setup-section-behavior"
-                title={t("setup.behaviorTitle")}
-                description={t("setup.behaviorDescription")}
-                icon={ArrowUpRightStackIcon}
-                hidden={activeSection() !== "behavior"}
-              >
-                <div class="setup-field-group"><h3>{t("setup.animationAndLinks")}</h3><ControlRows rows={behaviorRows} /><Show when={linkMode() === "highlight"}><ControlRows rows={[linkColorRow]} /></Show></div>
-                <div class="setup-field-group"><h3>{t("setup.eventStyling")}</h3><ToggleRows rows={behaviorToggles.slice(0, 2)} /></div>
-                <div class="setup-field-group"><h3>{t("setup.messageFlow")}</h3><ToggleRows rows={behaviorToggles.slice(2)} /></div>
-              </SectionCard>
-
-              <SectionCard
-                id="setup-section-content"
-                title={t("setup.contentTitle")}
-                description={t("setup.contentDescription")}
-                icon={DashboardSquare03Icon}
-                hidden={activeSection() !== "content"}
-              >
-                <div class="setup-field-group"><h3>{t("setup.messagesAndEvents")}</h3><ToggleRows rows={contentToggles} /></div>
-                <div class="setup-field-group">
-                  <h3>{t("setup.badges")}</h3>
-                  <ControlRows rows={[messageSourceRow]} />
-                  <ToggleRows rows={[{
-                    label: () => t("setup.hideAllBadges"),
-                    checked: hideAllBadges,
-                    onChange: setHideAllBadges,
-                    hint: () => t("setup.hideAllBadgesHint"),
-                  }]} />
-                  <For each={badgeProviderRows}>
-                    {(row) => (
-                      <>
-                        <ToggleRows rows={[row.toggle]} />
-                        {row.extra}
-                      </>
-                    )}
-                  </For>
-                </div>
-              </SectionCard>
-
-              <SectionCard
-                id="setup-section-bots"
-                title={t("setup.botsTitle")}
-                description={t("setup.botsDescription")}
-                icon={BotMessageSquareIcon}
-                hidden={activeSection() !== "bots"}
-              >
-                <div class="setup-bot-row flex flex-col gap-2">
-                  <div>
-                    <SetupSwitch
-                      checked={!bots()}
-                      onChange={(hideBots) => setBots(!hideBots)}
-                       label={t("setup.hideBots")}
-                    />
-                  </div>
-                  <div class="text-xs font-medium text-foreground sm:text-sm">
-                     {t("setup.botNicknames")}
-                  </div>
-                  <div class={chipFieldClass}>
-                    <For each={botNames()}>
-                      {(login) => (
-                        <UserChip
-                          login={login}
-                          profiles={botProfiles}
-                          onRemove={removeBotName}
-                          removeLabel={() => t("setup.removeBot")}
-                        />
-                      )}
-                    </For>
-                    <SetupChipInput
-                      value={botInput()}
-                      onInput={setBotInput}
-                      onKeyDown={handleBotInputKeyDown}
-                      onCommit={() => {
-                        addBotNames(botInput());
-                        setBotInput("");
-                      }}
-                      label={t("setup.addBot")}
-                      placeholder={t("setup.nicknamePlaceholder")}
-                    />
-                  </div>
-                </div>
-
-                <div class="setup-bot-row flex flex-col gap-2">
-                  <div class="flex min-w-0 flex-col gap-0.5">
-                    <div class="text-xs font-medium text-foreground sm:text-sm">
-                      {t("setup.youtubeBotNicknames")}
-                    </div>
-                  </div>
-                  <div class={chipFieldClass}>
-                    <For each={youtubeBotNames()}>
-                      {(login) => (
-                        <UserChip
-                          login={login}
-                          profiles={EMPTY_BOT_PROFILES}
-                          onRemove={removeYouTubeBotName}
-                          removeLabel={() => t("setup.removeYouTubeBot")}
-                        />
-                      )}
-                    </For>
-                    <SetupChipInput
-                      value={youtubeBotInput()}
-                      onInput={setYoutubeBotInput}
-                      onKeyDown={handleYouTubeBotInputKeyDown}
-                      onCommit={() => {
-                        addYouTubeBotNames(youtubeBotInput());
-                        setYoutubeBotInput("");
-                      }}
-                      label={t("setup.addYouTubeBot")}
-                      placeholder={t("setup.nicknamePlaceholder")}
-                    />
-                  </div>
-                </div>
-
-                <div class="setup-bot-row flex flex-col gap-2">
-                  <div class="flex min-w-0 flex-col gap-0.5">
-                    <div class="text-xs font-medium text-foreground sm:text-sm">
-                      {t("setup.kickBotNicknames")}
-                    </div>
-                  </div>
-                  <div class={chipFieldClass}>
-                    <For each={kickBotNames()}>
-                      {(login) => (
-                        <UserChip
-                          login={login}
-                          profiles={kickBotProfiles}
-                          onRemove={removeKickBotName}
-                          removeLabel={() => t("setup.removeKickBot")}
-                        />
-                      )}
-                    </For>
-                    <SetupChipInput
-                      value={kickBotInput()}
-                      onInput={setKickBotInput}
-                      onKeyDown={handleKickBotInputKeyDown}
-                      onCommit={() => {
-                        addKickBotNames(kickBotInput());
-                        setKickBotInput("");
-                      }}
-                      label={t("setup.addKickBot")}
-                      placeholder={t("setup.nicknamePlaceholder")}
-                    />
-                  </div>
-                </div>
-
-                <div class="setup-bot-row flex flex-col gap-2">
-                  <div class="flex min-w-0 flex-col gap-0.5">
-                    <div class="text-xs font-medium text-foreground sm:text-sm">
-                       {t("setup.onlyTheseViewers")}
-                    </div>
-                    <div class="text-[11px] leading-snug text-muted-foreground sm:text-xs">
-                       {t("setup.onlyTheseViewersHint")}
-                    </div>
-                  </div>
-                  <div class={chipFieldClass}>
-                    <For each={allowedChatters()}>
-                      {(login) => (
-                        <UserChip
-                          login={login}
-                          profiles={botProfiles}
-                          onRemove={removeAllowedChatter}
-                          removeLabel={() => t("setup.removeViewer")}
-                        />
-                      )}
-                    </For>
-                    <SetupChipInput
-                      value={allowedChatterInput()}
-                      onInput={setAllowedChatterInput}
-                      onKeyDown={handleAllowedChatterInputKeyDown}
-                      onCommit={() => {
-                        addAllowedChatters(allowedChatterInput());
-                        setAllowedChatterInput("");
-                      }}
-                      label={t("setup.addViewer")}
-                      placeholder={t("setup.nicknamePlaceholder")}
-                    />
-                  </div>
-                </div>
-              </SectionCard>
-
-              <SectionCard
-                id="setup-section-tts"
-                title={t("setup.ttsTitle")}
-                description={t("setup.ttsDescription")}
-                icon={VoiceCommentIcon}
-                hidden={activeSection() !== "tts"}
-              >
-                <ToggleRows rows={ttsToggles} />
-                <VoiceCatalog />
-              </SectionCard>
-
-              <SectionCard
-                id="setup-section-rte"
-                title={t("setup.rteTitle")}
-                description={t("setup.rteDescription")}
-                icon={Blockchain05Icon}
-                hidden={activeSection() !== "rte"}
-              >
-                <ToggleRows rows={rteToggles} />
-              </SectionCard>
-            </div>
-            </div>
-            </div>
-
-            <div id="setup-preview" tabIndex={-1} class="setup-preview-pane setup-pane-scroll min-h-0 min-w-0 overflow-y-auto overscroll-contain min-[1100px]:h-full">
-              <div class="flex min-h-0 flex-col gap-2 pb-2 min-[1100px]:h-full min-[1100px]:pb-0">
-                <SectionCard
-                  title={t("setup.previewTitle")}
-                  compact
-                  class="setup-preview-section min-[1100px]:flex min-[1100px]:min-h-0 min-[1100px]:flex-1 min-[1100px]:flex-col"
-                >
-                  <div class="setup-preview-content">
-                    <PreviewControls
-                      stageBackdrop={stageBackdrop}
-                      setStageBackdrop={setStageBackdrop}
-                      stageColor={stageColor}
-                      setStageColor={setStageColor}
-                      previewMode={previewMode}
-                      setPreviewMode={setPreviewMode}
-                      previewDemoKind={previewDemoKind}
-                      setPreviewDemoKind={setPreviewDemoKind}
-                      demoPaused={demoPaused}
-                      setDemoPaused={setDemoPaused}
-                      messageSpeedValue={messageSpeedValue}
-                      messageSpeedLabel={messageSpeedLabel}
-                      setMessageSpeed={setMessageSpeed}
-                      hasPreviewChannel={hasPreviewChannel}
-                      isExternalOnly={isExternalOnly}
-                    />
-
-                    <div
-                      class="setup-preview-frame relative isolate h-[clamp(180px,36dvh,320px)] w-full shrink-0 overflow-hidden min-[1100px]:h-auto min-[1100px]:flex-1 min-[1100px]:min-h-[min(180px,36dvh)]"
-                      style={previewFrameStyle()}
+                <div class="setup-settings-search">
+                  <div class="flex h-9 w-full items-center gap-2 rounded-md border border-input bg-background pl-2 pr-1 transition-colors focus-within:border-white focus-within:shadow-[inset_0_0_0_1px_white]">
+                    <button
+                      type="button"
+                      class="shrink-0 size-5 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+                      aria-label={
+                        setupSearch()
+                          ? t("setup.clearSearch")
+                          : t("setup.searchSettings")
+                      }
+                      onClick={() => setSetupSearch("")}
+                      onMouseDown={(e) => e.preventDefault()}
                     >
-                      <iframe
-                        ref={iframeRef}
-                        src={previewUrl()}
-                        onLoad={() => previewSync.postConfig(previewConfig())}
-                        class="pointer-events-none block h-full w-full border-0 bg-transparent"
-                         title={t("setup.chatPreview")}
-                        scrolling="no"
-                        tabIndex={-1}
-                      />
-                    </div>
+                      <Show when={!setupSearch()}>
+                        <Icon icon={SearchingIcon} aria-hidden="true" />
+                      </Show>
+                      <Show when={setupSearch()}>
+                        <Icon icon={XIcon} class="text-sm" aria-hidden="true" />
+                      </Show>
+                    </button>
+                    <label for="setup-settings-search" class="sr-only">
+                      {t("setup.searchSettings")}
+                    </label>
+                    <input
+                      id="setup-settings-search"
+                      type="search"
+                      value={setupSearch()}
+                      onInput={(event) =>
+                        setSetupSearch(event.currentTarget.value)
+                      }
+                      placeholder={t("setup.searchSettings")}
+                      class="h-7 min-w-0 flex-1 appearance-none border-0 bg-transparent px-0 text-sm text-foreground outline-none ring-0 placeholder:text-muted-foreground focus:border-0 focus:outline-none focus:ring-0"
+                    />
+                    <Show when={setupSearch().length > 0}>
+                      <div class="ml-auto flex shrink-0 items-center gap-1">
+                        <span
+                          class="whitespace-nowrap text-xs tabular-nums text-muted-foreground"
+                          aria-live="polite"
+                        >
+                          {setupSearchCounter()}
+                        </span>
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="outline"
+                          class="size-7"
+                          disabled={setupSearchHits().length === 0}
+                          onClick={() =>
+                            focusSearchResult(setupSearchIndex() - 1)
+                          }
+                          aria-label={t("setup.searchPrevious")}
+                        >
+                          <Icon icon={ArrowLeft01Icon} aria-hidden="true" />
+                        </Button>
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="outline"
+                          class="size-7"
+                          disabled={setupSearchHits().length === 0}
+                          onClick={() =>
+                            focusSearchResult(setupSearchIndex() + 1)
+                          }
+                          aria-label={t("setup.searchNext")}
+                        >
+                          <Icon icon={ArrowRight01Icon} aria-hidden="true" />
+                        </Button>
+                      </div>
+                    </Show>
                   </div>
-                </SectionCard>
+                </div>
+
+                <div id="setup-settings" tabIndex={-1} class="setup-settings">
+                  <div
+                    class="setup-settings-scroll setup-pane-scroll"
+                    ref={(el) => {
+                      settingsScrollRef = el;
+                    }}
+                  >
+                    <SetupImportCard
+                      hidden={activeSection() !== "import"}
+                      onImport={importSettings}
+                      getCurrentTemplateSettings={() =>
+                        toVisualSetupPatch(buildConfig(channel().trim()))
+                      }
+                    />
+
+                    <SectionCard
+                      id="setup-section-appearance"
+                      title={t("setup.appearanceTitle")}
+                      description={t("setup.appearanceDescription")}
+                      icon={TextIcon}
+                      hidden={activeSection() !== "appearance"}
+                    >
+                      <div class="setup-field-group">
+                        <h3>{t("setup.messageFont")}</h3>
+                        <ControlRows rows={appearanceRows.slice(0, 3)} />
+                      </div>
+                      <div class="setup-field-group">
+                        <h3>{t("setup.weightAndEmotes")}</h3>
+                        <ControlRows rows={appearanceRows.slice(3)} />
+                      </div>
+                    </SectionCard>
+
+                    <SectionCard
+                      id="setup-section-styling"
+                      title={t("setup.stylingTitle")}
+                      description={t("setup.stylingDescription")}
+                      icon={ColorsIcon}
+                      hidden={activeSection() !== "styling"}
+                    >
+                      <div class="setup-field-group">
+                        <h3>{t("setup.textReadability")}</h3>
+                        <ControlRows rows={stylingRows.slice(0, 5)} />
+                      </div>
+                      <div class="setup-field-group">
+                        <h3>{t("setup.messageBacking")}</h3>
+                        <ControlRows rows={stylingRows.slice(5)} />
+                      </div>
+                      <Show when={toInt(overlayBorderWidth(), 0) > 0}>
+                        <div class="setup-field-group">
+                          <h3>{t("setup.borderColor")}</h3>
+                          <ColorPickerField
+                            label={t("setup.borderColor")}
+                            color={overlayBorderColor().slice(0, 7)}
+                            opacity={borderColorOpacity()}
+                            onChange={({ color, opacity }) =>
+                              setOverlayBorderColor(
+                                `${color}${Math.round(opacity * 2.55)
+                                  .toString(16)
+                                  .padStart(2, "0")}`,
+                              )
+                            }
+                          />
+                        </div>
+                      </Show>
+                      <div class="setup-field-group">
+                        <h3>{t("setup.overlayWidthMode")}</h3>
+                        <SetupSelect
+                          aria-label={t("setup.overlayWidthMode")}
+                          value={overlayWidthMode()}
+                          onChange={(e) =>
+                            setOverlayWidthMode(
+                              e.currentTarget.value as "parent" | "content",
+                            )
+                          }
+                        >
+                          <option value="parent">
+                            {t("setup.overlayWidthModeParent")}
+                          </option>
+                          <option value="content">
+                            {t("setup.overlayWidthModeContent")}
+                          </option>
+                        </SetupSelect>
+                      </div>
+                      <div class="setup-field-group">
+                        <h3>{t("setup.eventStyling")}</h3>
+                        <ToggleRows
+                          rows={[
+                            {
+                              label: () => t("setup.highlightTwitchEvents"),
+                              hint: () => t("setup.twitchEventsHighlightHint"),
+                              checked: highlightTwitchEvents,
+                              onChange: setHighlightTwitchEvents,
+                            },
+                          ]}
+                        />
+                        <div class="mt-3 flex flex-col gap-3">
+                          <label
+                            class="text-xs font-medium text-foreground"
+                            for="setup-event-opacity"
+                          >
+                            {t("setup.eventColorsOpacity")}
+                          </label>
+                          <div class="flex items-center gap-3">
+                            <Slider
+                              id="setup-event-opacity"
+                              minValue={0}
+                              maxValue={100}
+                              step={1}
+                              value={[
+                                toInt(
+                                  eventColorOpacity(),
+                                  DEFAULT_CHAT_CONFIG.eventColorOpacity,
+                                ),
+                              ]}
+                              onChange={(value) =>
+                                setEventColorOpacity(String(value[0] ?? 0))
+                              }
+                              class="flex-1"
+                            />
+                            <output class="w-10 text-right text-xs tabular-nums text-muted-foreground">
+                              {eventColorOpacity()}%
+                            </output>
+                          </div>
+                          <div class="flex flex-wrap gap-2">
+                            <For each={eventColorPalette}>
+                              {(item) => (
+                                <ColorPickerField
+                                  compact
+                                  label={item.label()}
+                                  triggerLabel={item.label()}
+                                  color={eventColors()[item.field]}
+                                  opacity={100}
+                                  showOpacity={false}
+                                  onChange={({ color }) =>
+                                    setEventColor(item.field, color)
+                                  }
+                                />
+                              )}
+                            </For>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="setup-field-group">
+                        <h3>{t("setup.nicknameColor")}</h3>
+                        <ToggleRows
+                          rows={[
+                            {
+                              label: () => t("setup.uniformNicknameColor"),
+                              hint: () => t("setup.uniformNicknameColorHint"),
+                              checked: usersColorEnabled,
+                              onChange: setUsersColorEnabled,
+                            },
+                          ]}
+                        />
+                        <Show when={usersColorEnabled()}>
+                          <div class="pt-1">
+                            <ColorPickerField
+                              label={t("setup.nicknameColor")}
+                              color={usersColor()}
+                              opacity={100}
+                              showOpacity={false}
+                              onChange={({ color }) => setUsersColor(color)}
+                            />
+                          </div>
+                        </Show>
+                      </div>
+                      <div class="setup-field-group">
+                        <h3>{t("setup.readableColors")}</h3>
+                        <ControlRows rows={readableColorRows} />
+                      </div>
+                    </SectionCard>
+
+                    <SectionCard
+                      id="setup-section-behavior"
+                      title={t("setup.behaviorTitle")}
+                      description={t("setup.behaviorDescription")}
+                      icon={ArrowUpRightStackIcon}
+                      hidden={activeSection() !== "behavior"}
+                    >
+                      <div class="setup-field-group">
+                        <h3>{t("setup.animationAndLinks")}</h3>
+                        <ControlRows rows={behaviorRows} />
+                        <Show when={linkMode() === "highlight"}>
+                          <ControlRows rows={[linkColorRow]} />
+                        </Show>
+                      </div>
+                      <div class="setup-field-group">
+                        <h3>{t("setup.eventStyling")}</h3>
+                        <ToggleRows rows={behaviorToggles.slice(0, 2)} />
+                      </div>
+                      <div class="setup-field-group">
+                        <h3>{t("setup.messageFlow")}</h3>
+                        <ToggleRows rows={behaviorToggles.slice(2)} />
+                      </div>
+                    </SectionCard>
+
+                    <SectionCard
+                      id="setup-section-content"
+                      title={t("setup.contentTitle")}
+                      description={t("setup.contentDescription")}
+                      icon={DashboardSquare03Icon}
+                      hidden={activeSection() !== "content"}
+                    >
+                      <div class="setup-field-group">
+                        <h3>{t("setup.messagesAndEvents")}</h3>
+                        <ToggleRows rows={contentToggles} />
+                      </div>
+                      <div class="setup-field-group">
+                        <h3>{t("setup.badges")}</h3>
+                        <ControlRows rows={[messageSourceRow]} />
+                        <ToggleRows
+                          rows={[
+                            {
+                              label: () => t("setup.hideAllBadges"),
+                              checked: hideAllBadges,
+                              onChange: setHideAllBadges,
+                              hint: () => t("setup.hideAllBadgesHint"),
+                            },
+                          ]}
+                        />
+                        <For each={badgeProviderRows}>
+                          {(row) => (
+                            <>
+                              <ToggleRows rows={[row.toggle]} />
+                              {row.extra}
+                            </>
+                          )}
+                        </For>
+                      </div>
+                    </SectionCard>
+
+                    <SectionCard
+                      id="setup-section-bots"
+                      title={t("setup.botsTitle")}
+                      description={t("setup.botsDescription")}
+                      icon={BotMessageSquareIcon}
+                      hidden={activeSection() !== "bots"}
+                    >
+                      <div class="setup-bot-row flex flex-col gap-2">
+                        <div>
+                          <SetupSwitch
+                            checked={!bots()}
+                            onChange={(hideBots) => setBots(!hideBots)}
+                            label={t("setup.hideBots")}
+                          />
+                        </div>
+                        <div class="text-xs font-medium text-foreground sm:text-sm">
+                          {t("setup.botNicknames")}
+                        </div>
+                        <div class={chipFieldClass}>
+                          <For each={botNames()}>
+                            {(login) => (
+                              <UserChip
+                                login={login}
+                                profiles={botProfiles}
+                                onRemove={removeBotName}
+                                removeLabel={() => t("setup.removeBot")}
+                              />
+                            )}
+                          </For>
+                          <SetupChipInput
+                            value={botInput()}
+                            onInput={setBotInput}
+                            onKeyDown={handleBotInputKeyDown}
+                            onCommit={() => {
+                              addBotNames(botInput());
+                              setBotInput("");
+                            }}
+                            label={t("setup.addBot")}
+                            placeholder={t("setup.nicknamePlaceholder")}
+                          />
+                        </div>
+                      </div>
+
+                      <div class="setup-bot-row flex flex-col gap-2">
+                        <div class="flex min-w-0 flex-col gap-0.5">
+                          <div class="text-xs font-medium text-foreground sm:text-sm">
+                            {t("setup.youtubeBotNicknames")}
+                          </div>
+                        </div>
+                        <div class={chipFieldClass}>
+                          <For each={youtubeBotNames()}>
+                            {(login) => (
+                              <UserChip
+                                login={login}
+                                profiles={EMPTY_BOT_PROFILES}
+                                onRemove={removeYouTubeBotName}
+                                removeLabel={() => t("setup.removeYouTubeBot")}
+                              />
+                            )}
+                          </For>
+                          <SetupChipInput
+                            value={youtubeBotInput()}
+                            onInput={setYoutubeBotInput}
+                            onKeyDown={handleYouTubeBotInputKeyDown}
+                            onCommit={() => {
+                              addYouTubeBotNames(youtubeBotInput());
+                              setYoutubeBotInput("");
+                            }}
+                            label={t("setup.addYouTubeBot")}
+                            placeholder={t("setup.nicknamePlaceholder")}
+                          />
+                        </div>
+                      </div>
+
+                      <div class="setup-bot-row flex flex-col gap-2">
+                        <div class="flex min-w-0 flex-col gap-0.5">
+                          <div class="text-xs font-medium text-foreground sm:text-sm">
+                            {t("setup.kickBotNicknames")}
+                          </div>
+                        </div>
+                        <div class={chipFieldClass}>
+                          <For each={kickBotNames()}>
+                            {(login) => (
+                              <UserChip
+                                login={login}
+                                profiles={kickBotProfiles}
+                                onRemove={removeKickBotName}
+                                removeLabel={() => t("setup.removeKickBot")}
+                              />
+                            )}
+                          </For>
+                          <SetupChipInput
+                            value={kickBotInput()}
+                            onInput={setKickBotInput}
+                            onKeyDown={handleKickBotInputKeyDown}
+                            onCommit={() => {
+                              addKickBotNames(kickBotInput());
+                              setKickBotInput("");
+                            }}
+                            label={t("setup.addKickBot")}
+                            placeholder={t("setup.nicknamePlaceholder")}
+                          />
+                        </div>
+                      </div>
+
+                      <div class="setup-bot-row flex flex-col gap-2">
+                        <div class="flex min-w-0 flex-col gap-0.5">
+                          <div class="text-xs font-medium text-foreground sm:text-sm">
+                            {t("setup.onlyTheseViewers")}
+                          </div>
+                          <div class="text-[11px] leading-snug text-muted-foreground sm:text-xs">
+                            {t("setup.onlyTheseViewersHint")}
+                          </div>
+                        </div>
+                        <div class={chipFieldClass}>
+                          <For each={allowedChatters()}>
+                            {(login) => (
+                              <UserChip
+                                login={login}
+                                profiles={botProfiles}
+                                onRemove={removeAllowedChatter}
+                                removeLabel={() => t("setup.removeViewer")}
+                              />
+                            )}
+                          </For>
+                          <SetupChipInput
+                            value={allowedChatterInput()}
+                            onInput={setAllowedChatterInput}
+                            onKeyDown={handleAllowedChatterInputKeyDown}
+                            onCommit={() => {
+                              addAllowedChatters(allowedChatterInput());
+                              setAllowedChatterInput("");
+                            }}
+                            label={t("setup.addViewer")}
+                            placeholder={t("setup.nicknamePlaceholder")}
+                          />
+                        </div>
+                      </div>
+                    </SectionCard>
+
+                    <SectionCard
+                      id="setup-section-tts"
+                      title={t("setup.ttsTitle")}
+                      description={t("setup.ttsDescription")}
+                      icon={VoiceCommentIcon}
+                      hidden={activeSection() !== "tts"}
+                    >
+                      <ToggleRows rows={ttsToggles} />
+                      <VoiceCatalog />
+                    </SectionCard>
+
+                    <SectionCard
+                      id="setup-section-rte"
+                      title={t("setup.rteTitle")}
+                      description={t("setup.rteDescription")}
+                      icon={Blockchain05Icon}
+                      hidden={activeSection() !== "rte"}
+                    >
+                      <ToggleRows rows={rteToggles} />
+                    </SectionCard>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                id="setup-preview"
+                tabIndex={-1}
+                class="setup-preview-pane setup-pane-scroll min-h-0 min-w-0 overflow-y-auto overscroll-contain min-[1100px]:h-full"
+              >
+                <div class="flex min-h-0 flex-col gap-2 pb-2 min-[1100px]:h-full min-[1100px]:pb-0">
+                  <SectionCard
+                    title={t("setup.previewTitle")}
+                    compact
+                    class="setup-preview-section min-[1100px]:flex min-[1100px]:min-h-0 min-[1100px]:flex-1 min-[1100px]:flex-col"
+                  >
+                    <div class="setup-preview-content">
+                      <PreviewControls
+                        stageBackdrop={stageBackdrop}
+                        setStageBackdrop={setStageBackdrop}
+                        stageColor={stageColor}
+                        setStageColor={setStageColor}
+                        previewMode={previewMode}
+                        setPreviewMode={setPreviewMode}
+                        previewDemoKind={previewDemoKind}
+                        setPreviewDemoKind={setPreviewDemoKind}
+                        demoPaused={demoPaused}
+                        setDemoPaused={setDemoPaused}
+                        messageSpeedValue={messageSpeedValue}
+                        messageSpeedLabel={messageSpeedLabel}
+                        setMessageSpeed={setMessageSpeed}
+                        hasPreviewChannel={hasPreviewChannel}
+                        isExternalOnly={isExternalOnly}
+                      />
+
+                      <div
+                        class="setup-preview-frame relative isolate h-[clamp(180px,36dvh,320px)] w-full shrink-0 overflow-hidden min-[1100px]:h-auto min-[1100px]:flex-1 min-[1100px]:min-h-[min(180px,36dvh)]"
+                        style={previewFrameStyle()}
+                      >
+                        <iframe
+                          ref={iframeRef}
+                          src={previewUrl()}
+                          onLoad={() => previewSync.postConfig(previewConfig())}
+                          class="pointer-events-none block h-full w-full border-0 bg-transparent"
+                          title={t("setup.chatPreview")}
+                          scrolling="no"
+                          tabIndex={-1}
+                        />
+                      </div>
+                    </div>
+                  </SectionCard>
+                </div>
               </div>
             </div>
-          </div>
           </main>
         </div>
       </div>

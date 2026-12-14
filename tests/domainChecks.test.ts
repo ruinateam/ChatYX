@@ -17,21 +17,23 @@ describe("domain checks", () => {
     const checks = getRteProxyDomainChecks();
 
     expect(checks.length).toBe(14);
-    expect(checks.every((check) =>
-      canRouteThroughRte(check.url, check.kind === "websocket" ? "websocket" : "http"),
-    )).toBeTrue();
+    expect(
+      checks.every((check) =>
+        canRouteThroughRte(
+          check.url,
+          check.kind === "websocket" ? "websocket" : "http",
+        ),
+      ),
+    ).toBeTrue();
   });
 
   test("records successful response status and latency", async () => {
-    const result = await checkDomain(
-      definition,
-      async (_input, init) => {
-        expect(init?.cache).toBe("no-store");
-        expect(init?.credentials).toBe("omit");
-        expect(init?.signal).toBeInstanceOf(AbortSignal);
-        return new Response(null, { status: 204 });
-      },
-    );
+    const result = await checkDomain(definition, async (_input, init) => {
+      expect(init?.cache).toBe("no-store");
+      expect(init?.credentials).toBe("omit");
+      expect(init?.signal).toBeInstanceOf(AbortSignal);
+      return new Response(null, { status: 204 });
+    });
 
     expect(result.state).toBe("ok");
     expect(result.status).toBe(204);
@@ -40,8 +42,9 @@ describe("domain checks", () => {
   });
 
   test("reports HTTP errors without exposing a network fallback", async () => {
-    const result = await checkDomain(definition, async () =>
-      new Response(null, { status: 503 }),
+    const result = await checkDomain(
+      definition,
+      async () => new Response(null, { status: 503 }),
     );
 
     expect(result.state).toBe("error");

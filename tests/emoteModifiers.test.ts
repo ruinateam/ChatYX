@@ -5,7 +5,10 @@ import {
   type EmoteModifierToken,
 } from "../src/utils/chat/emoteModifiers";
 
-function tokens(values: string[], targets: string[] = []): EmoteModifierToken[] {
+function tokens(
+  values: string[],
+  targets: string[] = [],
+): EmoteModifierToken[] {
   return values.map((raw) => ({
     raw,
     isWhitespace: /^\s+$/.test(raw),
@@ -71,9 +74,11 @@ describe("emote modifiers", () => {
       consumed: false,
       accessibleText: "w! Kappa ffzY",
     });
-    expect([resolved[0], resolved[1], resolved[3], resolved[4]].every(
-      (token) => token.consumed,
-    )).toBe(true);
+    expect(
+      [resolved[0], resolved[1], resolved[3], resolved[4]].every(
+        (token) => token.consumed,
+      ),
+    ).toBe(true);
   });
 
   test("does not consume modifiers across ordinary text or without a target", () => {

@@ -11,7 +11,8 @@ const previousRequest = networkClient.request;
 afterEach(() => {
   networkClient.request = previousRequest;
   globalThis.WebSocket = previousWebSocket;
-  if (previousWindow === undefined) delete (globalThis as { window?: unknown }).window;
+  if (previousWindow === undefined)
+    delete (globalThis as { window?: unknown }).window;
   else (globalThis as unknown as { window: unknown }).window = previousWindow;
 });
 
@@ -95,16 +96,23 @@ test("events from a closed socket cannot reconnect or feed the current owner", a
   const currentSocket = sockets[1];
 
   oldSocket.onmessage?.({
-    data: JSON.stringify({ op: 1, d: { session_id: "stale", heartbeat_interval: 1000 } }),
+    data: JSON.stringify({
+      op: 1,
+      d: { session_id: "stale", heartbeat_interval: 1000 },
+    }),
   });
   oldSocket.onerror?.(new Error("late failure"));
   oldSocket.onclose?.();
 
   expect((api as unknown as { sessionId: unknown }).sessionId).toBeNull();
-  expect((api as unknown as { heartbeatInterval: unknown }).heartbeatInterval).toBeNull();
+  expect(
+    (api as unknown as { heartbeatInterval: unknown }).heartbeatInterval,
+  ).toBeNull();
   expect(sockets).toHaveLength(2);
   expect((api as unknown as { ws: unknown }).ws).toBe(currentSocket);
-  expect((api as unknown as { reconnectTimeout: unknown }).reconnectTimeout).toBeNull();
+  expect(
+    (api as unknown as { reconnectTimeout: unknown }).reconnectTimeout,
+  ).toBeNull();
 
   api.disconnect();
 });
@@ -152,7 +160,9 @@ test("destroy during an in-flight connect leaves no orphan socket", async () => 
     const initialization = service.initialize("123");
     await started;
     service.destroy();
-    resolveRequest(Response.json({ user: { id: "1" }, emote_set: { id: "2" } }));
+    resolveRequest(
+      Response.json({ user: { id: "1" }, emote_set: { id: "2" } }),
+    );
     await initialization;
 
     expect(sockets).toBe(0);

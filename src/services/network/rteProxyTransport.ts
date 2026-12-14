@@ -47,16 +47,23 @@ function isPlainUrl(url: URL, protocol: string): boolean {
   );
 }
 
-export function rewriteRteHttpUrl(target: string, enabled: boolean = rteProxyEnabled): string {
+export function rewriteRteHttpUrl(
+  target: string,
+  enabled: boolean = rteProxyEnabled,
+): string {
   if (!enabled || !URL.canParse(target)) return target;
 
   const url = new URL(target);
-  const isAllowed = isPlainUrl(url, "https:") && RTE_PROXY_HTTP_HOSTS[url.hostname];
+  const isAllowed =
+    isPlainUrl(url, "https:") && RTE_PROXY_HTTP_HOSTS[url.hostname];
 
   return isAllowed ? `${RTE_PROXY_BASE}${target}` : target;
 }
 
-export function rewriteRteWebSocketUrl(target: string, enabled: boolean = rteProxyEnabled): string {
+export function rewriteRteWebSocketUrl(
+  target: string,
+  enabled: boolean = rteProxyEnabled,
+): string {
   if (!enabled || !URL.canParse(target)) return target;
 
   const url = new URL(target);
@@ -69,9 +76,10 @@ export function canRouteThroughRte(
   target: string,
   protocol: "http" | "websocket" = "http",
 ): boolean {
-  const rewritten = protocol === "websocket"
-    ? rewriteRteWebSocketUrl(target, true)
-    : rewriteRteHttpUrl(target, true);
+  const rewritten =
+    protocol === "websocket"
+      ? rewriteRteWebSocketUrl(target, true)
+      : rewriteRteHttpUrl(target, true);
   return rewritten !== target;
 }
 
@@ -86,13 +94,19 @@ export async function requestThroughRte(
   if (proxied === target) return fetch(target, init);
 
   const controller = new AbortController();
-  const timeout = globalThis.setTimeout(() => controller.abort(), RTE_PROXY_TIMEOUT_MS);
+  const timeout = globalThis.setTimeout(
+    () => controller.abort(),
+    RTE_PROXY_TIMEOUT_MS,
+  );
   const externalSignal = init?.signal;
   const abortFromExternalSignal = () => controller.abort();
 
   if (externalSignal) {
     if (externalSignal.aborted) controller.abort();
-    else externalSignal.addEventListener("abort", abortFromExternalSignal, { once: true });
+    else
+      externalSignal.addEventListener("abort", abortFromExternalSignal, {
+        once: true,
+      });
   }
 
   try {

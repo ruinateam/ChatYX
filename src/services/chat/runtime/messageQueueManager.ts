@@ -64,7 +64,9 @@ export class MessageQueueManager {
       this.options.onMessagesChange((messages) => {
         const nextMessages = [...messages, ...batch];
         if (nextMessages.length <= 100) return nextMessages;
-        return nextMessages.sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime()).slice(-100);
+        return nextMessages
+          .sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime())
+          .slice(-100);
       });
 
       const service = this.options.getService();

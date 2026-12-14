@@ -118,7 +118,10 @@ export function getOverlayStyleVariables(
     ? Math.min(Math.max(config.emoteScale, MIN_EMOTE_SCALE), MAX_EMOTE_SCALE)
     : 1;
   const gigantifiedEmoteScale = Number.isFinite(config.gigantifiedEmoteScale)
-    ? Math.min(Math.max(config.gigantifiedEmoteScale, MIN_EMOTE_SCALE), MAX_EMOTE_SCALE)
+    ? Math.min(
+        Math.max(config.gigantifiedEmoteScale, MIN_EMOTE_SCALE),
+        MAX_EMOTE_SCALE,
+      )
     : 1;
 
   const variables: Record<string, string> = {
@@ -127,7 +130,9 @@ export function getOverlayStyleVariables(
       (Number.parseInt(size.lineHeight, 10) * lineHeightPercent) / 100
     }px`,
     "--chat-font-weight": String(normalizeFontWeight(config.fontWeight)),
-    "--chat-nick-font-weight": String(normalizeFontWeight(config.nickFontWeight)),
+    "--chat-nick-font-weight": String(
+      normalizeFontWeight(config.nickFontWeight),
+    ),
     "--chat-badge-size": `${size.badgeSize}px`,
     "--chat-badge-margin-right": size.badgeMarginRight,
     "--chat-badge-margin-bottom": size.badgeMarginBottom,

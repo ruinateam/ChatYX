@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { DEFAULT_CHAT_CONFIG, type ChatConfig } from "../src/config/chatUrlParams";
+import {
+  DEFAULT_CHAT_CONFIG,
+  type ChatConfig,
+} from "../src/config/chatUrlParams";
 import type { Badge } from "../src/services/badges/badgeService";
 import {
   ChatPresentationService,
@@ -46,16 +49,22 @@ describe("RTE asset and presentation integration", () => {
       },
     });
     const presentation = new ChatPresentationService(
-      createChatPresentationConfig(config({
-        rteReyohohoBadge: false,
-        rteCustomCosmetics: false,
-      })),
+      createChatPresentationConfig(
+        config({
+          rteReyohohoBadge: false,
+          rteCustomCosmetics: false,
+        }),
+      ),
     );
 
-    await loader.loadRteUserAssets(config({
-      rteReyohohoBadge: false,
-      rteCustomCosmetics: false,
-    }), message(), presentation);
+    await loader.loadRteUserAssets(
+      config({
+        rteReyohohoBadge: false,
+        rteCustomCosmetics: false,
+      }),
+      message(),
+      presentation,
+    );
 
     expect(badgeCalls).toBe(0);
     expect(paintCalls).toBe(0);

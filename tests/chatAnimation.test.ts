@@ -20,15 +20,30 @@ describe("chat animation modes", () => {
     expect(fadeStyles).not.toMatch(/\b(?:transform|scale|translate):/);
     expect(fadeStyles).toContain("flex-direction: column-reverse");
     expect(fadeStyles).toContain("prefers-reduced-motion: reduce");
-    for (const type of ["flow", "reveal", "track", "slide", "slide-right"] as const) {
+    for (const type of [
+      "flow",
+      "reveal",
+      "track",
+      "slide",
+      "slide-right",
+    ] as const) {
       const styles = getAnimationStyles({ ...options, type });
       expect(styles).toContain("flex-direction: column-reverse");
       expect(styles).not.toContain("@keyframes");
       expect(styles).not.toContain("scale:");
     }
-    expect(getAnimationStyles({ ...options, type: "track" })).toContain(".chat-track");
-    expect(getAnimationStyles({ ...options, type: "reveal" })).not.toContain(".chat-track");
-    const ownOrder = getAnimationStyles({ ...options, type: "track", horizontal: true, reverseLineOrder: true });
+    expect(getAnimationStyles({ ...options, type: "track" })).toContain(
+      ".chat-track",
+    );
+    expect(getAnimationStyles({ ...options, type: "reveal" })).not.toContain(
+      ".chat-track",
+    );
+    const ownOrder = getAnimationStyles({
+      ...options,
+      type: "track",
+      horizontal: true,
+      reverseLineOrder: true,
+    });
     expect(ownOrder).not.toContain("column-reverse");
     expect(ownOrder).not.toContain(".chat-track");
     expect(getAnimationStyles({ ...options, type: "scroll" })).toBe("");

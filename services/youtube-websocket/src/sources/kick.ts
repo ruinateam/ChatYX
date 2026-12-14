@@ -63,7 +63,9 @@ type KickRealtimeCredentials = {
 };
 
 function asRecord(value: unknown): Record<string, unknown> {
-  return value && typeof value === "object" ? value as Record<string, unknown> : {};
+  return value && typeof value === "object"
+    ? (value as Record<string, unknown>)
+    : {};
 }
 
 function asString(value: unknown): string {
@@ -71,7 +73,9 @@ function asString(value: unknown): string {
 }
 
 function asId(value: unknown): string {
-  return typeof value === "string" || typeof value === "number" ? String(value) : "";
+  return typeof value === "string" || typeof value === "number"
+    ? String(value)
+    : "";
 }
 
 function isSafeHttpsUrl(value: unknown): value is string {
@@ -93,9 +97,10 @@ function isSafeWebSocketUrl(value: unknown): value is string {
 }
 
 function normalizeSender(sender: KickSender | undefined): ChatSourceAuthor {
-  const identity = sender?.identity && typeof sender.identity === "object"
-    ? sender.identity
-    : undefined;
+  const identity =
+    sender?.identity && typeof sender.identity === "object"
+      ? sender.identity
+      : undefined;
   const badgeTypes = new Set(
     (Array.isArray(identity?.badges) ? identity.badges : [])
       .map((badge) => asString(badge.type).toLowerCase())
@@ -103,7 +108,9 @@ function normalizeSender(sender: KickSender | undefined): ChatSourceAuthor {
   );
   const color = asString(identity?.color);
   const badges = (Array.isArray(identity?.badges_v2) ? identity.badges_v2 : [])
-    .filter((badge) => badge.selected !== false && isSafeHttpsUrl(badge.image_url))
+    .filter(
+      (badge) => badge.selected !== false && isSafeHttpsUrl(badge.image_url),
+    )
     .map((badge) => ({
       url: asString(badge.image_url),
       tooltip: asString(badge.name) || "Kick badge",
@@ -148,7 +155,8 @@ export function normalizeKickMessage(value: unknown): ChatSourceMessage | null {
   const id = asString(message.id);
   const author = normalizeSender(message.sender);
   if (!id || !author.name) return null;
-  const reply = message.type === "reply" ? parseReply(message.metadata) : undefined;
+  const reply =
+    message.type === "reply" ? parseReply(message.metadata) : undefined;
   const createdAt = asString(message.createdAt) || asString(message.created_at);
   return {
     type: "message",
@@ -170,7 +178,8 @@ function parseKickRealtimePublication(value: unknown) {
   try {
     return {
       event,
-      payload: typeof rawMessage === "string" ? JSON.parse(rawMessage) : rawMessage,
+      payload:
+        typeof rawMessage === "string" ? JSON.parse(rawMessage) : rawMessage,
     };
   } catch {
     return null;
@@ -179,14 +188,18 @@ function parseKickRealtimePublication(value: unknown) {
 
 function getDeletedMessageId(value: unknown): string {
   const payload = asRecord(value);
-  return asId(asRecord(payload.message).id)
-    || asId(payload.id)
-    || asId(payload.message_id)
-    || asId(payload.messageId)
-    || asId(payload.message);
+  return (
+    asId(asRecord(payload.message).id) ||
+    asId(payload.id) ||
+    asId(payload.message_id) ||
+    asId(payload.messageId) ||
+    asId(payload.message)
+  );
 }
 
-export function normalizeKickRealtimeEvent(value: unknown): ChatSourceEvent | null {
+export function normalizeKickRealtimeEvent(
+  value: unknown,
+): ChatSourceEvent | null {
   const publication = parseKickRealtimePublication(value);
   if (!publication) return null;
   if (publication.event === KICK_CHAT_EVENT) {
@@ -199,7 +212,9 @@ export function normalizeKickRealtimeEvent(value: unknown): ChatSourceEvent | nu
   return null;
 }
 
-export function normalizeKickRealtimeMessage(value: unknown): ChatSourceMessage | null {
+export function normalizeKickRealtimeMessage(
+  value: unknown,
+): ChatSourceMessage | null {
   const event = normalizeKickRealtimeEvent(value);
   return event?.type === "message" ? event : null;
 }
@@ -207,9 +222,7 @@ export function normalizeKickRealtimeMessage(value: unknown): ChatSourceMessage 
 export function normalizeKickHistory(value: unknown): ChatSourceMessage[] {
   const data = asRecord(value);
   const rawMessages = asRecord(data.data).messages;
-  const messages: unknown[] = Array.isArray(rawMessages)
-    ? rawMessages
-    : [];
+  const messages: unknown[] = Array.isArray(rawMessages) ? rawMessages : [];
   return messages
     .map(normalizeKickMessage)
     .filter((message): message is ChatSourceMessage => message !== null)
@@ -246,19 +259,26 @@ function getRealtimeUrl(value: Record<string, unknown>): string {
 }
 
 async function resolveKickChannel(slug: string): Promise<KickChannel> {
-  const response = await fetch(`${KICK_CHANNEL_ENDPOINT}/${encodeURIComponent(slug)}`, {
-    headers: { accept: "application/json" },
-    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-  });
-  if (!response.ok) throw new Error(`Kick channel lookup failed (${response.status})`);
+  const response = await fetch(
+    `${KICK_CHANNEL_ENDPOINT}/${encodeURIComponent(slug)}`,
+    {
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+    },
+  );
+  if (!response.ok)
+    throw new Error(`Kick channel lookup failed (${response.status})`);
   const data = asRecord(await response.json());
   const channelId = asId(data.id);
   const chatroomId = asId(asRecord(data.chatroom).id);
-  if (!channelId || !chatroomId) throw new Error(`Kick chatroom not found: ${slug}`);
+  if (!channelId || !chatroomId)
+    throw new Error(`Kick chatroom not found: ${slug}`);
   return { channelId, chatroomId };
 }
 
-async function fetchKickHistory(channelId: string): Promise<ChatSourceMessage[]> {
+async function fetchKickHistory(
+  channelId: string,
+): Promise<ChatSourceMessage[]> {
   const response = await fetch(
     `https://web.kick.com/api/v1/chat/${encodeURIComponent(channelId)}/history`,
     {
@@ -266,15 +286,20 @@ async function fetchKickHistory(channelId: string): Promise<ChatSourceMessage[]>
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     },
   );
-  if (!response.ok) throw new Error(`Kick history request failed (${response.status})`);
+  if (!response.ok)
+    throw new Error(`Kick history request failed (${response.status})`);
   return normalizeKickHistory(await response.json());
 }
 
-async function resolveRealtimeCredentials(channelId: string): Promise<KickRealtimeCredentials> {
+async function resolveRealtimeCredentials(
+  channelId: string,
+): Promise<KickRealtimeCredentials> {
   const clientId = crypto.randomUUID();
   const connectionRequest = {
     client: { id: clientId, type: "web" },
-    capabilities: { accepted_providers: [{ provider: "pusher" }, { provider: "centrifugo" }] },
+    capabilities: {
+      accepted_providers: [{ provider: "pusher" }, { provider: "centrifugo" }],
+    },
   };
   const [connection, channelConnection, auth] = await Promise.all([
     fetchKickJson(`${KICK_REALTIME_ENDPOINT}/connection`, connectionRequest),
@@ -282,7 +307,9 @@ async function resolveRealtimeCredentials(channelId: string): Promise<KickRealti
       `${KICK_REALTIME_ENDPOINT}/channels/${encodeURIComponent(channelId)}/chat/connection`,
       connectionRequest,
     ),
-    fetchKickJson(`${KICK_REALTIME_ENDPOINT}/auth/connection`, { client_id: clientId }),
+    fetchKickJson(`${KICK_REALTIME_ENDPOINT}/auth/connection`, {
+      client_id: clientId,
+    }),
   ]);
   const token = asString(asRecord(auth.data).token);
   const url = getRealtimeUrl(channelConnection) || getRealtimeUrl(connection);
@@ -341,18 +368,28 @@ export class KickSourceWorker implements ChatSourceWorker {
       const socket = new WebSocket(credentials.url);
       this.socket = socket;
       socket.onopen = () => {
-        socket.send([
-          JSON.stringify({ connect: { token: credentials.token, name: "js" }, id: 1 }),
-          JSON.stringify({
-            subscribe: { channel: `chatrooms.${this.chatroomId}.v2`, flag: 1 },
-            id: 2,
-          }),
-        ].join("\n"));
+        socket.send(
+          [
+            JSON.stringify({
+              connect: { token: credentials.token, name: "js" },
+              id: 1,
+            }),
+            JSON.stringify({
+              subscribe: {
+                channel: `chatrooms.${this.chatroomId}.v2`,
+                flag: 1,
+              },
+              id: 2,
+            }),
+          ].join("\n"),
+        );
       };
-      socket.onmessage = (event) => this.handleCentrifugoMessage(socket, String(event.data));
+      socket.onmessage = (event) =>
+        this.handleCentrifugoMessage(socket, String(event.data));
       socket.onclose = () => {
         if (this.socket !== socket || this.stopped) return;
-        if (this.credentialRefreshTimer) clearTimeout(this.credentialRefreshTimer);
+        if (this.credentialRefreshTimer)
+          clearTimeout(this.credentialRefreshTimer);
         this.credentialRefreshTimer = null;
         this.listener?.({
           type: "status",
@@ -365,7 +402,10 @@ export class KickSourceWorker implements ChatSourceWorker {
       };
       socket.onerror = () => socket.close();
     } catch (error) {
-      const reason = error instanceof Error ? error.message : "Kick realtime connection failed";
+      const reason =
+        error instanceof Error
+          ? error.message
+          : "Kick realtime connection failed";
       this.listener?.({
         type: "status",
         platform: "kick",
@@ -407,7 +447,11 @@ export class KickSourceWorker implements ChatSourceWorker {
 
       if (Number(frame.id) === 2 && "subscribe" in frame) {
         this.reconnectAttempt = 0;
-        this.listener?.({ type: "status", platform: "kick", state: "connected" });
+        this.listener?.({
+          type: "status",
+          platform: "kick",
+          state: "connected",
+        });
       }
     }
   }
@@ -420,13 +464,17 @@ export class KickSourceWorker implements ChatSourceWorker {
     );
     this.credentialRefreshTimer = setTimeout(() => {
       this.credentialRefreshTimer = null;
-      if (this.socket === socket) socket.close(1000, "Refreshing Kick guest credentials");
+      if (this.socket === socket)
+        socket.close(1000, "Refreshing Kick guest credentials");
     }, delay);
   }
 
   private scheduleReconnect() {
     if (this.reconnectTimer || this.stopped) return;
-    const delay = Math.min(MAX_RECONNECT_DELAY_MS, 1000 * 2 ** this.reconnectAttempt);
+    const delay = Math.min(
+      MAX_RECONNECT_DELAY_MS,
+      1000 * 2 ** this.reconnectAttempt,
+    );
     this.reconnectAttempt += 1;
     this.reconnectTimer = setTimeout(() => {
       this.reconnectTimer = null;

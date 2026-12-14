@@ -77,21 +77,38 @@ export interface SupportInfo {
 
 // Constants
 
-const MAX_SNAPSHOTS = 60, MAX_FRAME_SAMPLES = 250, SNAPSHOT_INTERVAL_MS = 1000;
-const REFRESH_ESTIMATE_INTERVAL = 5, MIN_FPS_WINDOW = 5;
+const MAX_SNAPSHOTS = 60,
+  MAX_FRAME_SAMPLES = 250,
+  SNAPSHOT_INTERVAL_MS = 1000;
+const REFRESH_ESTIMATE_INTERVAL = 5,
+  MIN_FPS_WINDOW = 5;
 
 // Module-level state (private)
 
-let _rafId = 0, _intervalId = 0, _observers: PerformanceObserver[] = [];
-let _frameSamples: number[] = [], _rafTimestamps: number[] = [], _lastFrameTime = 0;
-let _frameCount = 0, _fpsHistory: number[] = [], _prevHeapUsed = 0;
-let _ltMs = 0, _ltCount = 0, _lcpMs = 0;
-let _snapshots: CollectorSnapshot[] = [], _listeners = new Set<SnapshotListener>();
-let _started = false, _startTime = 0, _lastSnapshotTime = 0, _refreshRate = 60, _ticksSinceRefresh = 0;
+let _rafId = 0,
+  _intervalId = 0,
+  _observers: PerformanceObserver[] = [];
+let _frameSamples: number[] = [],
+  _rafTimestamps: number[] = [],
+  _lastFrameTime = 0;
+let _frameCount = 0,
+  _fpsHistory: number[] = [],
+  _prevHeapUsed = 0;
+let _ltMs = 0,
+  _ltCount = 0,
+  _lcpMs = 0;
+let _snapshots: CollectorSnapshot[] = [],
+  _listeners = new Set<SnapshotListener>();
+let _started = false,
+  _startTime = 0,
+  _lastSnapshotTime = 0,
+  _refreshRate = 60,
+  _ticksSinceRefresh = 0;
 let _online = typeof navigator !== "undefined" ? navigator.onLine : true;
 let _visible = typeof document !== "undefined" ? !document.hidden : true;
 // Observer/API support — populated in start()
-let _hasLongTaskObserver = false, _hasLcpObserver = false;
+let _hasLongTaskObserver = false,
+  _hasLcpObserver = false;
 
 // Helpers
 
@@ -249,10 +266,18 @@ function notifyListeners(snapshot: CollectorSnapshot): void {
 }
 
 // Named function references for removeEventListener
-function handleOnline(): void { _online = true; }
-function handleOffline(): void { _online = false; }
-function handleVisibility(): void { _visible = !document.hidden; }
-function handleResize(): void { /* env read lazily at snapshot time */ }
+function handleOnline(): void {
+  _online = true;
+}
+function handleOffline(): void {
+  _online = false;
+}
+function handleVisibility(): void {
+  _visible = !document.hidden;
+}
+function handleResize(): void {
+  /* env read lazily at snapshot time */
+}
 
 function takeSnapshot(): void {
   const now = performance.now();
@@ -271,14 +296,19 @@ function takeSnapshot(): void {
   const p99 = len > 0 ? percentile(sorted, 99) : 0;
   const worst = len > 0 ? sorted[len - 1] : 0;
   const budget = frameBudget(_refreshRate);
-  const dropped = window.filter((t) => classifyFrame(t, budget) === "dropped").length;
+  const dropped = window.filter(
+    (t) => classifyFrame(t, budget) === "dropped",
+  ).length;
   // Rolling min FPS (5s window)
   _fpsHistory.push(fps);
   if (_fpsHistory.length > MIN_FPS_WINDOW) _fpsHistory.shift();
   const minFps = _fpsHistory.length > 0 ? Math.min(..._fpsHistory) : 0;
   // Refresh rate estimation
   _ticksSinceRefresh++;
-  if (_ticksSinceRefresh >= REFRESH_ESTIMATE_INTERVAL && _rafTimestamps.length >= 2) {
+  if (
+    _ticksSinceRefresh >= REFRESH_ESTIMATE_INTERVAL &&
+    _rafTimestamps.length >= 2
+  ) {
     _refreshRate = estimateRefreshRate(_rafTimestamps);
     _rafTimestamps = _rafTimestamps.slice(-60);
     _ticksSinceRefresh = 0;
@@ -295,12 +325,23 @@ function takeSnapshot(): void {
   // LCP
   const lcp = _lcpMs > 0 ? _lcpMs : null;
   const snapshot: CollectorSnapshot = {
-    timestamp: now, fps, refreshRate: _refreshRate,
-    frameTimeP50Ms: p50, frameTimeP95Ms: p95, frameTimeP99Ms: p99,
-    frameTimeWorstMs: worst, low1PercentFps: low1Fps,
-    droppedFrames: dropped, minFps, cpuMs, longTaskCount: ltCount,
-    memory: mem, domNodes: document.querySelectorAll("*").length,
-    lcpMs: lcp, env: collectEnvironment(), uptimeSec: elapsed,
+    timestamp: now,
+    fps,
+    refreshRate: _refreshRate,
+    frameTimeP50Ms: p50,
+    frameTimeP95Ms: p95,
+    frameTimeP99Ms: p99,
+    frameTimeWorstMs: worst,
+    low1PercentFps: low1Fps,
+    droppedFrames: dropped,
+    minFps,
+    cpuMs,
+    longTaskCount: ltCount,
+    memory: mem,
+    domNodes: document.querySelectorAll("*").length,
+    lcpMs: lcp,
+    env: collectEnvironment(),
+    uptimeSec: elapsed,
   };
   _snapshots.push(snapshot);
   if (_snapshots.length > MAX_SNAPSHOTS) {

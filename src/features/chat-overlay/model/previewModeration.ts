@@ -17,11 +17,18 @@ export function selectPreviewModeration(
     counts.set(username, (counts.get(username) ?? 0) + 1);
   }
   // Prefer an author with multiple rows so the demo also exercises batch removal.
-  const repeated = visible.filter((message) => (counts.get(message.username.toLowerCase()) ?? 0) > 1);
+  const repeated = visible.filter(
+    (message) => (counts.get(message.username.toLowerCase()) ?? 0) > 1,
+  );
   const candidates = repeated.length ? repeated : visible;
-  const username = candidates[Math.floor(random() * candidates.length)].username.toLowerCase();
+  const username =
+    candidates[Math.floor(random() * candidates.length)].username.toLowerCase();
   return {
     mutedUsername: username,
-    ids: new Set(messages.filter((message) => message.username.toLowerCase() === username).map((message) => message.id)),
+    ids: new Set(
+      messages
+        .filter((message) => message.username.toLowerCase() === username)
+        .map((message) => message.id),
+    ),
   };
 }

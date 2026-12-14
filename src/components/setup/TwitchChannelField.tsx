@@ -36,7 +36,8 @@ type Metric = {
   key: string;
   label: string;
   value: number;
-  icon: "twitch" | "sevenTv" | "bttv" | "ffz" | "vip" | "mod" | "founder" | "lead";
+  icon:
+    "twitch" | "sevenTv" | "bttv" | "ffz" | "vip" | "mod" | "founder" | "lead";
 };
 
 const KICK_SEARCH_DELAY_MS = 220;
@@ -45,7 +46,8 @@ const METRIC_IMAGE_ICON_URLS: Partial<Record<Metric["icon"], string>> = {
   ffz: "https://www.frankerfacez.com/static/images/favicon-32.png",
   mod: "https://static-cdn.jtvnw.net/badges/v1/3267646d-33f0-4b17-b3df-f923a41db1d0/3",
   vip: "https://static-cdn.jtvnw.net/badges/v1/b817aba4-fad8-49e2-b88a-7cc744dfa6ec/3",
-  founder: "https://static-cdn.jtvnw.net/badges/v1/511b78a9-ab37-472f-9569-457753bbe7d3/3",
+  founder:
+    "https://static-cdn.jtvnw.net/badges/v1/511b78a9-ab37-472f-9569-457753bbe7d3/3",
 };
 
 function compactNumber(value: number, localeName: string): string {
@@ -120,14 +122,49 @@ export function TwitchChannelField(props: TwitchChannelFieldProps) {
     if (!data) return [];
 
     const allMetrics: Metric[] = [
-      { key: "twitch", label: t("setup.channelMetrics.twitchEmotes"), value: data.emotes.twitch, icon: "twitch" },
-      { key: "seven-tv", label: t("setup.channelMetrics.sevenTvEmotes"), value: data.emotes.sevenTv, icon: "sevenTv" },
-      { key: "bttv", label: t("setup.channelMetrics.bttvEmotes"), value: data.emotes.bttv, icon: "bttv" },
-      { key: "ffz", label: t("setup.channelMetrics.ffzEmotes"), value: data.emotes.ffz, icon: "ffz" },
+      {
+        key: "twitch",
+        label: t("setup.channelMetrics.twitchEmotes"),
+        value: data.emotes.twitch,
+        icon: "twitch",
+      },
+      {
+        key: "seven-tv",
+        label: t("setup.channelMetrics.sevenTvEmotes"),
+        value: data.emotes.sevenTv,
+        icon: "sevenTv",
+      },
+      {
+        key: "bttv",
+        label: t("setup.channelMetrics.bttvEmotes"),
+        value: data.emotes.bttv,
+        icon: "bttv",
+      },
+      {
+        key: "ffz",
+        label: t("setup.channelMetrics.ffzEmotes"),
+        value: data.emotes.ffz,
+        icon: "ffz",
+      },
       { key: "vips", label: "VIP", value: data.roles.vips, icon: "vip" },
-      { key: "mods", label: t("setup.channelMetrics.moderators"), value: data.roles.moderators, icon: "mod" },
-      { key: "founders", label: t("setup.channelMetrics.founders"), value: data.roles.founders, icon: "founder" },
-      { key: "leadmods", label: t("setup.channelMetrics.leadModerators"), value: data.roles.leadModerators, icon: "lead" },
+      {
+        key: "mods",
+        label: t("setup.channelMetrics.moderators"),
+        value: data.roles.moderators,
+        icon: "mod",
+      },
+      {
+        key: "founders",
+        label: t("setup.channelMetrics.founders"),
+        value: data.roles.founders,
+        icon: "founder",
+      },
+      {
+        key: "leadmods",
+        label: t("setup.channelMetrics.leadModerators"),
+        value: data.roles.leadModerators,
+        icon: "lead",
+      },
     ];
 
     return allMetrics.filter((metric) => metric.value > 0);
@@ -305,41 +342,49 @@ export function TwitchChannelField(props: TwitchChannelFieldProps) {
               {loginFallbackName(login())}
             </span>
           )}
-            <span
-              class="twitch-channel-main"
-              classList={{ "twitch-channel-main--simple": props.loadSummary === false }}
-            >
-              <span class="twitch-channel-title-row">
-                <span class="twitch-channel-name" title={displayName()}>{displayName()}</span>
-                {props.loadSummary !== false && loading() && <span class="twitch-channel-loading" />}
+          <span
+            class="twitch-channel-main"
+            classList={{
+              "twitch-channel-main--simple": props.loadSummary === false,
+            }}
+          >
+            <span class="twitch-channel-title-row">
+              <span class="twitch-channel-name" title={displayName()}>
+                {displayName()}
               </span>
-              {props.loadSummary !== false && (
-                <span
-                  class="twitch-channel-metrics"
-                  tabIndex={metrics().length ? 0 : undefined}
-                  role="group"
-                  aria-label={t("setup.channelMetrics.summary")}
-                >
-                  <For each={metrics()}>
-                    {(metric) => (
-                      <span
-                        class="twitch-channel-metric"
-                        data-metric={metric.key}
-                        title={metric.label}
-                      >
-                        {metricIcon(metric.icon)}
-                        {compactNumber(metric.value, numberLocale())}
-                      </span>
-                    )}
-                  </For>
-                </span>
+              {props.loadSummary !== false && loading() && (
+                <span class="twitch-channel-loading" />
               )}
+            </span>
+            {props.loadSummary !== false && (
+              <span
+                class="twitch-channel-metrics"
+                tabIndex={metrics().length ? 0 : undefined}
+                role="group"
+                aria-label={t("setup.channelMetrics.summary")}
+              >
+                <For each={metrics()}>
+                  {(metric) => (
+                    <span
+                      class="twitch-channel-metric"
+                      data-metric={metric.key}
+                      title={metric.label}
+                    >
+                      {metricIcon(metric.icon)}
+                      {compactNumber(metric.value, numberLocale())}
+                    </span>
+                  )}
+                </For>
+              </span>
+            )}
           </span>
           <button
             type="button"
             class="twitch-channel-remove"
             onClick={clearChannel}
-            aria-label={t("setup.channel.remove", { platform: props.platformName ?? "Twitch" })}
+            aria-label={t("setup.channel.remove", {
+              platform: props.platformName ?? "Twitch",
+            })}
           >
             <Icon icon={XIcon} size={16} aria-hidden="true" />
           </button>
@@ -354,7 +399,9 @@ export function TwitchChannelField(props: TwitchChannelFieldProps) {
             role={isSearchable() ? "combobox" : undefined}
             aria-autocomplete={isSearchable() ? "list" : undefined}
             aria-controls={isSearchable() ? suggestionsId() : undefined}
-            aria-expanded={isSearchable() ? suggestions().length > 0 : undefined}
+            aria-expanded={
+              isSearchable() ? suggestions().length > 0 : undefined
+            }
             aria-activedescendant={
               isSearchable() && activeSuggestion() >= 0
                 ? `${suggestionsId()}-option-${activeSuggestion()}`
@@ -413,7 +460,10 @@ export function TwitchChannelField(props: TwitchChannelFieldProps) {
                   <div
                     id={`${suggestionsId()}-option-${index()}`}
                     class="channel-suggestion"
-                    classList={{ "channel-suggestion--active": activeSuggestion() === index() }}
+                    classList={{
+                      "channel-suggestion--active":
+                        activeSuggestion() === index(),
+                    }}
                     role="option"
                     aria-selected={activeSuggestion() === index()}
                     onPointerDown={(event) => {
@@ -430,9 +480,8 @@ export function TwitchChannelField(props: TwitchChannelFieldProps) {
                     )}
                     <span class="channel-suggestion-copy">
                       <span>{suggestion.displayName}</span>
-                      {suggestion.displayName.toLowerCase() !== suggestion.login && (
-                        <small>{suggestion.login}</small>
-                      )}
+                      {suggestion.displayName.toLowerCase() !==
+                        suggestion.login && <small>{suggestion.login}</small>}
                     </span>
                   </div>
                 )}

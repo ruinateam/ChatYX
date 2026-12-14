@@ -17,23 +17,23 @@ export type BotProfile = {
 const BOT_PROFILE_TIMEOUT_MS = 3500;
 
 /** Resolves logins through the public Twitch GQL endpoint in a single request. */
-export async function loadTwitchBotProfiles(logins: string[]): Promise<BotProfile[]> {
+export async function loadTwitchBotProfiles(
+  logins: string[],
+): Promise<BotProfile[]> {
   if (logins.length === 0) return [];
 
   try {
-    const payload = await networkClient.requestJson(
-      TWITCH_GQL_ENDPOINT,
-      {
-        timeoutMs: BOT_PROFILE_TIMEOUT_MS,
-        init: {
-          method: "POST",
-          headers: {
-            "Client-ID": TWITCH_WEB_CLIENT_ID,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            operationName: "ChatYXSetupBotProfiles",
-            query: `
+    const payload = await networkClient.requestJson(TWITCH_GQL_ENDPOINT, {
+      timeoutMs: BOT_PROFILE_TIMEOUT_MS,
+      init: {
+        method: "POST",
+        headers: {
+          "Client-ID": TWITCH_WEB_CLIENT_ID,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          operationName: "ChatYXSetupBotProfiles",
+          query: `
               query ChatYXSetupBotProfiles($logins: [String!]!) {
                 users(logins: $logins) {
                   login
@@ -42,11 +42,10 @@ export async function loadTwitchBotProfiles(logins: string[]): Promise<BotProfil
                 }
               }
             `,
-            variables: { logins },
-          }),
-        },
+          variables: { logins },
+        }),
       },
-    );
+    });
 
     const users = (payload as { data?: { users?: unknown[] } })?.data?.users;
     if (!Array.isArray(users)) return [];
@@ -79,7 +78,9 @@ export async function loadTwitchBotProfiles(logins: string[]): Promise<BotProfil
  * Kick has no batch endpoint, so each login is looked up on its own and a
  * failure only drops that one entry.
  */
-export async function loadKickBotProfiles(logins: string[]): Promise<BotProfile[]> {
+export async function loadKickBotProfiles(
+  logins: string[],
+): Promise<BotProfile[]> {
   const profiles = await Promise.all(
     logins.map(async (login) => {
       try {
@@ -97,7 +98,8 @@ export async function loadKickBotProfiles(logins: string[]): Promise<BotProfile[
         return {
           login: channel.slug.toLowerCase(),
           displayName:
-            typeof channel.user?.username === "string" && channel.user.username.trim()
+            typeof channel.user?.username === "string" &&
+            channel.user.username.trim()
               ? channel.user.username.trim()
               : channel.slug,
           avatarUrl:

@@ -62,27 +62,42 @@ export function getEventColorField(
 ): EventColorField {
   if (!event) return "eventColorDefault";
   switch (event.type) {
-    case "first-message": return "eventColorFirst";
-    case "highlighted-message": return "eventColorHighlight";
-    case "reward": return "eventColorReward";
-    case "subscription": return "eventColorSubscription";
-    case "raid": return "eventColorRaid";
-    case "watch-streak": return "eventColorStreak";
-    case "power-up": return "eventColorPowerUp";
+    case "first-message":
+      return "eventColorFirst";
+    case "highlighted-message":
+      return "eventColorHighlight";
+    case "reward":
+      return "eventColorReward";
+    case "subscription":
+      return "eventColorSubscription";
+    case "raid":
+      return "eventColorRaid";
+    case "watch-streak":
+      return "eventColorStreak";
+    case "power-up":
+      return "eventColorPowerUp";
     case "announcement":
       switch (event.level?.toUpperCase()) {
-        case "PURPLE": return "eventColorAnnPurple";
-        case "BLUE": return "eventColorAnnBlue";
-        case "GREEN": return "eventColorAnnGreen";
-        case "ORANGE": return "eventColorAnnOrange";
-        default: return "eventColorAnnPrimary";
+        case "PURPLE":
+          return "eventColorAnnPurple";
+        case "BLUE":
+          return "eventColorAnnBlue";
+        case "GREEN":
+          return "eventColorAnnGreen";
+        case "ORANGE":
+          return "eventColorAnnOrange";
+        default:
+          return "eventColorAnnPrimary";
       }
-    default: return "eventColorDefault";
+    default:
+      return "eventColorDefault";
   }
 }
 
 export function eventColorsMatchDefaults(colors: EventColorConfig): boolean {
   return EVENT_COLOR_FIELDS.every(
-    (field) => normalizeEventColor(colors[field], DEFAULT_EVENT_COLORS[field]) === DEFAULT_EVENT_COLORS[field],
+    (field) =>
+      normalizeEventColor(colors[field], DEFAULT_EVENT_COLORS[field]) ===
+      DEFAULT_EVENT_COLORS[field],
   );
 }

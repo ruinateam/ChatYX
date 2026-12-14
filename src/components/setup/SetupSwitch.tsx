@@ -22,7 +22,9 @@ export function SetupSwitch(props: SetupSwitchProps) {
       <span class="setup-switch-copy">
         <span class="setup-switch-label">{props.label}</span>
         <Show when={props.hint}>
-          <span id={hintId} class="setup-switch-hint">{props.hint}</span>
+          <span id={hintId} class="setup-switch-hint">
+            {props.hint}
+          </span>
         </Show>
       </span>
       <input

@@ -46,14 +46,23 @@ export function VoiceCatalog() {
   });
 
   return (
-    <section class="rounded-lg border border-border bg-card/40 p-3" aria-labelledby="voice-catalog-title">
+    <section
+      class="rounded-lg border border-border bg-card/40 p-3"
+      aria-labelledby="voice-catalog-title"
+    >
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 id="voice-catalog-title" class="text-sm font-semibold text-foreground">
+          <h3
+            id="voice-catalog-title"
+            class="text-sm font-semibold text-foreground"
+          >
             {t("setup.voiceCatalog.title")}
           </h3>
           <p class="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-            {t("setup.voiceCatalog.descriptionStart")} <code class="text-foreground">!chat tts</code> {t("setup.voiceCatalog.descriptionMiddle")} <code class="text-foreground">!tts</code>.
+            {t("setup.voiceCatalog.descriptionStart")}{" "}
+            <code class="text-foreground">!chat tts</code>{" "}
+            {t("setup.voiceCatalog.descriptionMiddle")}{" "}
+            <code class="text-foreground">!tts</code>.
           </p>
         </div>
         <a
@@ -76,11 +85,22 @@ export function VoiceCatalog() {
       />
 
       <Show when={voices.loading}>
-        <p class="mt-3 text-xs text-muted-foreground">{t("setup.voiceCatalog.loading")}</p>
+        <p class="mt-3 text-xs text-muted-foreground">
+          {t("setup.voiceCatalog.loading")}
+        </p>
       </Show>
       <Show when={voices.error}>
         <p class="mt-3 text-xs leading-relaxed text-muted-foreground">
-          {t("setup.voiceCatalog.errorStart")} <a href={VOICES_URL} target="_blank" rel="noreferrer" class="underline decoration-white/30 underline-offset-2 hover:decoration-white">voices.txt</a> {t("setup.voiceCatalog.errorEnd")}
+          {t("setup.voiceCatalog.errorStart")}{" "}
+          <a
+            href={VOICES_URL}
+            target="_blank"
+            rel="noreferrer"
+            class="underline decoration-white/30 underline-offset-2 hover:decoration-white"
+          >
+            voices.txt
+          </a>{" "}
+          {t("setup.voiceCatalog.errorEnd")}
         </p>
       </Show>
       <Show when={voices()}>
@@ -88,34 +108,66 @@ export function VoiceCatalog() {
           <For each={PROVIDERS}>
             {(provider) => {
               const providerVoices = () =>
-                filteredVoices().filter((voice) => voice.provider === provider.id);
+                filteredVoices().filter(
+                  (voice) => voice.provider === provider.id,
+                );
 
               return (
                 <section aria-labelledby={`voice-provider-${provider.id}`}>
                   <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                    <h4 id={`voice-provider-${provider.id}`} class="text-xs font-semibold text-foreground">
+                    <h4
+                      id={`voice-provider-${provider.id}`}
+                      class="text-xs font-semibold text-foreground"
+                    >
                       {provider.title}
                     </h4>
-                    <code class="text-[11px] text-muted-foreground">{provider.command}</code>
+                    <code class="text-[11px] text-muted-foreground">
+                      {provider.command}
+                    </code>
                   </div>
                   <div class="mt-1.5 overflow-hidden rounded-md border border-border">
                     <table class="w-full table-fixed border-collapse text-left text-xs">
                       <thead class="sticky top-0 bg-card text-muted-foreground">
                         <tr>
-                          <th scope="col" class="w-[24%] px-2 py-1.5 font-medium">{t("setup.voiceCatalog.voice")}</th>
-                          <th scope="col" class="w-[18%] px-2 py-1.5 font-medium">{t("setup.voiceCatalog.locale")}</th>
-                          <th scope="col" class="w-[18%] px-2 py-1.5 font-medium">{t("setup.voiceCatalog.gender")}</th>
-                          <th scope="col" class="px-2 py-1.5 font-medium">{t("setup.voiceCatalog.features")}</th>
+                          <th
+                            scope="col"
+                            class="w-[24%] px-2 py-1.5 font-medium"
+                          >
+                            {t("setup.voiceCatalog.voice")}
+                          </th>
+                          <th
+                            scope="col"
+                            class="w-[18%] px-2 py-1.5 font-medium"
+                          >
+                            {t("setup.voiceCatalog.locale")}
+                          </th>
+                          <th
+                            scope="col"
+                            class="w-[18%] px-2 py-1.5 font-medium"
+                          >
+                            {t("setup.voiceCatalog.gender")}
+                          </th>
+                          <th scope="col" class="px-2 py-1.5 font-medium">
+                            {t("setup.voiceCatalog.features")}
+                          </th>
                         </tr>
                       </thead>
                       <tbody>
                         <For each={providerVoices()}>
                           {(voice) => (
                             <tr class="border-t border-border/70 text-foreground">
-                              <td class="break-words px-2 py-1.5 font-mono text-[11px]">{voice.voice}</td>
-                              <td class="break-words px-2 py-1.5 text-muted-foreground">{voice.locale}</td>
-                              <td class="break-words px-2 py-1.5 text-muted-foreground">{voice.gender}</td>
-                              <td class="break-words px-2 py-1.5 text-muted-foreground">{voice.features || "—"}</td>
+                              <td class="break-words px-2 py-1.5 font-mono text-[11px]">
+                                {voice.voice}
+                              </td>
+                              <td class="break-words px-2 py-1.5 text-muted-foreground">
+                                {voice.locale}
+                              </td>
+                              <td class="break-words px-2 py-1.5 text-muted-foreground">
+                                {voice.gender}
+                              </td>
+                              <td class="break-words px-2 py-1.5 text-muted-foreground">
+                                {voice.features || "—"}
+                              </td>
                             </tr>
                           )}
                         </For>

@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { DEFAULT_CHAT_CONFIG, type ChatConfig } from "../src/config/chatUrlParams";
+import {
+  DEFAULT_CHAT_CONFIG,
+  type ChatConfig,
+} from "../src/config/chatUrlParams";
 import {
   PreviewRuntime,
   type PreviewRuntimeDependencies,
@@ -12,10 +15,14 @@ const originalWindow = (globalThis as { window?: unknown }).window;
 const originalDocument = (globalThis as { document?: unknown }).document;
 
 afterEach(() => {
-  if (originalWindow === undefined) delete (globalThis as { window?: unknown }).window;
+  if (originalWindow === undefined)
+    delete (globalThis as { window?: unknown }).window;
   else (globalThis as unknown as { window: unknown }).window = originalWindow;
-  if (originalDocument === undefined) delete (globalThis as { document?: unknown }).document;
-  else (globalThis as unknown as { document: unknown }).document = originalDocument;
+  if (originalDocument === undefined)
+    delete (globalThis as { document?: unknown }).document;
+  else
+    (globalThis as unknown as { document: unknown }).document =
+      originalDocument;
 });
 
 function createHooks(): PreviewRuntimeHooks {
@@ -58,20 +65,26 @@ function createHarness(hooks: Partial<PreviewRuntimeHooks> = {}) {
     },
     head: { appendChild: () => {} },
     getElementById: () => null,
-    createElement: () => ({ id: "", textContent: "", remove: () => {}, style: {} }),
+    createElement: () => ({
+      id: "",
+      textContent: "",
+      remove: () => {},
+      style: {},
+    }),
     querySelectorAll: () => [],
   };
 
   const dependencies: PreviewRuntimeDependencies = {
-    createPresentationService: () => ({
-      updateConfig: () => {},
-      cleanup: () => calls.push("service.cleanup"),
-      cancelMessageRemovals: () => calls.push("service.cancel-removals"),
-      getConfig: () => ({ animation: { duration: 0 } }),
-      scrollToLatest: () => {},
-      shouldDisplayMessage: () => true,
-      initializeLayout: () => {},
-    }) as never,
+    createPresentationService: () =>
+      ({
+        updateConfig: () => {},
+        cleanup: () => calls.push("service.cleanup"),
+        cancelMessageRemovals: () => calls.push("service.cancel-removals"),
+        getConfig: () => ({ animation: { duration: 0 } }),
+        scrollToLatest: () => {},
+        shouldDisplayMessage: () => true,
+        initializeLayout: () => {},
+      }) as never,
     setProxyEnabled: (enabled) => calls.push(`proxy:${enabled}`),
     resolveChannelId: async () => "0",
     fetchChannelUsers: async () => undefined,
@@ -104,7 +117,9 @@ describe("preview runtime teardown", () => {
     let messageUpdates = 0;
     const { runtime, calls, finishRendering, intervals } = createHarness({
       onConnectionChange: (connected) => connections.push(connected),
-      onMessagesChange: () => { messageUpdates += 1; },
+      onMessagesChange: () => {
+        messageUpdates += 1;
+      },
     });
     await runtime.initialize();
     finishRendering();
@@ -143,7 +158,9 @@ describe("preview runtime teardown", () => {
     expect(calls).toContain("service.cleanup");
     // The message interval `finishInitialization` started is stopped.
     expect(calls).toContain("clear-interval:77");
-    expect(calls.indexOf("proxy:true")).toBeLessThan(calls.indexOf("proxy:false"));
+    expect(calls.indexOf("proxy:true")).toBeLessThan(
+      calls.indexOf("proxy:false"),
+    );
     expect(calls.indexOf("reset-shared-state")).toBeGreaterThan(
       calls.indexOf("service.cleanup"),
     );

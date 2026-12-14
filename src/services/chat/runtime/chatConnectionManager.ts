@@ -57,8 +57,12 @@ export class ChatConnectionManager {
   ) {
     if (!channel) return;
 
-    const service = platform === "youtube" ? this.youtubeService : this.kickService;
-    log.info(LOG_CATEGORIES.CHAT, `Connecting to ${platform} channel: ${channel}`);
+    const service =
+      platform === "youtube" ? this.youtubeService : this.kickService;
+    log.info(
+      LOG_CATEGORIES.CHAT,
+      `Connecting to ${platform} channel: ${channel}`,
+    );
     service.connect(platform, channel, webSocketUrl, {
       onMessage: (message) => this.options.onExternalMessage(message),
       onHistory: (messages) => this.options.onExternalHistory(messages),

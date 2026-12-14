@@ -1,5 +1,8 @@
 import type { ChatConfig } from "~/config/chatUrlParams";
-import { applyOverlayStyles, clearOverlayStyles } from "~/services/chat/runtime/overlayStyleManager";
+import {
+  applyOverlayStyles,
+  clearOverlayStyles,
+} from "~/services/chat/runtime/overlayStyleManager";
 import { OVERLAY_ATTRIBUTES } from "~/styles/chatStyles";
 
 /**

@@ -40,13 +40,14 @@ type StatusOverlayProps = {
 export function StatusOverlay(props: StatusOverlayProps = {}) {
   const viaRte = props.viaRte ?? false;
   const checks = viaRte ? getRteProxyDomainChecks() : getDomainChecks();
-  const [results, setResults] = createSignal(
-    checks.map(createCheckingResult),
-  );
+  const [results, setResults] = createSignal(checks.map(createCheckingResult));
   const [isChecking, setIsChecking] = createSignal(false);
   const [checkedAt, setCheckedAt] = createSignal<number | null>(null);
   const healthyCount = createMemo(
-    () => results().filter((result) => result.state === "ok" || result.state === "slow").length,
+    () =>
+      results().filter(
+        (result) => result.state === "ok" || result.state === "slow",
+      ).length,
   );
   let stopped = false;
   let refreshTimer: number | undefined;
@@ -59,7 +60,11 @@ export function StatusOverlay(props: StatusOverlayProps = {}) {
       const nextResults = await checkAllDomains(
         checks,
         viaRte
-          ? (input, init) => networkClient.request(String(input), { route: "rte-required", init })
+          ? (input, init) =>
+              networkClient.request(String(input), {
+                route: "rte-required",
+                init,
+              })
           : undefined,
         viaRte
           ? (input) => networkClient.resolveWebSocketUrl(input, "rte-required")
@@ -75,7 +80,10 @@ export function StatusOverlay(props: StatusOverlayProps = {}) {
 
   onMount(() => {
     void runChecks();
-    refreshTimer = window.setInterval(() => void runChecks(), REFRESH_INTERVAL_MS);
+    refreshTimer = window.setInterval(
+      () => void runChecks(),
+      REFRESH_INTERVAL_MS,
+    );
   });
 
   onCleanup(() => {
@@ -90,14 +98,20 @@ export function StatusOverlay(props: StatusOverlayProps = {}) {
         <section class="status-card">
           <header class="status-header">
             <div>
-              <p class="status-kicker">ChatYX / {viaRte ? "RTE proxy" : "network"}</p>
+              <p class="status-kicker">
+                ChatYX / {viaRte ? "RTE proxy" : "network"}
+              </p>
               <h1 id="status-title">{viaRte ? "RTE proxy" : "Домены"}</h1>
             </div>
-            <p class="status-summary">{healthyCount()}/{checks.length} online</p>
+            <p class="status-summary">
+              {healthyCount()}/{checks.length} online
+            </p>
           </header>
 
           <div class="status-live" role="status" aria-live="polite">
-            {isChecking() ? "Проверяем доступность доменов..." : checkedLabel(checkedAt())}
+            {isChecking()
+              ? "Проверяем доступность доменов..."
+              : checkedLabel(checkedAt())}
           </div>
 
           <ul class="status-list">
@@ -124,7 +138,9 @@ export function StatusOverlay(props: StatusOverlayProps = {}) {
             </For>
           </ul>
 
-          <footer class="status-footer">{checkedLabel(checkedAt())} · авто 15 с</footer>
+          <footer class="status-footer">
+            {checkedLabel(checkedAt())} · авто 15 с
+          </footer>
         </section>
       </main>
     </>

@@ -3,10 +3,21 @@ import type { CollectorSnapshot } from "./perfCollector";
 import { computeHealth, frameBudget } from "./perfMetrics";
 import { PerfActions } from "./PerfActions";
 import {
-  C_OK, C_WARN, C_BAD, C_DIM, C_MUTED,
-  fmt, fmtUptime, barColor, fpsColor,
+  C_OK,
+  C_WARN,
+  C_BAD,
+  C_DIM,
+  C_MUTED,
+  fmt,
+  fmtUptime,
+  barColor,
+  fpsColor,
   healthReasons,
-  SectionLabel, Stat, Row, SparklineRow, MemorySection,
+  SectionLabel,
+  Stat,
+  Row,
+  SparklineRow,
+  MemorySection,
 } from "./PerfPanelComponents";
 
 import "./PerfPanel.css";
@@ -36,23 +47,24 @@ export function PerfPanel(props: PerfPanelProps): JSX.Element {
     snapshot.cpuMs,
     heapPct,
   );
-  const healthDotColor = health === "critical" ? C_BAD : health === "warning" ? C_WARN : C_OK;
+  const healthDotColor =
+    health === "critical" ? C_BAD : health === "warning" ? C_WARN : C_OK;
   const reasons = healthReasons(
     snapshot.fps,
     snapshot.droppedFrames,
     snapshot.cpuMs,
     heapPct,
   );
-  const reasonText = reasons.length > 0
-    ? reasons.map((r) => r.text).join(", ")
-    : "All good";
+  const reasonText =
+    reasons.length > 0 ? reasons.map((r) => r.text).join(", ") : "All good";
 
   // Sparkline data — extract from history
   const fpsHistory = snapshots.map((s) => s.fps);
   const frameTimeHistory = snapshots.map((s) => s.frameTimeP99Ms);
-  const heapHistory = snapshot.memory !== null
-    ? snapshots.map((s) => s.memory?.heapUsedMB ?? 0)
-    : [];
+  const heapHistory =
+    snapshot.memory !== null
+      ? snapshots.map((s) => s.memory?.heapUsedMB ?? 0)
+      : [];
   const domHistory = snapshots.map((s) => s.domNodes);
 
   // Memory availability
@@ -66,10 +78,7 @@ export function PerfPanel(props: PerfPanelProps): JSX.Element {
     <div class="perf-panel">
       {/* Health summary */}
       <div class="perf-health-row">
-        <div
-          class="perf-health-dot"
-          style={{ background: healthDotColor }}
-        />
+        <div class="perf-health-dot" style={{ background: healthDotColor }} />
         <span class="perf-health-reason">
           {health.toUpperCase()}: {reasonText}
         </span>
@@ -113,7 +122,13 @@ export function PerfPanel(props: PerfPanelProps): JSX.Element {
       <Stat
         label="Dropped frames"
         value={`${snapshot.droppedFrames} / s`}
-        color={snapshot.droppedFrames > 5 ? C_BAD : snapshot.droppedFrames > 1 ? C_WARN : C_DIM}
+        color={
+          snapshot.droppedFrames > 5
+            ? C_BAD
+            : snapshot.droppedFrames > 1
+              ? C_WARN
+              : C_DIM
+        }
       />
 
       {/* ---- MAIN THREAD ---- */}
@@ -121,7 +136,9 @@ export function PerfPanel(props: PerfPanelProps): JSX.Element {
       <Row
         label="Long tasks"
         value={`${fmt(snapshot.cpuMs, 0)} ms/s`}
-        sub={snapshot.longTaskCount > 0 ? `${snapshot.longTaskCount}x` : undefined}
+        sub={
+          snapshot.longTaskCount > 0 ? `${snapshot.longTaskCount}x` : undefined
+        }
         color={barColor(Math.min(100, (snapshot.cpuMs / 1000) * 100))}
         bar={Math.min(100, (snapshot.cpuMs / 1000) * 100)}
         barColor={barColor(Math.min(100, (snapshot.cpuMs / 1000) * 100))}
@@ -136,10 +153,11 @@ export function PerfPanel(props: PerfPanelProps): JSX.Element {
 
       {/* ---- MEMORY ---- */}
       <SectionLabel label="Memory" />
-      {mem !== null
-        ? <MemorySection memory={mem} heapHistory={heapHistory} />
-        : <Stat label="JS Heap" value="N/A" color={C_DIM} />
-      }
+      {mem !== null ? (
+        <MemorySection memory={mem} heapHistory={heapHistory} />
+      ) : (
+        <Stat label="JS Heap" value="N/A" color={C_DIM} />
+      )}
 
       {/* ---- PAGE ---- */}
       <SectionLabel label="Page" />
@@ -152,7 +170,13 @@ export function PerfPanel(props: PerfPanelProps): JSX.Element {
       <Stat
         label="DOM nodes"
         value={String(snapshot.domNodes)}
-        color={snapshot.domNodes > 3000 ? C_BAD : snapshot.domNodes > 1500 ? C_WARN : C_MUTED}
+        color={
+          snapshot.domNodes > 3000
+            ? C_BAD
+            : snapshot.domNodes > 1500
+              ? C_WARN
+              : C_MUTED
+        }
       />
       <Stat
         label="Chat"
@@ -160,7 +184,11 @@ export function PerfPanel(props: PerfPanelProps): JSX.Element {
         color={props.isConnected === true ? C_OK : C_DIM}
       />
       <Show when={props.onDisconnect && props.onReconnect}>
-        <div class="perf-actions" role="group" aria-label="Управление подключением чата">
+        <div
+          class="perf-actions"
+          role="group"
+          aria-label="Управление подключением чата"
+        >
           <button
             type="button"
             class="perf-action-btn"
@@ -172,18 +200,27 @@ export function PerfPanel(props: PerfPanelProps): JSX.Element {
           <button
             type="button"
             class="perf-action-btn"
-            disabled={!props.connectionControlsReady || !props.debugDisconnected}
+            disabled={
+              !props.connectionControlsReady || !props.debugDisconnected
+            }
             onClick={() => props.onReconnect?.()}
           >
             Подключить чат
           </button>
         </div>
       </Show>
-      <Stat label="Uptime" value={fmtUptime(snapshot.uptimeSec)} color={C_DIM} />
+      <Stat
+        label="Uptime"
+        value={fmtUptime(snapshot.uptimeSec)}
+        color={C_DIM}
+      />
 
       {/* Support info */}
-      <div style={{ color: "#52525b", "font-size": "9px", "margin-top": "4px" }}>
-        {snapshot.refreshRate} Hz &middot; {window.innerWidth}x{window.innerHeight}px &middot; DPR {fmt(window.devicePixelRatio, 1)}
+      <div
+        style={{ color: "#52525b", "font-size": "9px", "margin-top": "4px" }}
+      >
+        {snapshot.refreshRate} Hz &middot; {window.innerWidth}x
+        {window.innerHeight}px &middot; DPR {fmt(window.devicePixelRatio, 1)}
         {!memSupported && <span> &middot; Mem N/A</span>}
       </div>
 

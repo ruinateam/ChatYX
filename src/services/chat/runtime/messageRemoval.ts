@@ -9,24 +9,33 @@ export const REMOVAL_CAPTURE_OPTIONS: SnapdomCaptureOptions = {
   embedFonts: true,
   // Provider styles can change without changing the message's DOM identity.
   invalidate: true,
-  plugins: [{
-    name: "chatyx:freeze-removal-snapshot",
-    beforeRender: ({ clone }) => {
-      if (!clone) return;
-      // Computed styles already contain the current paint/modifier frame. Do not
-      // restart CSS animations on the cloned nickname or animated emote layers.
-      for (const node of [clone, ...clone.querySelectorAll<HTMLElement | SVGElement>("*")]) {
-        node.style.setProperty("animation", "none", "important");
-        node.style.setProperty("transition", "none", "important");
-      }
+  plugins: [
+    {
+      name: "chatyx:freeze-removal-snapshot",
+      beforeRender: ({ clone }) => {
+        if (!clone) return;
+        // Computed styles already contain the current paint/modifier frame. Do not
+        // restart CSS animations on the cloned nickname or animated emote layers.
+        for (const node of [
+          clone,
+          ...clone.querySelectorAll<HTMLElement | SVGElement>("*"),
+        ]) {
+          node.style.setProperty("animation", "none", "important");
+          node.style.setProperty("transition", "none", "important");
+        }
+      },
     },
-  }],
+  ],
 };
 
 /** Ancestor filters affect the live row but are outside its captured subtree. */
 export function getInheritedRemovalFilter(element: HTMLElement): string {
   const filters: string[] = [];
-  for (let ancestor = element.parentElement; ancestor; ancestor = ancestor.parentElement) {
+  for (
+    let ancestor = element.parentElement;
+    ancestor;
+    ancestor = ancestor.parentElement
+  ) {
     const filter = getComputedStyle(ancestor).filter;
     if (filter && filter !== "none") filters.push(filter);
   }
@@ -35,7 +44,15 @@ export function getInheritedRemovalFilter(element: HTMLElement): string {
 
 /** Presentation-owned removal effects; the caller remains the owner of DOM/state. */
 export class MessageRemovalManager {
-  private readonly pending = new Map<HTMLElement, { cancel?: () => void; restore?: () => void; finished?: Promise<void>; cancelled?: boolean }>();
+  private readonly pending = new Map<
+    HTMLElement,
+    {
+      cancel?: () => void;
+      restore?: () => void;
+      finished?: Promise<void>;
+      cancelled?: boolean;
+    }
+  >();
   private readonly groups = new Map<HTMLElement, readonly HTMLElement[]>();
   private disintegrator: Disintegrator | null = null;
   private loading: Promise<Disintegrator | null> | null = null;
@@ -45,7 +62,12 @@ export class MessageRemovalManager {
     return this.pending.has(element);
   }
 
-  removeGroup(container: HTMLElement, elements: readonly HTMLElement[], mode: MessageRemovalMode, onRemove: () => void): void {
+  removeGroup(
+    container: HTMLElement,
+    elements: readonly HTMLElement[],
+    mode: MessageRemovalMode,
+    onRemove: () => void,
+  ): void {
     if (this.destroyed) return;
     if (elements.every((element) => !element.isConnected)) {
       onRemove();
@@ -56,21 +78,35 @@ export class MessageRemovalManager {
       // Keep overlapping moderation batches animated instead of committing the
       // second batch immediately while the shared container is being captured.
       void active.finished?.then(() => {
-        if (!active.cancelled) this.removeGroup(container, elements, mode, onRemove);
+        if (!active.cancelled)
+          this.removeGroup(container, elements, mode, onRemove);
       });
       return;
     }
     this.remove(container, mode, onRemove, elements);
   }
 
-  remove(element: HTMLElement, mode: MessageRemovalMode, onRemove: () => void, group?: readonly HTMLElement[]): void {
+  remove(
+    element: HTMLElement,
+    mode: MessageRemovalMode,
+    onRemove: () => void,
+    group?: readonly HTMLElement[],
+  ): void {
     if (this.destroyed || this.pending.has(element)) return;
-    if (mode === "none" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    if (
+      mode === "none" ||
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
       onRemove();
       return;
     }
 
-    const entry: { cancel?: () => void; restore?: () => void; finished?: Promise<void>; cancelled?: boolean } = {};
+    const entry: {
+      cancel?: () => void;
+      restore?: () => void;
+      finished?: Promise<void>;
+      cancelled?: boolean;
+    } = {};
     this.pending.set(element, entry);
     if (group) this.groups.set(element, group);
     const targets = group ?? [element];
@@ -98,16 +134,19 @@ export class MessageRemovalManager {
                 }));
                 entry.restore = () => {
                   for (const { target, opacity, priority } of originals) {
-                    if (opacity) target.style.setProperty("opacity", opacity, priority);
+                    if (opacity)
+                      target.style.setProperty("opacity", opacity, priority);
                     else target.style.removeProperty("opacity");
                   }
                 };
-                for (const target of targets) target.style.setProperty("opacity", "0", "important");
+                for (const target of targets)
+                  target.style.setProperty("opacity", "0", "important");
               },
               layout: false,
               onStart: ({ overlay }) => {
                 // The particle layer lives under body, outside the chat's drop-shadow.
-                if (overlay && inheritedFilter) overlay.style.filter = inheritedFilter;
+                if (overlay && inheritedFilter)
+                  overlay.style.filter = inheritedFilter;
               },
             });
             entry.cancel = () => operation.cancel();
@@ -117,16 +156,22 @@ export class MessageRemovalManager {
           }
         }
         if (this.destroyed || entry.cancelled) return;
-        const visible = targets.filter((target) => target.isConnected && typeof target.animate === "function");
+        const visible = targets.filter(
+          (target) =>
+            target.isConnected && typeof target.animate === "function",
+        );
         if (visible.length === 0) {
           commit();
           return;
         }
-        const animations = visible.map((target) => target.animate(
-          [{ opacity: getComputedStyle(target).opacity }, { opacity: 0 }],
-          { duration: 500, easing: "ease-out", fill: "forwards" },
-        ));
-        entry.cancel = () => animations.forEach((animation) => animation.cancel());
+        const animations = visible.map((target) =>
+          target.animate(
+            [{ opacity: getComputedStyle(target).opacity }, { opacity: 0 }],
+            { duration: 500, easing: "ease-out", fill: "forwards" },
+          ),
+        );
+        entry.cancel = () =>
+          animations.forEach((animation) => animation.cancel());
         try {
           await Promise.all(animations.map((animation) => animation.finished));
           commit();
@@ -160,19 +205,33 @@ export class MessageRemovalManager {
           const selected = new Set(group);
           return module.createSnapdomCapture({
             ...REMOVAL_CAPTURE_OPTIONS,
-            plugins: [...(REMOVAL_CAPTURE_OPTIONS.plugins ?? []), {
-              name: "chatyx:selected-removal-rows",
-              beforeRender: ({ nodeMap }) => {
-                if (!(nodeMap instanceof Map)) return;
-                for (const [clone, source] of nodeMap as Map<Element, Element>) {
-                  // Hide other users only in the snapshot, keeping their slots so
-                  // selected particles retain the original positions in the feed.
-                  if (source instanceof HTMLElement && source.classList.contains("chat_line") && !selected.has(source)) {
-                    (clone as HTMLElement).style.setProperty("opacity", "0", "important");
+            plugins: [
+              ...(REMOVAL_CAPTURE_OPTIONS.plugins ?? []),
+              {
+                name: "chatyx:selected-removal-rows",
+                beforeRender: ({ nodeMap }) => {
+                  if (!(nodeMap instanceof Map)) return;
+                  for (const [clone, source] of nodeMap as Map<
+                    Element,
+                    Element
+                  >) {
+                    // Hide other users only in the snapshot, keeping their slots so
+                    // selected particles retain the original positions in the feed.
+                    if (
+                      source instanceof HTMLElement &&
+                      source.classList.contains("chat_line") &&
+                      !selected.has(source)
+                    ) {
+                      (clone as HTMLElement).style.setProperty(
+                        "opacity",
+                        "0",
+                        "important",
+                      );
+                    }
                   }
-                }
+                },
               },
-            }],
+            ],
           })(element, context);
         },
         effect: module.createParticleEffect({

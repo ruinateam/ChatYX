@@ -14,15 +14,15 @@ const EMPTY_CHANNEL_IDENTITY: ChannelIdentity = {
 };
 
 function getDisplayName(entry: Record<string, unknown>) {
-  return String(
-    entry.display_name ?? entry.displayName ?? entry.login ?? "",
-  );
+  return String(entry.display_name ?? entry.displayName ?? entry.login ?? "");
 }
 
 function parseChannelIdentity(payload: unknown): ChannelIdentity | null {
-  const data = payload as {
-    data?: Array<Record<string, unknown>>;
-  } | Array<Record<string, unknown>>;
+  const data = payload as
+    | {
+        data?: Array<Record<string, unknown>>;
+      }
+    | Array<Record<string, unknown>>;
   const entry = Array.isArray(data) ? data[0] : data.data?.[0];
   const channelId = String(entry?.id ?? "");
 

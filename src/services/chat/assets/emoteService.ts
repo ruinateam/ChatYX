@@ -267,7 +267,8 @@ class EmoteService {
                 activeName !== originalName ? originalName : undefined;
               this.emoteData.channelEmotes[channelId] =
                 this.emoteData.channelEmotes[channelId] || {};
-              this.emoteData.channelEmotes[channelId][activeName] = normalizedEmote;
+              this.emoteData.channelEmotes[channelId][activeName] =
+                normalizedEmote;
             });
           }
         } else {
@@ -300,7 +301,8 @@ class EmoteService {
                 activeName !== originalName ? originalName : undefined;
               this.emoteData.channelEmotes[channelId] =
                 this.emoteData.channelEmotes[channelId] || {};
-              this.emoteData.channelEmotes[channelId][activeName] = normalizedEmote;
+              this.emoteData.channelEmotes[channelId][activeName] =
+                normalizedEmote;
             });
           }
         }
@@ -313,7 +315,10 @@ class EmoteService {
   private async load7TVGlobalEmotes(): Promise<void> {
     const generation = this.generation.capture();
     try {
-      const globalResponse = await networkClient.request(SEVEN_TV_API.globalEmoteSet, { route: "rte" });
+      const globalResponse = await networkClient.request(
+        SEVEN_TV_API.globalEmoteSet,
+        { route: "rte" },
+      );
       if (!this.generation.isCurrent(generation)) return;
       if (!globalResponse.ok) return;
       const globalData = await globalResponse.json();
@@ -421,10 +426,9 @@ class EmoteService {
   ): Promise<void> {
     const generation = this.generation.capture();
     try {
-      const response = await networkClient.request(
-        BTTV_API.cached(endpoint),
-        { route: "rte" },
-      );
+      const response = await networkClient.request(BTTV_API.cached(endpoint), {
+        route: "rte",
+      });
       if (!this.generation.isCurrent(generation)) return;
       if (!response.ok) return;
       let data = await response.json();
@@ -450,7 +454,10 @@ class EmoteService {
           this.emoteData.emotes[emote.code] = {
             id: emote.id,
             name: emote.code,
-            url: networkClient.resolveHttpUrl(BTTV_API.emoteAsset(emote.id), "rte"),
+            url: networkClient.resolveHttpUrl(
+              BTTV_API.emoteAsset(emote.id),
+              "rte",
+            ),
             source: "bttv",
             zero_width: bttvZerowidth.includes(emote.id),
             width: emote.width,
@@ -462,7 +469,10 @@ class EmoteService {
           this.emoteData.channelEmotes[channelId][emote.code] = {
             id: emote.id,
             name: emote.code,
-            url: networkClient.resolveHttpUrl(BTTV_API.emoteAsset(emote.id), "rte"),
+            url: networkClient.resolveHttpUrl(
+              BTTV_API.emoteAsset(emote.id),
+              "rte",
+            ),
             source: "bttv",
             zero_width: bttvZerowidth.includes(emote.id),
             width: emote.width,
@@ -681,7 +691,13 @@ class EmoteService {
     return {
       id: seventvEmote.id,
       name: seventvEmote.name,
-      url: networkClient.resolveHttpUrl("https:" + seventvEmote.host.url + "/" + (maxSizeFile?.name || "4x.webp"), "rte"),
+      url: networkClient.resolveHttpUrl(
+        "https:" +
+          seventvEmote.host.url +
+          "/" +
+          (maxSizeFile?.name || "4x.webp"),
+        "rte",
+      ),
       source: "7tv",
       zero_width: (seventvEmote.flags & 256) !== 0, // EmoteFlagsZeroWidth = 256
       width: maxSizeFile?.width,

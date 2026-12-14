@@ -1,7 +1,10 @@
 import { SEVEN_TV_API } from "~/config/providerEndpoints";
 import { emoteService } from "../assets/emoteService";
 import { networkClient } from "../../network/networkClient";
-import { createSevenTVBadgeUrl, parseSevenTVCosmeticCatalog } from "./cosmeticCatalog";
+import {
+  createSevenTVBadgeUrl,
+  parseSevenTVCosmeticCatalog,
+} from "./cosmeticCatalog";
 import { log, LOG_CATEGORIES } from "~/utils/logger";
 
 // 7TV EventAPI v3 WebSocket service for real-time updates
@@ -159,10 +162,17 @@ export class SevenTVEventApiService {
       // Connected successfully
 
       if (!this.channelUserId) {
-        log.warn(LOG_CATEGORIES.SEVENTV_API, "Failed to get 7TV user ID from response");
+        log.warn(
+          LOG_CATEGORIES.SEVENTV_API,
+          "Failed to get 7TV user ID from response",
+        );
       }
     } catch (error) {
-      log.error(LOG_CATEGORIES.SEVENTV_API, "Failed to fetch channel data", error);
+      log.error(
+        LOG_CATEGORIES.SEVENTV_API,
+        "Failed to fetch channel data",
+        error,
+      );
       throw error;
     } finally {
       window.clearTimeout(timeout);
@@ -187,7 +197,9 @@ export class SevenTVEventApiService {
 
     const list = ids?.filter((id) => /^[0-9A-Z]{26}$/.test(id)) ?? [];
     if (ids && list.length === 0) return;
-    const pending = list.filter((id) => !this.cosmetics.has(id) && !this.requestedCosmetics.has(id));
+    const pending = list.filter(
+      (id) => !this.cosmetics.has(id) && !this.requestedCosmetics.has(id),
+    );
     if (ids && pending.length === 0) return;
     for (const id of pending) this.requestedCosmetics.add(id);
 
@@ -200,18 +212,23 @@ export class SevenTVEventApiService {
           body: JSON.stringify(
             list.length
               ? {
-                  query: "query GetCosmetics($list: [ObjectID!]) { cosmetics(list: $list) { badges { id name host { url } } paints { id name function color angle repeat shape image_url stops { at color } shadows { x_offset y_offset radius color } } } }",
+                  query:
+                    "query GetCosmetics($list: [ObjectID!]) { cosmetics(list: $list) { badges { id name host { url } } paints { id name function color angle repeat shape image_url stops { at color } shadows { x_offset y_offset radius color } } } }",
                   variables: { list },
                 }
               : {
-                  query: "query GetBadgeCatalog { cosmetics { badges { id name host { url } } } }",
+                  query:
+                    "query GetBadgeCatalog { cosmetics { badges { id name host { url } } } }",
                 },
           ),
         },
       });
       if (!response.ok) {
         for (const id of pending) this.requestedCosmetics.delete(id);
-        log.warn(LOG_CATEGORIES.SEVENTV_API, `7TV cosmetic catalog HTTP ${response.status}`);
+        log.warn(
+          LOG_CATEGORIES.SEVENTV_API,
+          `7TV cosmetic catalog HTTP ${response.status}`,
+        );
         return;
       }
 
@@ -225,7 +242,11 @@ export class SevenTVEventApiService {
       if (!ids) this.badgeCatalogLoaded = true;
     } catch (error) {
       for (const id of pending) this.requestedCosmetics.delete(id);
-      log.error(LOG_CATEGORIES.SEVENTV_API, "Failed to load 7TV cosmetic catalog", error);
+      log.error(
+        LOG_CATEGORIES.SEVENTV_API,
+        "Failed to load 7TV cosmetic catalog",
+        error,
+      );
     }
   }
 
@@ -253,7 +274,11 @@ export class SevenTVEventApiService {
         const msg = JSON.parse(event.data);
         this.handleMessage(msg);
       } catch (error) {
-        log.error(LOG_CATEGORIES.SEVENTV_API, "Failed to parse WebSocket message", error);
+        log.error(
+          LOG_CATEGORIES.SEVENTV_API,
+          "Failed to parse WebSocket message",
+          error,
+        );
       }
     };
 
@@ -486,7 +511,10 @@ export class SevenTVEventApiService {
               const normalizedEmote = {
                 id: emoteData.id,
                 name: emoteName,
-                url: networkClient.resolveHttpUrl(SEVEN_TV_API.emoteAsset(emoteData.id), "rte"),
+                url: networkClient.resolveHttpUrl(
+                  SEVEN_TV_API.emoteAsset(emoteData.id),
+                  "rte",
+                ),
                 source: "7tv" as const,
                 zero_width: (emoteData.flags & 256) !== 0,
               };
@@ -494,12 +522,20 @@ export class SevenTVEventApiService {
               if (isPersonalSet) {
                 // Personal set — only add if we know the owner; never leak to channel emotes
                 if (personalSetOwner) {
-                  emoteService.addPersonalEmote(personalSetOwner, emoteName, normalizedEmote);
+                  emoteService.addPersonalEmote(
+                    personalSetOwner,
+                    emoteName,
+                    normalizedEmote,
+                  );
                 }
                 // If owner unknown: ignore — entitlement.create will load the full set later
               } else if (this.channelId) {
                 // Channel emote
-                emoteService.addChannelEmote(this.channelId, emoteName, normalizedEmote);
+                emoteService.addChannelEmote(
+                  this.channelId,
+                  emoteName,
+                  normalizedEmote,
+                );
               }
             }
           }
@@ -588,7 +624,10 @@ export class SevenTVEventApiService {
           case "EMOTE_SET": {
             // Track the emote set ID and load it immediately
             this.userEmoteSets.set(username, obj.ref_id);
-            log.debug(LOG_CATEGORIES.SEVENTV_API, `User ${username} has personal emote set: ${obj.ref_id}`);
+            log.debug(
+              LOG_CATEGORIES.SEVENTV_API,
+              `User ${username} has personal emote set: ${obj.ref_id}`,
+            );
             // Load the personal emote set right away
             this.loadUserEmoteSet(username, obj.ref_id);
             break;
@@ -700,9 +739,7 @@ export class SevenTVEventApiService {
         continue;
       }
 
-      if (
-        cosmetic._kind === "BADGE" || cosmetic.kind === "BADGE"
-      ) {
+      if (cosmetic._kind === "BADGE" || cosmetic.kind === "BADGE") {
         if (!cosmetic.host || !cosmetic.host.url) {
           continue;
         }
@@ -765,10 +802,10 @@ export class SevenTVEventApiService {
     for (const [username, paintIds] of Object.entries(userPaints)) {
       const normalizedUsername = username.toLowerCase();
       const existing = this.userCosmetics.get(normalizedUsername) || [];
-      this.userCosmetics.set(
-        normalizedUsername,
-        [...existing, ...paintIds.filter((id) => !existing.includes(id))],
-      );
+      this.userCosmetics.set(normalizedUsername, [
+        ...existing,
+        ...paintIds.filter((id) => !existing.includes(id)),
+      ]);
     }
   }
 
@@ -785,7 +822,9 @@ export class SevenTVEventApiService {
 
     try {
       // Fetch user data from 7TV
-      const response = await networkClient.request(SEVEN_TV_API.user(actorId), { route: "rte" });
+      const response = await networkClient.request(SEVEN_TV_API.user(actorId), {
+        route: "rte",
+      });
       if (!response.ok) return null;
 
       const userData = await response.json();
@@ -806,7 +845,11 @@ export class SevenTVEventApiService {
         return username;
       }
     } catch (error) {
-      log.error(LOG_CATEGORIES.SEVENTV_API, "Failed to get username from actor_id", error);
+      log.error(
+        LOG_CATEGORIES.SEVENTV_API,
+        "Failed to get username from actor_id",
+        error,
+      );
     }
 
     return null;
@@ -825,13 +868,19 @@ export class SevenTVEventApiService {
         { route: "rte" },
       );
       if (!response.ok) {
-        log.warn(LOG_CATEGORIES.SEVENTV_API, `Failed to load personal emote set ${emoteSetId}: ${response.status}`);
+        log.warn(
+          LOG_CATEGORIES.SEVENTV_API,
+          `Failed to load personal emote set ${emoteSetId}: ${response.status}`,
+        );
         return;
       }
 
       const emoteSet = await response.json();
       if (!emoteSet.emotes) {
-        log.warn(LOG_CATEGORIES.SEVENTV_API, `No emotes in personal set ${emoteSetId}`);
+        log.warn(
+          LOG_CATEGORIES.SEVENTV_API,
+          `No emotes in personal set ${emoteSetId}`,
+        );
         return;
       }
 
@@ -844,7 +893,10 @@ export class SevenTVEventApiService {
         const normalizedEmote = {
           id: emote.id,
           name: activeName,
-          url: networkClient.resolveHttpUrl(SEVEN_TV_API.emoteAsset(emote.id), "rte"),
+          url: networkClient.resolveHttpUrl(
+            SEVEN_TV_API.emoteAsset(emote.id),
+            "rte",
+          ),
           source: "7tv" as const,
           zero_width: (emote.flags & 256) !== 0, // EmoteFlagsZeroWidth = 256
           original_name: activeName !== originalName ? originalName : undefined,
@@ -854,9 +906,16 @@ export class SevenTVEventApiService {
         addedCount++;
       });
 
-      log.debug(LOG_CATEGORIES.SEVENTV_API, `Loaded ${addedCount} personal emotes for ${username}`);
+      log.debug(
+        LOG_CATEGORIES.SEVENTV_API,
+        `Loaded ${addedCount} personal emotes for ${username}`,
+      );
     } catch (error) {
-      log.error(LOG_CATEGORIES.SEVENTV_API, "Failed to load user emote set", error);
+      log.error(
+        LOG_CATEGORIES.SEVENTV_API,
+        "Failed to load user emote set",
+        error,
+      );
     }
   }
 }

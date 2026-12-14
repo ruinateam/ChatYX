@@ -13,7 +13,9 @@ describe("message token snapshot", () => {
       "\n",
       "next",
     ]);
-    expect(snapshot.tokens.filter((token) => token.isWhitespace)).toHaveLength(2);
+    expect(snapshot.tokens.filter((token) => token.isWhitespace)).toHaveLength(
+      2,
+    );
   });
 
   test("extracts emoji placeholders and clean lookup text once", () => {

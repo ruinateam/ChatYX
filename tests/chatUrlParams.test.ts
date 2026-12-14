@@ -8,23 +8,38 @@ import {
   parseRecentMessageLimit,
   type ChatConfig,
 } from "../src/config/chatUrlParams";
-import { DEFAULT_BOT_NAMES, DEFAULT_KICK_BOT_NAMES, DEFAULT_YOUTUBE_BOT_NAMES } from "../src/config/botNames";
+import {
+  DEFAULT_BOT_NAMES,
+  DEFAULT_KICK_BOT_NAMES,
+  DEFAULT_YOUTUBE_BOT_NAMES,
+} from "../src/config/botNames";
 
 describe("chat URL params", () => {
   test("normalizes removal effects and keeps expiration animation independent", () => {
     for (const mode of ["none", "fade", "thanos"] as const) {
-      const config = { ...DEFAULT_CHAT_CONFIG, removalAnimation: mode, fadeAnimation: false };
-      const parsed = parseChatConfigFromSearchParams(chatConfigToSearchParams(config));
+      const config = {
+        ...DEFAULT_CHAT_CONFIG,
+        removalAnimation: mode,
+        fadeAnimation: false,
+      };
+      const parsed = parseChatConfigFromSearchParams(
+        chatConfigToSearchParams(config),
+      );
       expect(parsed.removalAnimation).toBe(mode);
       expect(parsed.fadeAnimation).toBe(false);
       expect(parsed.fade).toBe(DEFAULT_CHAT_CONFIG.fade);
     }
-    expect(parseChatConfigFromSearchParams(new URLSearchParams("removean=invalid")).removalAnimation).toBe("none");
+    expect(
+      parseChatConfigFromSearchParams(new URLSearchParams("removean=invalid"))
+        .removalAnimation,
+    ).toBe("none");
   });
   test("reads the hidden recent-message limit without changing setup config", () => {
     expect(parseRecentMessageLimit(new URLSearchParams("rmlimit=30"))).toBe(30);
     expect(parseRecentMessageLimit(new URLSearchParams("rmlimit=0"))).toBe(1);
-    expect(parseRecentMessageLimit(new URLSearchParams("rmlimit=999"))).toBe(100);
+    expect(parseRecentMessageLimit(new URLSearchParams("rmlimit=999"))).toBe(
+      100,
+    );
     expect(parseRecentMessageLimit(new URLSearchParams("rmlimit=nope"))).toBe(
       DEFAULT_RECENT_MESSAGE_LIMIT,
     );
@@ -194,7 +209,9 @@ describe("chat URL params", () => {
   test("omits the default event palette and reads legacy event colors", () => {
     expect(chatConfigToSearchParams(DEFAULT_CHAT_CONFIG).get("evc")).toBeNull();
 
-    const legacy = parseChatConfigFromSearchParams(new URLSearchParams("tec=%23ff0000&teo=35"));
+    const legacy = parseChatConfigFromSearchParams(
+      new URLSearchParams("tec=%23ff0000&teo=35"),
+    );
     expect(legacy.eventColorDefault).toBe("#ff0000");
     expect(legacy.eventColorRaid).toBe("#ff0000");
     expect(legacy.eventColorOpacity).toBe(35);
@@ -236,7 +253,9 @@ describe("chat URL params", () => {
 
   test("parses individual badge-provider params and accepts nobadge tokens case-insensitively", () => {
     const parsed = parseChatConfigFromSearchParams(
-      new URLSearchParams("nobadge=7TV,%20FFZ&twb=false&ytb=false&kcb=false&hm=false&bttvb=false&chb=false&cidb=false"),
+      new URLSearchParams(
+        "nobadge=7TV,%20FFZ&twb=false&ytb=false&kcb=false&hm=false&bttvb=false&chb=false&cidb=false",
+      ),
     );
 
     expect(parsed.show7tvBadges).toBe(false);
@@ -347,7 +366,8 @@ describe("chat URL params", () => {
       parseChatConfigFromSearchParams(new URLSearchParams("a=false")).animation,
     ).toBe("none");
     expect(
-      parseChatConfigFromSearchParams(new URLSearchParams("an=unknown")).animation,
+      parseChatConfigFromSearchParams(new URLSearchParams("an=unknown"))
+        .animation,
     ).toBe("fade");
   });
 

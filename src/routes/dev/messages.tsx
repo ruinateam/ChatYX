@@ -1,4 +1,11 @@
-import { For, createEffect, createMemo, createSignal, onCleanup, onMount } from "solid-js";
+import {
+  For,
+  createEffect,
+  createMemo,
+  createSignal,
+  onCleanup,
+  onMount,
+} from "solid-js";
 import { Title } from "@solidjs/meta";
 import { Navigate } from "@solidjs/router";
 import { ChatMessageRow } from "~/components/chat/ChatMessage";
@@ -9,10 +16,7 @@ import {
   type TwitchEvent,
   type ChatMessage,
 } from "~/services/chat";
-import {
-  DEFAULT_CHAT_CONFIG,
-  type ChatConfig,
-} from "~/config/chatUrlParams";
+import { DEFAULT_CHAT_CONFIG, type ChatConfig } from "~/config/chatUrlParams";
 import {
   getOverlayStyleVariables,
   OVERLAY_ATTRIBUTES,
@@ -33,7 +37,9 @@ const DEV_EMOTE_URL =
   "https://static-cdn.jtvnw.net/emoticons/v2/25/default/dark/3.0";
 
 function deterministicEmotes(
-  entries: Array<[string, { zero_width?: boolean; width?: number; height?: number }]>,
+  entries: Array<
+    [string, { zero_width?: boolean; width?: number; height?: number }]
+  >,
 ) {
   return new Map(
     entries.map(([name, dimensions], index) => [
@@ -89,7 +95,11 @@ function createMessage(
   };
 }
 
-function event(type: TwitchEvent["type"], label: string, patch: Partial<TwitchEvent> = {}): TwitchEvent {
+function event(
+  type: TwitchEvent["type"],
+  label: string,
+  patch: Partial<TwitchEvent> = {},
+): TwitchEvent {
   return { type, label, ...patch };
 }
 
@@ -106,71 +116,109 @@ function createDevCases(): DevCase[] {
   return [
     {
       title: "Обычное сообщение",
-      message: createMessage("dev-1", "regularViewer", "Всем привет! Обычная строка чата"),
+      message: createMessage(
+        "dev-1",
+        "regularViewer",
+        "Всем привет! Обычная строка чата",
+      ),
     },
     {
       title: "Twitch GIF (WebP URL)",
       message: createMessage("dev-gif", "gifViewer", "[GIF]", {
-        gifs: [{
-          start: 0,
-          end: 4,
-          id: "dev-gif-1",
-          url: "https://media4.giphy.com/media/joSNxeswxuc74Juo8X/giphy.webp",
-        }],
+        gifs: [
+          {
+            start: 0,
+            end: 4,
+            id: "dev-gif-1",
+            url: "https://media4.giphy.com/media/joSNxeswxuc74Juo8X/giphy.webp",
+          },
+        ],
       }),
     },
     {
       title: "Ответ",
-      message: createMessage("dev-2", "replyViewer", "Отвечаю на старое сообщение", { reply }),
+      message: createMessage(
+        "dev-2",
+        "replyViewer",
+        "Отвечаю на старое сообщение",
+        { reply },
+      ),
     },
     {
       title: "/me action",
-      message: createMessage("dev-3", "actionViewer", "\x01ACTION радуется красивому моменту\x01", {
-        color: "#00FF7F",
-      }),
+      message: createMessage(
+        "dev-3",
+        "actionViewer",
+        "\x01ACTION радуется красивому моменту\x01",
+        {
+          color: "#00FF7F",
+        },
+      ),
     },
     {
       title: "Первое сообщение",
-      message: createMessage("dev-4", "firstTimer", "Первый раз на стриме, уже нравится", {
-        twitchEvent: event("first-message", "Впервые в чате"),
-      }),
+      message: createMessage(
+        "dev-4",
+        "firstTimer",
+        "Первый раз на стриме, уже нравится",
+        {
+          twitchEvent: event("first-message", "Впервые в чате"),
+        },
+      ),
     },
     {
       title: "Выделенное сообщение",
-      message: createMessage("dev-5", "highlightFan", "Можно ещё раз, но теперь специально?", {
-        twitchEvent: event("highlighted-message", "Выделенное сообщение"),
-        msgId: "highlighted-message",
-      }),
+      message: createMessage(
+        "dev-5",
+        "highlightFan",
+        "Можно ещё раз, но теперь специально?",
+        {
+          twitchEvent: event("highlighted-message", "Выделенное сообщение"),
+          msgId: "highlighted-message",
+        },
+      ),
     },
     {
       title: "Награда канала",
-      message: createMessage("dev-7", "rewardUser", "Подсветите это сообщение", {
-        twitchEvent: event("reward", "Награда", {
-          detail: "Выделить сообщение",
-          count: 5000,
-        }),
-        channelPointReward: {
-          id: "dev-reward",
-          title: "Выделить сообщение",
-          prompt: "",
-          cost: 5000,
+      message: createMessage(
+        "dev-7",
+        "rewardUser",
+        "Подсветите это сообщение",
+        {
+          twitchEvent: event("reward", "Награда", {
+            detail: "Выделить сообщение",
+            count: 5000,
+          }),
+          channelPointReward: {
+            id: "dev-reward",
+            title: "Выделить сообщение",
+            prompt: "",
+            cost: 5000,
+          },
         },
-      }),
+      ),
     },
     {
       title: "Награда канала длинная",
-      message: createMessage("dev-7-long", "rewardUser", "Проверяем обрезку длинного названия", {
-        twitchEvent: event("reward", "Награда", {
-          detail: "Очень длинное название награды канала для проверки обрезки через многоточие",
-          count: 5000,
-        }),
-        channelPointReward: {
-          id: "dev-reward-long",
-          title: "Очень длинное название награды канала для проверки обрезки через многоточие",
-          prompt: "",
-          cost: 5000,
+      message: createMessage(
+        "dev-7-long",
+        "rewardUser",
+        "Проверяем обрезку длинного названия",
+        {
+          twitchEvent: event("reward", "Награда", {
+            detail:
+              "Очень длинное название награды канала для проверки обрезки через многоточие",
+            count: 5000,
+          }),
+          channelPointReward: {
+            id: "dev-reward-long",
+            title:
+              "Очень длинное название награды канала для проверки обрезки через многоточие",
+            prompt: "",
+            cost: 5000,
+          },
         },
-      }),
+      ),
     },
     {
       title: "Награда канала без текста",
@@ -189,19 +237,29 @@ function createDevCases(): DevCase[] {
     },
     {
       title: "Подписка",
-      message: createMessage("dev-8", "subViewer", "Спасибо за отличный эфир!", {
-        twitchEvent: event("subscription", "Продление подписки", {
-          detail: "subViewer подписан(а) уже 3 мес.",
-        }),
-      }),
+      message: createMessage(
+        "dev-8",
+        "subViewer",
+        "Спасибо за отличный эфир!",
+        {
+          twitchEvent: event("subscription", "Продление подписки", {
+            detail: "subViewer подписан(а) уже 3 мес.",
+          }),
+        },
+      ),
     },
     {
       title: "Новая подписка",
-      message: createMessage("dev-8-new", "newSubViewer", "Рад присоединиться к каналу", {
-        twitchEvent: event("subscription", "Новая подписка", {
-          detail: "newSubViewer оформил(а) подписку",
-        }),
-      }),
+      message: createMessage(
+        "dev-8-new",
+        "newSubViewer",
+        "Рад присоединиться к каналу",
+        {
+          twitchEvent: event("subscription", "Новая подписка", {
+            detail: "newSubViewer оформил(а) подписку",
+          }),
+        },
+      ),
     },
     {
       title: "Подарочная подписка",
@@ -221,53 +279,81 @@ function createDevCases(): DevCase[] {
     {
       title: "Рейд",
       message: createMessage("dev-9", "raidLeader", "", {
-        twitchEvent: event("raid", "Рейд", { detail: "raidLeader", count: 423 }),
+        twitchEvent: event("raid", "Рейд", {
+          detail: "raidLeader",
+          count: 423,
+        }),
       }),
     },
     {
       title: "Объявление Primary",
-      message: createMessage("dev-10", "announcer", "Основное объявление для всего чата", {
-        twitchEvent: event("announcement", "Объявление", {
-          level: "PRIMARY",
-          color: "#9147ff",
-        }),
-      }),
+      message: createMessage(
+        "dev-10",
+        "announcer",
+        "Основное объявление для всего чата",
+        {
+          twitchEvent: event("announcement", "Объявление", {
+            level: "PRIMARY",
+            color: "#9147ff",
+          }),
+        },
+      ),
     },
     {
       title: "Объявление Blue",
-      message: createMessage("dev-10-blue", "announcer", "Синее объявление для всего чата", {
-        twitchEvent: event("announcement", "Объявление", {
-          level: "BLUE",
-          color: "#1f69ff",
-        }),
-      }),
+      message: createMessage(
+        "dev-10-blue",
+        "announcer",
+        "Синее объявление для всего чата",
+        {
+          twitchEvent: event("announcement", "Объявление", {
+            level: "BLUE",
+            color: "#1f69ff",
+          }),
+        },
+      ),
     },
     {
       title: "Объявление Green",
-      message: createMessage("dev-10-green", "announcer", "Зелёное объявление для всего чата", {
-        twitchEvent: event("announcement", "Объявление", {
-          level: "GREEN",
-          color: "#00c800",
-        }),
-      }),
+      message: createMessage(
+        "dev-10-green",
+        "announcer",
+        "Зелёное объявление для всего чата",
+        {
+          twitchEvent: event("announcement", "Объявление", {
+            level: "GREEN",
+            color: "#00c800",
+          }),
+        },
+      ),
     },
     {
       title: "Объявление Orange",
-      message: createMessage("dev-10-orange", "announcer", "Оранжевое объявление для всего чата", {
-        twitchEvent: event("announcement", "Объявление", {
-          level: "ORANGE",
-          color: "#ff7621",
-        }),
-      }),
+      message: createMessage(
+        "dev-10-orange",
+        "announcer",
+        "Оранжевое объявление для всего чата",
+        {
+          twitchEvent: event("announcement", "Объявление", {
+            level: "ORANGE",
+            color: "#ff7621",
+          }),
+        },
+      ),
     },
     {
       title: "Объявление Purple",
-      message: createMessage("dev-10-purple", "announcer", "Фиолетовое объявление для всего чата", {
-        twitchEvent: event("announcement", "Объявление", {
-          level: "PURPLE",
-          color: "#9900fe",
-        }),
-      }),
+      message: createMessage(
+        "dev-10-purple",
+        "announcer",
+        "Фиолетовое объявление для всего чата",
+        {
+          twitchEvent: event("announcement", "Объявление", {
+            level: "PURPLE",
+            color: "#9900fe",
+          }),
+        },
+      ),
     },
     {
       title: "Серия просмотров",
@@ -281,19 +367,26 @@ function createDevCases(): DevCase[] {
     },
     {
       title: "Серия просмотров + текст",
-      message: createMessage("dev-12", "streakUser", "Уже третий стрим подряд здесь", {
-        badges: ["moderator/1", "vip/1"],
-        twitchEvent: event("watch-streak", "Новая серия просмотров!", {
-          detail: "streakUser",
-          count: 3,
-          points: 350,
-        }),
-      }),
+      message: createMessage(
+        "dev-12",
+        "streakUser",
+        "Уже третий стрим подряд здесь",
+        {
+          badges: ["moderator/1", "vip/1"],
+          twitchEvent: event("watch-streak", "Новая серия просмотров!", {
+            detail: "streakUser",
+            count: 3,
+            points: 350,
+          }),
+        },
+      ),
     },
     {
       title: "Гигантский эмоут",
       message: createMessage("dev-13", "powerUser", "Kappa", {
-        emoteSnapshot: deterministicEmotes([["Kappa", { width: 28, height: 28 }]]),
+        emoteSnapshot: deterministicEmotes([
+          ["Kappa", { width: 28, height: 28 }],
+        ]),
         twitchEvent: event("power-up", "Гигантский эмоут", { count: 100 }),
         msgId: "gigantified-emote-message",
         isGigantifiedEmote: true,
@@ -313,25 +406,28 @@ function createDevCases(): DevCase[] {
     },
     {
       title: "Модификаторы base + zero-width",
-      message: createMessage(
-        "dev-13-zw",
-        "overlayUser",
-        "h! Base p! Overlay",
-        {
-          emoteSnapshot: deterministicEmotes([
-            ["Base", { width: 28, height: 28 }],
-            ["Overlay", { zero_width: true, width: 56, height: 28 }],
-          ]),
-        },
-      ),
+      message: createMessage("dev-13-zw", "overlayUser", "h! Base p! Overlay", {
+        emoteSnapshot: deterministicEmotes([
+          ["Base", { width: 28, height: 28 }],
+          ["Overlay", { zero_width: true, width: 56, height: 28 }],
+        ]),
+      }),
     },
     {
       title: "Ссылка",
-      message: createMessage("dev-14", "linkUser", "Расписание на неделю: https://example.com/schedule"),
+      message: createMessage(
+        "dev-14",
+        "linkUser",
+        "Расписание на неделю: https://example.com/schedule",
+      ),
     },
     {
       title: "Twitch и YouTube",
-      message: createMessage("dev-15-twitch", "twitchUser", "Обычное Twitch-сообщение"),
+      message: createMessage(
+        "dev-15-twitch",
+        "twitchUser",
+        "Обычное Twitch-сообщение",
+      ),
       companionMessage: createMessage(
         "dev-15-youtube",
         "youtubeUser",
@@ -353,7 +449,9 @@ function installDevChatStyles(config: ChatConfig) {
   for (const name of OVERLAY_STYLE_PROPERTIES) {
     root.style.removeProperty(name);
   }
-  for (const [name, value] of Object.entries(getOverlayStyleVariables(config))) {
+  for (const [name, value] of Object.entries(
+    getOverlayStyleVariables(config),
+  )) {
     root.style.setProperty(name, value);
   }
   for (const [attribute, enabled] of [
@@ -386,7 +484,9 @@ export default function MessageStylesDevPage() {
   const [showGifs, setShowGifs] = createSignal(false);
   const cases = createDevCases();
   const messages = cases.flatMap((item) =>
-    item.companionMessage ? [item.message, item.companionMessage] : [item.message],
+    item.companionMessage
+      ? [item.message, item.companionMessage]
+      : [item.message],
   );
   const config = createMemo(() =>
     createDevConfig({
@@ -416,19 +516,23 @@ export default function MessageStylesDevPage() {
   });
 
   onMount(() => {
-    hadThemeClass = document.documentElement.classList.contains(DEV_THEME_CLASS);
+    hadThemeClass =
+      document.documentElement.classList.contains(DEV_THEME_CLASS);
     document.documentElement.classList.add(DEV_SCROLL_CLASS);
     document.body.classList.add(DEV_SCROLL_CLASS);
     document.documentElement.classList.add(DEV_THEME_CLASS);
     mentionStyleService.reset();
-    messages.forEach((message) => mentionStyleService.registerMessageAuthor(message));
+    messages.forEach((message) =>
+      mentionStyleService.registerMessageAuthor(message),
+    );
     if (containerRef) service.initializeLayout(containerRef);
   });
 
   onCleanup(() => {
     document.documentElement.classList.remove(DEV_SCROLL_CLASS);
     document.body.classList.remove(DEV_SCROLL_CLASS);
-    if (!hadThemeClass) document.documentElement.classList.remove(DEV_THEME_CLASS);
+    if (!hadThemeClass)
+      document.documentElement.classList.remove(DEV_THEME_CLASS);
     clearDevChatStyles();
     void service.cleanup();
   });
@@ -440,16 +544,54 @@ export default function MessageStylesDevPage() {
         <div>
           <p class="message-style-dev__eyebrow">Dev preview</p>
           <h1>Стили сообщений</h1>
-          <p>Все основные состояния чата в одном месте, на реальных компонентах оверлея.</p>
+          <p>
+            Все основные состояния чата в одном месте, на реальных компонентах
+            оверлея.
+          </p>
         </div>
         <div class="message-style-dev__controls" aria-label="Настройки превью">
-          <button classList={{ active: size() === 1 }} onClick={() => setSize(1)}>S1</button>
-          <button classList={{ active: size() === 2 }} onClick={() => setSize(2)}>S2</button>
-          <button classList={{ active: size() === 3 }} onClick={() => setSize(3)}>S3</button>
-          <button classList={{ active: horizontal() }} onClick={() => setHorizontal((value) => !value)}>Horizontal</button>
-          <button classList={{ active: highlightEvents() }} onClick={() => setHighlightEvents((value) => !value)}>Event BG</button>
-          <button classList={{ active: showNames() }} onClick={() => setShowNames((value) => !value)}>Names</button>
-          <button classList={{ active: showGifs() }} onClick={() => setShowGifs((value) => !value)}>GIFs</button>
+          <button
+            classList={{ active: size() === 1 }}
+            onClick={() => setSize(1)}
+          >
+            S1
+          </button>
+          <button
+            classList={{ active: size() === 2 }}
+            onClick={() => setSize(2)}
+          >
+            S2
+          </button>
+          <button
+            classList={{ active: size() === 3 }}
+            onClick={() => setSize(3)}
+          >
+            S3
+          </button>
+          <button
+            classList={{ active: horizontal() }}
+            onClick={() => setHorizontal((value) => !value)}
+          >
+            Horizontal
+          </button>
+          <button
+            classList={{ active: highlightEvents() }}
+            onClick={() => setHighlightEvents((value) => !value)}
+          >
+            Event BG
+          </button>
+          <button
+            classList={{ active: showNames() }}
+            onClick={() => setShowNames((value) => !value)}
+          >
+            Names
+          </button>
+          <button
+            classList={{ active: showGifs() }}
+            onClick={() => setShowGifs((value) => !value)}
+          >
+            GIFs
+          </button>
         </div>
       </header>
 
@@ -477,11 +619,19 @@ export default function MessageStylesDevPage() {
                   <div class="message-style-dev__case-message">
                     <ChatMessageRow
                       message={item.message}
-                      config={item.companionMessage ? platformComparisonConfig() : config()}
+                      config={
+                        item.companionMessage
+                          ? platformComparisonConfig()
+                          : config()
+                      }
                       service={service}
                       animationDurationMs={0}
                     />
-                    <For each={item.companionMessage ? [item.companionMessage] : []}>
+                    <For
+                      each={
+                        item.companionMessage ? [item.companionMessage] : []
+                      }
+                    >
                       {(message) => (
                         <ChatMessageRow
                           message={message}

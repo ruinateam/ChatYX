@@ -42,9 +42,7 @@ describe("chat links", () => {
   });
 
   test("leaves unsupported adjacent characters outside the link", () => {
-    expect(
-      tokenizeLinks("https://example.com/путь🔥продолжение"),
-    ).toEqual([
+    expect(tokenizeLinks("https://example.com/путь🔥продолжение")).toEqual([
       { kind: "link", value: "https://example.com/" },
       { kind: "text", value: "путь🔥продолжение" },
     ]);
@@ -65,8 +63,12 @@ describe("chat links", () => {
 
   test("hides linked rewards only when the policy is enabled", () => {
     const linked = rewardMessage({ message: "https://example.com" });
-    expect(shouldHideLinkedReward(linked, { hideLinkRewards: true })).toBe(true);
-    expect(shouldHideLinkedReward(linked, { hideLinkRewards: false })).toBe(false);
+    expect(shouldHideLinkedReward(linked, { hideLinkRewards: true })).toBe(
+      true,
+    );
+    expect(shouldHideLinkedReward(linked, { hideLinkRewards: false })).toBe(
+      false,
+    );
     expect(
       shouldHideLinkedReward(
         rewardMessage({

@@ -2,10 +2,7 @@ import type { ChatMessage } from "~/types/chat";
 import { CHAT_COMMAND_DEVELOPER } from "~/config/chatCommands";
 
 export type ChatCommandRole =
-  | "viewer"
-  | "moderator"
-  | "lead_moderator"
-  | "broadcaster";
+  "viewer" | "moderator" | "lead_moderator" | "broadcaster";
 
 export type ChatCommandName =
   | "refresh"
@@ -73,7 +70,9 @@ export function parseChatCommand(input: string): ParsedChatCommand | null {
     return buildParsedCommand("tts", ttsMatch[1] || "");
   }
 
-  const match = text.match(/^!(?:chat|chatis|chatyx)\s+(\S+)(?:\s+([\s\S]*))?$/i);
+  const match = text.match(
+    /^!(?:chat|chatis|chatyx)\s+(\S+)(?:\s+([\s\S]*))?$/i,
+  );
   if (!match) return null;
 
   const name = COMMAND_ALIASES[match[1].toLowerCase()];
@@ -89,7 +88,8 @@ export function getAuthorizedChatCommand(
 
   const normalizedActiveChannel = normalizeChannel(activeChannel);
   const fromDeveloperChannel =
-    normalizeChannel(message.sourceChannel || "") === CHATYX_DEVELOPER_CHANNEL &&
+    normalizeChannel(message.sourceChannel || "") ===
+      CHATYX_DEVELOPER_CHANNEL &&
     normalizedActiveChannel !== CHATYX_DEVELOPER_CHANNEL;
 
   if (fromDeveloperChannel) {
@@ -117,7 +117,8 @@ export function isDeveloperChatMessage(
   activeChannel: string,
 ): boolean {
   return (
-    normalizeChannel(message.sourceChannel || "") === CHATYX_DEVELOPER_CHANNEL &&
+    normalizeChannel(message.sourceChannel || "") ===
+      CHATYX_DEVELOPER_CHANNEL &&
     normalizeChannel(activeChannel) !== CHATYX_DEVELOPER_CHANNEL
   );
 }
@@ -132,10 +133,7 @@ function buildParsedCommand(
 ): ParsedChatCommand {
   const targetMatch = rawArgs.match(/(?:^|\s)-c\s+([^\s]+)/i);
   const targetChannels = targetMatch
-    ? targetMatch[1]
-        .split(",")
-        .map(normalizeChannel)
-        .filter(Boolean)
+    ? targetMatch[1].split(",").map(normalizeChannel).filter(Boolean)
     : [];
   const args = targetMatch
     ? `${rawArgs.slice(0, targetMatch.index)} ${rawArgs.slice((targetMatch.index || 0) + targetMatch[0].length)}`.trim()

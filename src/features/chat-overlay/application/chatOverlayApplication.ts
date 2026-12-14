@@ -40,10 +40,7 @@ type PredictionsRuntime = {
 };
 
 export type ChatOverlayApplicationDependencies = {
-  createLiveRuntime: (
-    channel: string,
-    hooks: ChatRuntimeHooks,
-  ) => ChatRuntime;
+  createLiveRuntime: (channel: string, hooks: ChatRuntimeHooks) => ChatRuntime;
   createPreviewRuntime: (
     options: PreviewRuntimeOptions,
     hooks: PreviewRuntimeHooks,
@@ -87,25 +84,26 @@ export class ChatOverlayApplication {
       ...hooks,
       onConfigResolved: (config) => this.handleConfigResolved(config),
     };
-    this.runtime = options.mode === "preview"
-      ? dependencies.createPreviewRuntime(
-          {
-            channel: options.channel,
-            initialConfig: options.initialConfig,
-            demoKind: options.previewDemoKind,
-          },
-          {
-            onConfigResolved: runtimeHooks.onConfigResolved,
-            onServiceReady: runtimeHooks.onServiceReady,
-            onLoadingChange: runtimeHooks.onLoadingChange,
-            onConnectionChange: runtimeHooks.onConnectionChange,
-            onMessagesChange: runtimeHooks.onMessagesChange,
-            onAnimationDurationChange: runtimeHooks.onAnimationDurationChange,
-            onChannelResolved: runtimeHooks.onChannelResolved,
-            onLoadingComplete: hooks.onLoadingComplete,
-          },
-        )
-      : dependencies.createLiveRuntime(options.channel, runtimeHooks);
+    this.runtime =
+      options.mode === "preview"
+        ? dependencies.createPreviewRuntime(
+            {
+              channel: options.channel,
+              initialConfig: options.initialConfig,
+              demoKind: options.previewDemoKind,
+            },
+            {
+              onConfigResolved: runtimeHooks.onConfigResolved,
+              onServiceReady: runtimeHooks.onServiceReady,
+              onLoadingChange: runtimeHooks.onLoadingChange,
+              onConnectionChange: runtimeHooks.onConnectionChange,
+              onMessagesChange: runtimeHooks.onMessagesChange,
+              onAnimationDurationChange: runtimeHooks.onAnimationDurationChange,
+              onChannelResolved: runtimeHooks.onChannelResolved,
+              onLoadingComplete: hooks.onLoadingComplete,
+            },
+          )
+        : dependencies.createLiveRuntime(options.channel, runtimeHooks);
   }
 
   async start() {

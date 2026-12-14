@@ -1,4 +1,8 @@
-import { IVR_API, TWITCH_GQL_ENDPOINT, TWITCH_WEB_CLIENT_ID } from "~/config/twitch";
+import {
+  IVR_API,
+  TWITCH_GQL_ENDPOINT,
+  TWITCH_WEB_CLIENT_ID,
+} from "~/config/twitch";
 import { BTTV_API, FFZ_API, SEVEN_TV_API } from "~/config/providerEndpoints";
 import { networkClient } from "~/services/network/networkClient";
 import { normalizeLogin } from "./logins";
@@ -41,8 +45,12 @@ function countArray(value: unknown): number {
   return Array.isArray(value) ? value.length : 0;
 }
 
-function uniqueCount(values: Array<string | number | undefined | null>): number {
-  return new Set(values.filter((value) => value !== undefined && value !== null)).size;
+function uniqueCount(
+  values: Array<string | number | undefined | null>,
+): number {
+  return new Set(
+    values.filter((value) => value !== undefined && value !== null),
+  ).size;
 }
 
 function record(value: unknown): Record<string, unknown> | null {
@@ -54,30 +62,32 @@ function arrayField(value: unknown, key: string): unknown[] {
   return Array.isArray(array) ? array : [];
 }
 
-async function fetchTwitchGql(query: string, variables: Record<string, unknown>) {
-  const payload = await networkClient.requestJson(
-    TWITCH_GQL_ENDPOINT,
-    {
-      timeoutMs: SUMMARY_TIMEOUT_MS,
-      init: {
-        method: "POST",
-        headers: {
-          "Client-ID": TWITCH_WEB_CLIENT_ID,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          operationName: "ChatYXSetupChannelSummary",
-          query,
-          variables,
-        }),
+async function fetchTwitchGql(
+  query: string,
+  variables: Record<string, unknown>,
+) {
+  const payload = await networkClient.requestJson(TWITCH_GQL_ENDPOINT, {
+    timeoutMs: SUMMARY_TIMEOUT_MS,
+    init: {
+      method: "POST",
+      headers: {
+        "Client-ID": TWITCH_WEB_CLIENT_ID,
+        "Content-Type": "application/json",
       },
+      body: JSON.stringify({
+        operationName: "ChatYXSetupChannelSummary",
+        query,
+        variables,
+      }),
     },
-  );
+  });
 
   return (payload as { data?: unknown })?.data;
 }
 
-async function loadChannelProfile(login: string): Promise<TwitchChannelProfile | null> {
+async function loadChannelProfile(
+  login: string,
+): Promise<TwitchChannelProfile | null> {
   try {
     const data = await fetchTwitchGql(
       `
@@ -106,7 +116,9 @@ async function loadChannelProfile(login: string): Promise<TwitchChannelProfile |
         return {
           id,
           login: resolvedLogin,
-          displayName: String(entry.displayName || entry.login || resolvedLogin),
+          displayName: String(
+            entry.displayName || entry.login || resolvedLogin,
+          ),
           avatarUrl: String(entry.profileImageURL || ""),
         };
       }
@@ -116,10 +128,10 @@ async function loadChannelProfile(login: string): Promise<TwitchChannelProfile |
   }
 
   try {
-    const payload = await networkClient.requestJson(
-      IVR_API.user(login),
-      { route: "rte", timeoutMs: 8000 },
-    );
+    const payload = await networkClient.requestJson(IVR_API.user(login), {
+      route: "rte",
+      timeoutMs: 8000,
+    });
     const user = Array.isArray(payload) ? payload[0] : null;
     if (!user || typeof user !== "object") return null;
 
@@ -162,12 +174,16 @@ async function loadTwitchEmoteCount(login: string): Promise<number> {
       `,
       { login },
     );
-    const emoteSets = record(record(record(data)?.user)?.channel)?.localEmoteSets;
+    const emoteSets = record(
+      record(record(data)?.user)?.channel,
+    )?.localEmoteSets;
     if (!Array.isArray(emoteSets)) return 0;
 
     return uniqueCount(
       emoteSets.flatMap((set) =>
-        arrayField(set, "emotes").map((emote) => String(record(emote)?.id || "")),
+        arrayField(set, "emotes").map((emote) =>
+          String(record(emote)?.id || ""),
+        ),
       ),
     );
   } catch {
@@ -204,10 +220,9 @@ async function loadBttvEmoteCount(channelId: string): Promise<number> {
 
 async function loadFfzEmoteCount(channelId: string): Promise<number> {
   try {
-    const data = await networkClient.requestJson(
-      FFZ_API.roomById(channelId),
-      { timeoutMs: 10000 },
-    );
+    const data = await networkClient.requestJson(FFZ_API.roomById(channelId), {
+      timeoutMs: 10000,
+    });
     const sets = record(data)?.sets;
     if (!sets || typeof sets !== "object") return 0;
 
@@ -220,7 +235,9 @@ async function loadFfzEmoteCount(channelId: string): Promise<number> {
   }
 }
 
-async function loadRoleCounts(login: string): Promise<TwitchChannelSummary["roles"]> {
+async function loadRoleCounts(
+  login: string,
+): Promise<TwitchChannelSummary["roles"]> {
   const roles: TwitchChannelSummary["roles"] = {
     moderators: 0,
     vips: 0,
@@ -229,14 +246,10 @@ async function loadRoleCounts(login: string): Promise<TwitchChannelSummary["role
   };
 
   const [modVipResult, foundersResult] = await Promise.allSettled([
-    networkClient.requestJson(
-      IVR_API.moderatorsAndVips(login),
-      { timeoutMs: 10000 },
-    ),
-    networkClient.requestJson(
-      IVR_API.founders(login),
-      { timeoutMs: 10000 },
-    ),
+    networkClient.requestJson(IVR_API.moderatorsAndVips(login), {
+      timeoutMs: 10000,
+    }),
+    networkClient.requestJson(IVR_API.founders(login), { timeoutMs: 10000 }),
   ]);
 
   if (modVipResult.status === "fulfilled") {

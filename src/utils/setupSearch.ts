@@ -38,7 +38,10 @@ export function isSetupSearchMatch(query: string, value: string): boolean {
 
   const queryWords = words(normalizedQuery);
   const valueWords = words(normalizedValue);
-  return queryWords.length > 0 && queryWords.every((queryWord) =>
-    valueWords.some((valueWord) => isFuzzyWord(queryWord, valueWord)),
+  return (
+    queryWords.length > 0 &&
+    queryWords.every((queryWord) =>
+      valueWords.some((valueWord) => isFuzzyWord(queryWord, valueWord)),
+    )
   );
 }

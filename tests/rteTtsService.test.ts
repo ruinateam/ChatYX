@@ -42,7 +42,10 @@ class FakeAudio implements RteTtsAudio {
   }
 }
 
-function request(id: string, overrides: Partial<RteTtsRequest> = {}): RteTtsRequest {
+function request(
+  id: string,
+  overrides: Partial<RteTtsRequest> = {},
+): RteTtsRequest {
   return {
     provider: "azure",
     messageId: id,
@@ -147,7 +150,9 @@ describe("RTE Azure TTS", () => {
       service.enqueue(request(String(index))),
     );
 
-    expect(results.slice(0, 20).every((result) => result.kind === "accepted")).toBeTrue();
+    expect(
+      results.slice(0, 20).every((result) => result.kind === "accepted"),
+    ).toBeTrue();
     expect(results[20]).toEqual({ kind: "rejected", error: "queue_full" });
     expect(service.getQueueLength()).toBe(20);
   });
@@ -259,14 +264,16 @@ describe("RTE Azure TTS", () => {
 
 describe("RTE ChatIS TTS", () => {
   test("posts a text/plain JSON request and plays its transient Streamlabs URL", async () => {
-    const { service, urls, inits, audios, revoked } = createHarness(async () =>
-      new Response(
-        JSON.stringify({
-          success: true,
-          speak_url: "https://polly.streamlabs.com/v1/speech?signature=redacted",
-        }),
-        { headers: { "content-type": "application/json" } },
-      ),
+    const { service, urls, inits, audios, revoked } = createHarness(
+      async () =>
+        new Response(
+          JSON.stringify({
+            success: true,
+            speak_url:
+              "https://polly.streamlabs.com/v1/speech?signature=redacted",
+          }),
+          { headers: { "content-type": "application/json" } },
+        ),
     );
     service.updateConfig({
       azureEnabled: false,
@@ -278,7 +285,11 @@ describe("RTE ChatIS TTS", () => {
     });
 
     expect(
-      service.enqueue({ ...request("chatis"), provider: "chatis", text: "hello" }),
+      service.enqueue({
+        ...request("chatis"),
+        provider: "chatis",
+        text: "hello",
+      }),
     ).toEqual({ kind: "accepted" });
     await settleUntil(() => audios.length === 1);
 

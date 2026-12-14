@@ -216,18 +216,30 @@ describe("overlay runtime lifecycle", () => {
     const preparation = deferred<ChatMessage>();
     const published: ChatMessage[] = [];
     const runtime = new LiveChatRuntime("channel", {
-      onConfigResolved: () => {}, onServiceReady: () => {}, onLoadingChange: () => {},
-      onCommandStatusChange: () => {}, onConnectionChange: () => {},
-      onMessagesChange: () => {}, onAnimationDurationChange: () => {}, onChannelResolved: () => {},
+      onConfigResolved: () => {},
+      onServiceReady: () => {},
+      onLoadingChange: () => {},
+      onCommandStatusChange: () => {},
+      onConnectionChange: () => {},
+      onMessagesChange: () => {},
+      onAnimationDurationChange: () => {},
+      onChannelResolved: () => {},
     });
-    (runtime as any).activeConfig = { channel: "channel", youtubeChannel: "", kickChannel: "" };
+    (runtime as any).activeConfig = {
+      channel: "channel",
+      youtubeChannel: "",
+      kickChannel: "",
+    };
     (runtime as any).initialized = true;
     (runtime as any).prepareMessageForDisplay = () => preparation.promise;
-    (runtime as any).appendMessage = (value: ChatMessage) => published.push(value);
+    (runtime as any).appendMessage = (value: ChatMessage) =>
+      published.push(value);
     (runtime as any).connectionManager.destroy = () => {};
     (runtime as any).connectionManager.connectTwitch = () => {};
     (runtime as any).connectionManager.connectExternal = () => {};
-    const pending = (runtime as any).connectionManager.options.onTwitchMessage(message());
+    const pending = (runtime as any).connectionManager.options.onTwitchMessage(
+      message(),
+    );
     runtime.debugDisconnect();
     runtime.debugReconnect();
     preparation.resolve(message());
@@ -239,19 +251,33 @@ describe("overlay runtime lifecycle", () => {
     (globalThis as any).window = { clearTimeout: () => {} };
     const container = {};
     const rows = [{ dataset: { id: "old-1" } }, { dataset: { id: "old-2" } }];
-    (globalThis as any).document = { getElementById: () => container, querySelectorAll: () => rows };
+    (globalThis as any).document = {
+      getElementById: () => container,
+      querySelectorAll: () => rows,
+    };
     let displayed = [message({ id: "old-1" }), message({ id: "old-2" })];
     let commit!: () => void;
     let effects = 0;
     const runtime = new LiveChatRuntime("channel", {
-      onConfigResolved: () => {}, onServiceReady: () => {}, onLoadingChange: () => {},
-      onCommandStatusChange: () => {}, onConnectionChange: () => {},
-      onMessagesChange: (updater) => { displayed = updater(displayed); },
-      onAnimationDurationChange: () => {}, onChannelResolved: () => {},
+      onConfigResolved: () => {},
+      onServiceReady: () => {},
+      onLoadingChange: () => {},
+      onCommandStatusChange: () => {},
+      onConnectionChange: () => {},
+      onMessagesChange: (updater) => {
+        displayed = updater(displayed);
+      },
+      onAnimationDurationChange: () => {},
+      onChannelResolved: () => {},
     });
     (runtime as any).activeConfig = { removalAnimation: "thanos" };
     (runtime as any).chatService = {
-      removeMessageGroup: (element: unknown, elements: unknown[], mode: string, onRemove: () => void) => {
+      removeMessageGroup: (
+        element: unknown,
+        elements: unknown[],
+        mode: string,
+        onRemove: () => void,
+      ) => {
         expect(element).toBe(container);
         expect(elements).toEqual(rows);
         expect(mode).toBe("thanos");
@@ -269,25 +295,43 @@ describe("overlay runtime lifecycle", () => {
 
   test("a timeout removes all matching user messages in one animation and one commit", () => {
     const container = {};
-    const rows = ["muted-1", "other", "muted-2"].map((id) => ({ dataset: { id } }));
-    (globalThis as any).document = { getElementById: () => container, querySelectorAll: () => rows };
-    let displayed = [message({ id: "muted-1", username: "Muted" }), message({ id: "other", username: "other" }), message({ id: "muted-2", username: "muted" })];
+    const rows = ["muted-1", "other", "muted-2"].map((id) => ({
+      dataset: { id },
+    }));
+    (globalThis as any).document = {
+      getElementById: () => container,
+      querySelectorAll: () => rows,
+    };
+    let displayed = [
+      message({ id: "muted-1", username: "Muted" }),
+      message({ id: "other", username: "other" }),
+      message({ id: "muted-2", username: "muted" }),
+    ];
     let commit!: () => void;
     let effects = 0;
     let updates = 0;
     const runtime = new LiveChatRuntime("channel", {
-      onConfigResolved: () => {}, onServiceReady: () => {}, onLoadingChange: () => {},
-      onCommandStatusChange: () => {}, onConnectionChange: () => {},
+      onConfigResolved: () => {},
+      onServiceReady: () => {},
+      onLoadingChange: () => {},
+      onCommandStatusChange: () => {},
+      onConnectionChange: () => {},
       onMessagesChange: (updater) => {
         const next = updater(displayed);
         if (next !== displayed) updates += 1;
         displayed = next;
       },
-      onAnimationDurationChange: () => {}, onChannelResolved: () => {},
+      onAnimationDurationChange: () => {},
+      onChannelResolved: () => {},
     });
     (runtime as any).activeConfig = { removalAnimation: "thanos" };
     (runtime as any).chatService = {
-      removeMessageGroup: (_container: unknown, elements: unknown[], mode: string, onRemove: () => void) => {
+      removeMessageGroup: (
+        _container: unknown,
+        elements: unknown[],
+        mode: string,
+        onRemove: () => void,
+      ) => {
         expect(elements).toEqual([rows[0], rows[2]]);
         expect(mode).toBe("thanos");
         effects += 1;
@@ -312,10 +356,16 @@ describe("overlay runtime lifecycle", () => {
     let displayed = [message({ id: "deleted" }), message({ id: "kept" })];
     let commit!: () => void;
     const runtime = new LiveChatRuntime("channel", {
-      onConfigResolved: () => {}, onServiceReady: () => {}, onLoadingChange: () => {},
-      onCommandStatusChange: () => {}, onConnectionChange: () => {},
-      onMessagesChange: (updater) => { displayed = updater(displayed); },
-      onAnimationDurationChange: () => {}, onChannelResolved: () => {},
+      onConfigResolved: () => {},
+      onServiceReady: () => {},
+      onLoadingChange: () => {},
+      onCommandStatusChange: () => {},
+      onConnectionChange: () => {},
+      onMessagesChange: (updater) => {
+        displayed = updater(displayed);
+      },
+      onAnimationDurationChange: () => {},
+      onChannelResolved: () => {},
     });
     (runtime as any).activeConfig = { removalAnimation: "fade" };
     (runtime as any).chatService = {
@@ -428,7 +478,8 @@ describe("overlay runtime lifecycle", () => {
       recentMessages: true,
     } as ChatConfig;
     (runtime as any).recentMessageLimit = 1;
-    (runtime as any).prepareMessageForDisplay = async (value: ChatMessage) => value;
+    (runtime as any).prepareMessageForDisplay = async (value: ChatMessage) =>
+      value;
 
     await (runtime as any).connectionManager.options.onExternalHistory([
       message({
@@ -471,11 +522,29 @@ describe("overlay runtime lifecycle", () => {
       value.username === "bot" ? null : value;
 
     await (runtime as any).connectionManager.options.onExternalHistory([
-      message({ id: "visible-old", timestamp: new Date("2026-09-25T12:00:01.000Z") }),
-      message({ id: "bot-1", username: "bot", timestamp: new Date("2026-09-25T12:00:02.000Z") }),
-      message({ id: "bot-2", username: "bot", timestamp: new Date("2026-09-25T12:00:03.000Z") }),
-      message({ id: "bot-3", username: "bot", timestamp: new Date("2026-09-25T12:00:04.000Z") }),
-      message({ id: "visible-new", timestamp: new Date("2026-09-25T12:00:05.000Z") }),
+      message({
+        id: "visible-old",
+        timestamp: new Date("2026-09-25T12:00:01.000Z"),
+      }),
+      message({
+        id: "bot-1",
+        username: "bot",
+        timestamp: new Date("2026-09-25T12:00:02.000Z"),
+      }),
+      message({
+        id: "bot-2",
+        username: "bot",
+        timestamp: new Date("2026-09-25T12:00:03.000Z"),
+      }),
+      message({
+        id: "bot-3",
+        username: "bot",
+        timestamp: new Date("2026-09-25T12:00:04.000Z"),
+      }),
+      message({
+        id: "visible-new",
+        timestamp: new Date("2026-09-25T12:00:05.000Z"),
+      }),
     ]);
 
     expect(displayedMessages.map((entry) => entry.id)).toEqual([

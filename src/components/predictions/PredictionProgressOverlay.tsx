@@ -45,7 +45,10 @@ function compactNumber(value: number): string {
   }).format(value);
 }
 
-function getRemainingSeconds(event: TwitchPredictionEvent, now: number): number | null {
+function getRemainingSeconds(
+  event: TwitchPredictionEvent,
+  now: number,
+): number | null {
   if (event.status !== "ACTIVE") return null;
   if (!event.createdAt || !event.predictionWindowSeconds) return null;
 
@@ -72,15 +75,14 @@ function statusLabel(event: TwitchPredictionEvent): string {
   return "Прогноз";
 }
 
-function paletteFor(
-  outcome: TwitchPredictionOutcome,
-  index: number,
-) {
+function paletteFor(outcome: TwitchPredictionOutcome, index: number) {
   if (outcome.isWinner) return WINNER_COLOR;
   return ROPE_COLORS[index % ROPE_COLORS.length];
 }
 
-export function PredictionProgressOverlay(props: PredictionProgressOverlayProps) {
+export function PredictionProgressOverlay(
+  props: PredictionProgressOverlayProps,
+) {
   const variant = () => props.variant ?? "standalone";
   const totalPoints = createMemo(() =>
     (props.event?.outcomes ?? []).reduce(

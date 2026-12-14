@@ -37,23 +37,35 @@ test("badgeService.reset keeps the built-in fallback badges", () => {
 });
 
 test("badgeService.reset drops badges added at runtime", () => {
-  badgeService.addSevenTVBadge("probe-badge", { host: { url: "//cdn.example.test" } });
-  expect(Object.keys(badgeService.getBadgeData().seventvBadges)).toContain("probe-badge");
+  badgeService.addSevenTVBadge("probe-badge", {
+    host: { url: "//cdn.example.test" },
+  });
+  expect(Object.keys(badgeService.getBadgeData().seventvBadges)).toContain(
+    "probe-badge",
+  );
   expect(badgeService.getBadgeData().badges["7tv:probe-badge"]).toBeTruthy();
 
   badgeService.reset();
 
-  expect(Object.keys(badgeService.getBadgeData().seventvBadges)).toHaveLength(0);
+  expect(Object.keys(badgeService.getBadgeData().seventvBadges)).toHaveLength(
+    0,
+  );
   expect(badgeService.getBadgeData().badges["7tv:probe-badge"]).toBeUndefined();
 });
 
 test("a reset badge store does not leak state into the next reset", () => {
-  badgeService.addSevenTVBadge("first", { host: { url: "//cdn.example.test" } });
+  badgeService.addSevenTVBadge("first", {
+    host: { url: "//cdn.example.test" },
+  });
   badgeService.reset();
-  badgeService.addSevenTVBadge("second", { host: { url: "//cdn.example.test" } });
+  badgeService.addSevenTVBadge("second", {
+    host: { url: "//cdn.example.test" },
+  });
   badgeService.reset();
 
   // If reset snapshotted the live store instead of the initial one, the second
   // reset would restore "first" as well.
-  expect(Object.keys(badgeService.getBadgeData().seventvBadges)).toHaveLength(0);
+  expect(Object.keys(badgeService.getBadgeData().seventvBadges)).toHaveLength(
+    0,
+  );
 });

@@ -58,7 +58,8 @@ export function ColorPickerField(props: ColorPickerFieldProps) {
   const updateValue = (next: Color) => {
     setValue(next);
     const color = next.toString("hex").toUpperCase();
-    const nextOpacity = props.showOpacity === false ? props.opacity : opacityFromColor(next);
+    const nextOpacity =
+      props.showOpacity === false ? props.opacity : opacityFromColor(next);
     setHex(color);
     props.onChange({ color, opacity: nextOpacity });
   };
@@ -67,12 +68,20 @@ export function ColorPickerField(props: ColorPickerFieldProps) {
     setHex(next.toUpperCase());
     const color = normalizeHexColor(next, "");
     if (!color) return;
-    updateValue(parseColor(color).withChannelValue("alpha", value().getChannelValue("alpha")));
+    updateValue(
+      parseColor(color).withChannelValue(
+        "alpha",
+        value().getChannelValue("alpha"),
+      ),
+    );
   };
 
   return (
     <Popover gutter={8}>
-      <div class="flex items-center gap-2" classList={{ "w-full": !props.compact }}>
+      <div
+        class="flex items-center gap-2"
+        classList={{ "w-full": !props.compact }}
+      >
         <Popover.Trigger
           class={`flex h-10 min-w-0 cursor-pointer items-center gap-2 rounded-md border border-input bg-background p-1.5 text-left text-sm transition-colors hover:border-ring hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${props.compact ? "w-auto" : "flex-1"}`}
           aria-label={`${props.label ?? t("common.color")}: ${t("common.openPalette")}`}
@@ -92,7 +101,10 @@ export function ColorPickerField(props: ColorPickerFieldProps) {
           >
             <ColorSwatch value={value()} class="size-full" />
           </span>
-          <span class="min-w-0 truncate text-sm text-foreground" classList={{ "font-mono uppercase": !props.triggerLabel }}>
+          <span
+            class="min-w-0 truncate text-sm text-foreground"
+            classList={{ "font-mono uppercase": !props.triggerLabel }}
+          >
             {props.triggerLabel ?? hex()}
           </span>
         </Popover.Trigger>
@@ -108,7 +120,9 @@ export function ColorPickerField(props: ColorPickerFieldProps) {
             yChannel="brightness"
             class="w-full touch-none select-none"
           >
-            <ColorArea.Label class="sr-only">{t("common.colorSelection")}</ColorArea.Label>
+            <ColorArea.Label class="sr-only">
+              {t("common.colorSelection")}
+            </ColorArea.Label>
             <ColorArea.Background class="relative aspect-[1.45] w-full cursor-crosshair overflow-hidden rounded-lg">
               <ColorArea.Thumb class="absolute size-4 rounded-full border-2 border-white shadow-[0_0_0_1px_rgba(0,0,0,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <ColorArea.HiddenInputX />
@@ -125,7 +139,9 @@ export function ColorPickerField(props: ColorPickerFieldProps) {
               colorSpace="hsb"
               class="w-full touch-none select-none"
             >
-              <ColorSlider.Label class="sr-only">{t("common.hue")}</ColorSlider.Label>
+              <ColorSlider.Label class="sr-only">
+                {t("common.hue")}
+              </ColorSlider.Label>
               <ColorSlider.Track class="relative h-2.5 w-full cursor-pointer rounded-full">
                 <ColorSlider.Thumb class="absolute top-1/2 size-4 -translate-y-1/2 rounded-full border-2 border-white bg-transparent shadow-[0_0_0_1px_rgba(0,0,0,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <ColorSlider.Input />
@@ -162,7 +178,9 @@ export function ColorPickerField(props: ColorPickerFieldProps) {
           </div>
 
           <ColorField value={hex()} onChange={updateHex} class="mt-3">
-            <ColorField.Label class="sr-only">{t("common.hex")}</ColorField.Label>
+            <ColorField.Label class="sr-only">
+              {t("common.hex")}
+            </ColorField.Label>
             <ColorField.Input
               class="h-9 w-full rounded-md border border-input bg-muted/40 px-3 font-mono text-sm uppercase text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
               aria-label={`${props.label ?? t("common.color")}: HEX`}

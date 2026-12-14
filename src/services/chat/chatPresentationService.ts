@@ -14,10 +14,7 @@ import {
 import type { FadeOptions } from "./runtime/messageFade";
 import { MessageRemovalManager } from "./runtime/messageRemoval";
 import type { MessageRemovalMode } from "../../config/chatAnimation";
-import {
-  LayoutManager,
-  DEFAULT_LAYOUT_OPTIONS,
-} from "./runtime/layoutManager";
+import { LayoutManager, DEFAULT_LAYOUT_OPTIONS } from "./runtime/layoutManager";
 import type { LayoutOptions } from "./runtime/layoutManager";
 import {
   DEFAULT_ANIMATION_OPTIONS,
@@ -95,9 +92,15 @@ export class ChatPresentationService {
   constructor(config: Partial<ChatPresentationConfig> = {}) {
     this.config = { ...DEFAULT_CHAT_PRESENTATION_CONFIG, ...config };
 
-    this.botFilterService = new BotFilterService(this.config.botFilter.customBots);
-    this.kickBotFilterService = new BotFilterService(this.config.botFilter.kickBots);
-    this.youtubeBotFilterService = new BotFilterService(this.config.botFilter.youtubeBots);
+    this.botFilterService = new BotFilterService(
+      this.config.botFilter.customBots,
+    );
+    this.kickBotFilterService = new BotFilterService(
+      this.config.botFilter.kickBots,
+    );
+    this.youtubeBotFilterService = new BotFilterService(
+      this.config.botFilter.youtubeBots,
+    );
     this.updateAllowedChatters();
     this.fadeManager = new MessageFadeManager(this.config.fade);
   }
@@ -190,19 +193,16 @@ export class ChatPresentationService {
       );
     }
 
-    const botFilter = platform === "kick"
-      ? this.kickBotFilterService
-      : platform === "youtube"
-        ? this.youtubeBotFilterService
-        : this.botFilterService;
-    const shouldHide = botFilter.shouldHideMessage(
-      username,
-      message,
-      {
-        hideBots: this.config.botFilter.enabled,
-        hideCommands: this.config.botFilter.hideCommands,
-      },
-    );
+    const botFilter =
+      platform === "kick"
+        ? this.kickBotFilterService
+        : platform === "youtube"
+          ? this.youtubeBotFilterService
+          : this.botFilterService;
+    const shouldHide = botFilter.shouldHideMessage(username, message, {
+      hideBots: this.config.botFilter.enabled,
+      hideCommands: this.config.botFilter.hideCommands,
+    });
 
     if (shouldHide) {
       log.debug(
@@ -268,7 +268,9 @@ export class ChatPresentationService {
     }
 
     if (this.config.features.rtePaints) {
-      const rtePaint = this.rtePaints.get(userId) ?? this.rtePaints.get(username.toLowerCase());
+      const rtePaint =
+        this.rtePaints.get(userId) ??
+        this.rtePaints.get(username.toLowerCase());
       if (rtePaint) return generateSevenTVPaintCSS(rtePaint);
     }
 
@@ -386,11 +388,7 @@ export class ChatPresentationService {
   ): Emote | undefined {
     // Check personal emotes first if enabled
     if (this.config.features.personalEmotes && username) {
-      const emote = emoteService.getEmoteForUser(
-        code,
-        username,
-        channelId,
-      );
+      const emote = emoteService.getEmoteForUser(code, username, channelId);
       if (emote) return emote;
     }
 
@@ -438,7 +436,11 @@ export class ChatPresentationService {
     this.fadeManager.cancelMessage(element);
   }
 
-  removeMessage(element: HTMLElement, mode: MessageRemovalMode, onRemove: () => void): void {
+  removeMessage(
+    element: HTMLElement,
+    mode: MessageRemovalMode,
+    onRemove: () => void,
+  ): void {
     this.fadeManager.cancelMessage(element);
     this.removalManager.remove(element, mode, onRemove);
   }
@@ -451,7 +453,12 @@ export class ChatPresentationService {
     this.removalManager.cancelAll();
   }
 
-  removeMessageGroup(container: HTMLElement, elements: readonly HTMLElement[], mode: MessageRemovalMode, onRemove: () => void): void {
+  removeMessageGroup(
+    container: HTMLElement,
+    elements: readonly HTMLElement[],
+    mode: MessageRemovalMode,
+    onRemove: () => void,
+  ): void {
     for (const element of elements) this.fadeManager.cancelMessage(element);
     this.removalManager.removeGroup(container, elements, mode, onRemove);
   }
@@ -526,7 +533,9 @@ export class ChatPresentationService {
       this.kickBotFilterService.setBotNames(this.config.botFilter.kickBots);
     }
     if (config.botFilter?.youtubeBots) {
-      this.youtubeBotFilterService.setBotNames(this.config.botFilter.youtubeBots);
+      this.youtubeBotFilterService.setBotNames(
+        this.config.botFilter.youtubeBots,
+      );
     }
     if (config.botFilter) {
       this.updateAllowedChatters();
@@ -606,7 +615,7 @@ export function createChatPresentationConfig(
       singleChatter: params.singleChatter,
     },
     features: {
-        badges:
+      badges:
         params.show7tvBadges ||
         params.showFfzBadges ||
         params.showBttvBadges ||

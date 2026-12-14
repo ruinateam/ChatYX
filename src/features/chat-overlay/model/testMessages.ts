@@ -83,7 +83,8 @@ export function createTestMessages(options: TestMessageOptions): ChatMessage[] {
     if (isModerator) badges.push("moderator/1");
     if (isVip) badges.push("vip/1");
     if (isFounder) badges.push("founder/0");
-    else if (isSubscriber) badges.push(`subscriber/${pick(SUB_MONTHS, random) ?? 1}`);
+    else if (isSubscriber)
+      badges.push(`subscriber/${pick(SUB_MONTHS, random) ?? 1}`);
 
     const pickedEmotes = pickSampleEmotes(
       options.emotes,

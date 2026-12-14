@@ -29,7 +29,9 @@ const BADGE_PREVIEW_URL = getPublicAssetUrl("img/ffz-bot-badge.png");
  * carries a coloured swatch, a pressed state and a desaturated disabled tint,
  * all of which the shared button base styles would fight.
  */
-export function FfzBadgeMergeBlock(props: FfzBadgeMergeBlockProps): JSX.Element {
+export function FfzBadgeMergeBlock(
+  props: FfzBadgeMergeBlockProps,
+): JSX.Element {
   const disabled = () => props.disabled;
 
   return (
@@ -64,7 +66,9 @@ export function FfzBadgeMergeBlock(props: FfzBadgeMergeBlockProps): JSX.Element 
                 <span
                   class={cn(
                     "inline-flex size-[31px] items-center justify-center rounded-lg border p-0.5 transition-[filter,border-color]",
-                    active() && !disabled() ? "border-white/70" : "border-white/25",
+                    active() && !disabled()
+                      ? "border-white/70"
+                      : "border-white/25",
                     (!active() || disabled()) && "saturate-0",
                   )}
                   style={{ background: option.badgeColor }}
@@ -76,9 +80,7 @@ export function FfzBadgeMergeBlock(props: FfzBadgeMergeBlockProps): JSX.Element 
                     loading="lazy"
                   />
                 </span>
-                <span class="text-center leading-tight">
-                  {option.label()}
-                </span>
+                <span class="text-center leading-tight">{option.label()}</span>
               </button>
             );
           }}

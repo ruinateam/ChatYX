@@ -105,4 +105,3 @@ export const orderThirdPartyBadges = (badges: ThirdPartyBadge[]) => {
 
   return grouped;
 };
-

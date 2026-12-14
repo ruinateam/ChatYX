@@ -43,7 +43,9 @@ export type AppearanceRowsSource = {
  * The source is destructured up front rather than threaded through each row, so
  * the row bodies are exactly what the route declared before the extraction.
  */
-export function createAppearanceRows(source: AppearanceRowsSource): ControlRow[] {
+export function createAppearanceRows(
+  source: AppearanceRowsSource,
+): ControlRow[] {
   const {
     size,
     setSize,
@@ -172,8 +174,8 @@ export function createAppearanceRows(source: AppearanceRowsSource): ControlRow[]
               >
                 <option value="">
                   {localFonts().length > 0
-                     ? t("setup.selectLocalFont")
-                     : t("setup.loadLocalFontsFirst")}
+                    ? t("setup.selectLocalFont")
+                    : t("setup.loadLocalFontsFirst")}
                 </option>
                 <For each={localFonts()}>
                   {(localFont) => (
@@ -188,7 +190,9 @@ export function createAppearanceRows(source: AppearanceRowsSource): ControlRow[]
               </SetupSelect>
             </div>
           </Show>
-          <div class="text-xs text-muted-foreground">{localFontStatusText()}</div>
+          <div class="text-xs text-muted-foreground">
+            {localFontStatusText()}
+          </div>
         </div>
       ),
     },

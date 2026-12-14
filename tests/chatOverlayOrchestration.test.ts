@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { DEFAULT_CHAT_CONFIG, type ChatConfig } from "../src/config/chatUrlParams";
+import {
+  DEFAULT_CHAT_CONFIG,
+  type ChatConfig,
+} from "../src/config/chatUrlParams";
 import {
   ChatOverlayApplication,
   type ChatOverlayApplicationDependencies,
@@ -68,7 +71,10 @@ describe("prediction controller", () => {
     expect(clients[0]).toMatchObject({ starts: 1, stops: 1 });
     expect(clients[1]).toMatchObject({ starts: 1, stops: 0 });
 
-    controller.update(config({ channel: "another", showPredictions: false }), false);
+    controller.update(
+      config({ channel: "another", showPredictions: false }),
+      false,
+    );
     expect(clients[1].stops).toBe(1);
     expect(clearedIntervals).toEqual([7]);
     expect(predictions.at(-1)).toBeNull();
@@ -116,7 +122,10 @@ describe("chat overlay application", () => {
     (globalThis as unknown as { window: Partial<Window> }).window = {
       parent,
       location: { origin: "https://chatyx.test" } as Location,
-      addEventListener: (type: string, listener: EventListenerOrEventListenerObject | null) => {
+      addEventListener: (
+        type: string,
+        listener: EventListenerOrEventListenerObject | null,
+      ) => {
         if (type !== "message") return;
         messageListener = listener as (event: MessageEvent<unknown>) => void;
       },

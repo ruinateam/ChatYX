@@ -117,7 +117,8 @@ export const BUILT_IN_SETUP_TEMPLATES: readonly BuiltInSetupTemplate[] = [
       showGigantifiedEmotes: DEFAULT_CHAT_CONFIG.showGigantifiedEmotes,
       showHighlightedMessages: DEFAULT_CHAT_CONFIG.showHighlightedMessages,
       showPredictions: DEFAULT_CHAT_CONFIG.showPredictions,
-      showPredictionsOnlyWhileActive: DEFAULT_CHAT_CONFIG.showPredictionsOnlyWhileActive,
+      showPredictionsOnlyWhileActive:
+        DEFAULT_CHAT_CONFIG.showPredictionsOnlyWhileActive,
       size: DEFAULT_CHAT_CONFIG.size,
       smallCaps: DEFAULT_CHAT_CONFIG.smallCaps,
       stroke: DEFAULT_CHAT_CONFIG.stroke,
@@ -180,68 +181,160 @@ export const BUILT_IN_SETUP_TEMPLATES: readonly BuiltInSetupTemplate[] = [
 ];
 
 function isTemplateSource(value: unknown): value is TemplateSource {
-  return value === "manual" || value === "chatyx" || value === "chatis" || value === "cyan" || value === "davii";
+  return (
+    value === "manual" ||
+    value === "chatyx" ||
+    value === "chatis" ||
+    value === "cyan" ||
+    value === "davii"
+  );
 }
 
-function normalizeName(name: string, fallbackName: string, templates: readonly UserSetupTemplate[]): string {
+function normalizeName(
+  name: string,
+  fallbackName: string,
+  templates: readonly UserSetupTemplate[],
+): string {
   const baseName = name.trim().slice(0, 48) || fallbackName;
-  const existingNames = new Set(templates.map((template) => template.name.toLocaleLowerCase()));
+  const existingNames = new Set(
+    templates.map((template) => template.name.toLocaleLowerCase()),
+  );
   if (!existingNames.has(baseName.toLocaleLowerCase())) return baseName;
 
   let index = 2;
-  while (existingNames.has(`${baseName} ${index}`.toLocaleLowerCase())) index += 1;
+  while (existingNames.has(`${baseName} ${index}`.toLocaleLowerCase()))
+    index += 1;
   return `${baseName} ${index}`;
 }
 
 function createId(): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
     return crypto.randomUUID();
   }
   return `template-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-export function toVisualSetupPatch<T extends Partial<Record<VisualSettingKey, unknown>>>(patch: T): VisualSetupPatch {
+export function toVisualSetupPatch<
+  T extends Partial<Record<VisualSettingKey, unknown>>,
+>(patch: T): VisualSetupPatch {
   const keys: readonly VisualSettingKey[] = [
     "animation",
-    "removalAnimation", "fadeAnimation",
-    "emoteScale", "font", "fontCustom", "fontWeight", "gifScale", "gigantifiedEmoteScale", "highlightTwitchEvents", "lineHeight", "linkColor", "linkMode", "nickFontWeight",
-    "overlayBackgroundColor", "overlayBackgroundOpacity", "overlayBackgroundRadius", "overlayBorderWidth", "overlayBorderColor",
-    "overlayPadding", "overlayWidthMode", "platformMarker", "shadow", "shadowColor", "showChannelPointRewards", "showGifs", "showGigantifiedEmotes", "showHighlightedMessages", "showPredictions", "showPredictionsOnlyWhileActive", "size", "smallCaps", "stroke", "strokeColor",
-    "eventColorDefault", "eventColorFirst", "eventColorHighlight", "eventColorReward", "eventColorSubscription", "eventColorRaid", "eventColorStreak", "eventColorPowerUp", "eventColorAnnPrimary", "eventColorAnnPurple", "eventColorAnnBlue", "eventColorAnnGreen", "eventColorAnnOrange", "eventColorOpacity", "twitchEventBold", "twitchEventItalic", "usersColor",
-    "readableColorsMode", "readableColorsContrast",
+    "removalAnimation",
+    "fadeAnimation",
+    "emoteScale",
+    "font",
+    "fontCustom",
+    "fontWeight",
+    "gifScale",
+    "gigantifiedEmoteScale",
+    "highlightTwitchEvents",
+    "lineHeight",
+    "linkColor",
+    "linkMode",
+    "nickFontWeight",
+    "overlayBackgroundColor",
+    "overlayBackgroundOpacity",
+    "overlayBackgroundRadius",
+    "overlayBorderWidth",
+    "overlayBorderColor",
+    "overlayPadding",
+    "overlayWidthMode",
+    "platformMarker",
+    "shadow",
+    "shadowColor",
+    "showChannelPointRewards",
+    "showGifs",
+    "showGigantifiedEmotes",
+    "showHighlightedMessages",
+    "showPredictions",
+    "showPredictionsOnlyWhileActive",
+    "size",
+    "smallCaps",
+    "stroke",
+    "strokeColor",
+    "eventColorDefault",
+    "eventColorFirst",
+    "eventColorHighlight",
+    "eventColorReward",
+    "eventColorSubscription",
+    "eventColorRaid",
+    "eventColorStreak",
+    "eventColorPowerUp",
+    "eventColorAnnPrimary",
+    "eventColorAnnPurple",
+    "eventColorAnnBlue",
+    "eventColorAnnGreen",
+    "eventColorAnnOrange",
+    "eventColorOpacity",
+    "twitchEventBold",
+    "twitchEventItalic",
+    "usersColor",
+    "readableColorsMode",
+    "readableColorsContrast",
   ];
 
   return Object.fromEntries(
-    keys.flatMap((key) => patch[key] === undefined ? [] : [[key, patch[key]]]),
+    keys.flatMap((key) =>
+      patch[key] === undefined ? [] : [[key, patch[key]]],
+    ),
   ) as VisualSetupPatch;
 }
 
 function isUserTemplate(value: unknown): value is UserSetupTemplate {
-  if (!isRecord(value) || value.version !== STORAGE_VERSION || !isRecord(value.settings)) return false;
-  return typeof value.id === "string" && typeof value.name === "string" && isTemplateSource(value.source)
-    && typeof value.createdAt === "string" && typeof value.updatedAt === "string";
+  if (
+    !isRecord(value) ||
+    value.version !== STORAGE_VERSION ||
+    !isRecord(value.settings)
+  )
+    return false;
+  return (
+    typeof value.id === "string" &&
+    typeof value.name === "string" &&
+    isTemplateSource(value.source) &&
+    typeof value.createdAt === "string" &&
+    typeof value.updatedAt === "string"
+  );
 }
 
-export function readUserSetupTemplates(storage = getSetupStorage()): UserSetupTemplate[] {
+export function readUserSetupTemplates(
+  storage = getSetupStorage(),
+): UserSetupTemplate[] {
   if (!storage) return [];
   try {
     const raw = storage.getItem(STORAGE_KEY);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
-    if (!isRecord(parsed) || parsed.version !== STORAGE_VERSION || !Array.isArray(parsed.templates)) return [];
+    if (
+      !isRecord(parsed) ||
+      parsed.version !== STORAGE_VERSION ||
+      !Array.isArray(parsed.templates)
+    )
+      return [];
     return parsed.templates
       .filter(isUserTemplate)
-      .map((template) => ({ ...template, settings: toVisualSetupPatch(template.settings) }))
+      .map((template) => ({
+        ...template,
+        settings: toVisualSetupPatch(template.settings),
+      }))
       .filter((template) => Object.keys(template.settings).length > 0);
   } catch {
     return [];
   }
 }
 
-export function writeUserSetupTemplates(templates: readonly UserSetupTemplate[], storage = getSetupStorage()): boolean {
+export function writeUserSetupTemplates(
+  templates: readonly UserSetupTemplate[],
+  storage = getSetupStorage(),
+): boolean {
   if (!storage) return false;
   try {
-    storage.setItem(STORAGE_KEY, JSON.stringify({ version: STORAGE_VERSION, templates }));
+    storage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ version: STORAGE_VERSION, templates }),
+    );
     return true;
   } catch {
     return false;
@@ -250,7 +343,11 @@ export function writeUserSetupTemplates(templates: readonly UserSetupTemplate[],
 
 export function createUserSetupTemplate(
   settings: SetupImportPatch,
-  options: { readonly name: string; readonly fallbackName: string; readonly source: TemplateSource },
+  options: {
+    readonly name: string;
+    readonly fallbackName: string;
+    readonly source: TemplateSource;
+  },
   templates: readonly UserSetupTemplate[],
 ): UserSetupTemplate | null {
   const visualSettings = toVisualSetupPatch(settings);
@@ -277,12 +374,16 @@ export function renameUserSetupTemplate(
   if (!target || !name.trim()) return [...templates];
   const otherTemplates = templates.filter((template) => template.id !== id);
   const nextName = normalizeName(name, target.name, otherTemplates);
-  return templates.map((template) => template.id === id
-    ? { ...template, name: nextName, updatedAt: new Date().toISOString() }
-    : template,
+  return templates.map((template) =>
+    template.id === id
+      ? { ...template, name: nextName, updatedAt: new Date().toISOString() }
+      : template,
   );
 }
 
-export function deleteUserSetupTemplate(id: string, templates: readonly UserSetupTemplate[]): UserSetupTemplate[] {
+export function deleteUserSetupTemplate(
+  id: string,
+  templates: readonly UserSetupTemplate[],
+): UserSetupTemplate[] {
   return templates.filter((template) => template.id !== id);
 }

@@ -5,7 +5,7 @@ export enum LogLevel {
   INFO = 1,
   WARN = 2,
   ERROR = 3,
-  NONE = 4
+  NONE = 4,
 }
 
 export interface LogEntry {
@@ -42,7 +42,7 @@ class Logger {
       level,
       category,
       message,
-      data
+      data,
     };
 
     this.logs.push(entry);
@@ -50,7 +50,7 @@ class Logger {
       this.logs.shift();
     }
 
-    this.listeners.forEach(listener => listener(entry));
+    this.listeners.forEach((listener) => listener(entry));
 
     // Console output with colors
     const levelName = LogLevel[level];
@@ -68,7 +68,7 @@ class Logger {
         // Disabled for performance
         break;
       case LogLevel.ERROR:
-        console.error(`%c${prefix} ${message}`, 'color: #ff4a4a', data || '');
+        console.error(`%c${prefix} ${message}`, "color: #ff4a4a", data || "");
         break;
     }
   }
@@ -95,9 +95,13 @@ class Logger {
   }
 
   // WebSocket logging
-  ws(category: string, action: 'connect' | 'disconnect' | 'send' | 'receive' | 'error', data?: any) {
+  ws(
+    category: string,
+    action: "connect" | "disconnect" | "send" | "receive" | "error",
+    data?: any,
+  ) {
     const message = `WebSocket ${action}`;
-    if (action === 'error') {
+    if (action === "error") {
       this.error(category, message, data);
     } else {
       this.debug(category, message, data);
@@ -105,8 +109,14 @@ class Logger {
   }
 
   // API logging
-  api(category: string, method: string, url: string, status?: number, data?: any) {
-    const message = `${method} ${url}${status ? ` - ${status}` : ''}`;
+  api(
+    category: string,
+    method: string,
+    url: string,
+    status?: number,
+    data?: any,
+  ) {
+    const message = `${method} ${url}${status ? ` - ${status}` : ""}`;
     if (status && status >= 400) {
       this.error(category, message, data);
     } else {
@@ -115,8 +125,13 @@ class Logger {
   }
 
   // Service lifecycle logging
-  service(category: string, action: 'init' | 'start' | 'stop' | 'error', message: string, data?: any) {
-    if (action === 'error') {
+  service(
+    category: string,
+    action: "init" | "start" | "stop" | "error",
+    message: string,
+    data?: any,
+  ) {
+    if (action === "error") {
       this.error(category, `[${action}] ${message}`, data);
     } else {
       this.info(category, `[${action}] ${message}`, data);
@@ -156,10 +171,12 @@ class Logger {
     startTime?: Date;
     endTime?: Date;
   }): LogEntry[] {
-    return this.logs.filter(entry => {
-      if (options.level !== undefined && entry.level < options.level) return false;
+    return this.logs.filter((entry) => {
+      if (options.level !== undefined && entry.level < options.level)
+        return false;
       if (options.category && entry.category !== options.category) return false;
-      if (options.startTime && entry.timestamp < options.startTime) return false;
+      if (options.startTime && entry.timestamp < options.startTime)
+        return false;
       if (options.endTime && entry.timestamp > options.endTime) return false;
       return true;
     });
@@ -169,38 +186,55 @@ class Logger {
 // Global logger instance
 export const logger = new Logger(
   // Set debug level if in development
-  import.meta.env.DEV ? LogLevel.DEBUG : LogLevel.INFO
+  import.meta.env.DEV ? LogLevel.DEBUG : LogLevel.INFO,
 );
 
 // Convenience exports
 export const log = {
-  debug: (category: string, message: string, data?: any) => logger.debug(category, message, data),
-  info: (category: string, message: string, data?: any) => logger.info(category, message, data),
-  warn: (category: string, message: string, data?: any) => logger.warn(category, message, data),
-  error: (category: string, message: string, data?: any) => logger.error(category, message, data),
-  event: (category: string, eventType: string, data?: any) => logger.event(category, eventType, data),
-  ws: (category: string, action: 'connect' | 'disconnect' | 'send' | 'receive' | 'error', data?: any) => 
-    logger.ws(category, action, data),
-  api: (category: string, method: string, url: string, status?: number, data?: any) => 
-    logger.api(category, method, url, status, data),
-  service: (category: string, action: 'init' | 'start' | 'stop' | 'error', message: string, data?: any) => 
-    logger.service(category, action, message, data),
+  debug: (category: string, message: string, data?: any) =>
+    logger.debug(category, message, data),
+  info: (category: string, message: string, data?: any) =>
+    logger.info(category, message, data),
+  warn: (category: string, message: string, data?: any) =>
+    logger.warn(category, message, data),
+  error: (category: string, message: string, data?: any) =>
+    logger.error(category, message, data),
+  event: (category: string, eventType: string, data?: any) =>
+    logger.event(category, eventType, data),
+  ws: (
+    category: string,
+    action: "connect" | "disconnect" | "send" | "receive" | "error",
+    data?: any,
+  ) => logger.ws(category, action, data),
+  api: (
+    category: string,
+    method: string,
+    url: string,
+    status?: number,
+    data?: any,
+  ) => logger.api(category, method, url, status, data),
+  service: (
+    category: string,
+    action: "init" | "start" | "stop" | "error",
+    message: string,
+    data?: any,
+  ) => logger.service(category, action, message, data),
 };
 
 // Category constants
 export const LOG_CATEGORIES = {
-  TWITCH_IRC: 'Twitch IRC',
-  IRC: 'IRC',
-  SEVENTV_WS: '7TV WebSocket',
-  SEVENTV_API: '7TV API',
-  EMOTES: 'Emotes',
-  BADGE: 'Badges',
-  BADGES: 'Badges',
-  PAINTS: 'Paints',
-  BOT_FILTER: 'Bot Filter',
-  CHAT: 'Chat',
-  INTEGRATION: 'Integration',
-  LAYOUT: 'Layout',
-  ANIMATION: 'Animation',
-  FADE: 'Fade',
+  TWITCH_IRC: "Twitch IRC",
+  IRC: "IRC",
+  SEVENTV_WS: "7TV WebSocket",
+  SEVENTV_API: "7TV API",
+  EMOTES: "Emotes",
+  BADGE: "Badges",
+  BADGES: "Badges",
+  PAINTS: "Paints",
+  BOT_FILTER: "Bot Filter",
+  CHAT: "Chat",
+  INTEGRATION: "Integration",
+  LAYOUT: "Layout",
+  ANIMATION: "Animation",
+  FADE: "Fade",
 };

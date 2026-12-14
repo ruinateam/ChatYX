@@ -84,7 +84,12 @@ export interface ChatMessage {
   reply?: ReplyThread;
   msgId?: string;
   customRewardId?: string;
-  channelPointReward?: { id: string; title: string; prompt: string; cost: number };
+  channelPointReward?: {
+    id: string;
+    title: string;
+    prompt: string;
+    cost: number;
+  };
   gifs?: ChatGif[];
   platformBadges?: Array<{ url: string; title?: string }>;
   isGigantifiedEmote?: boolean;

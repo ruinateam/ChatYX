@@ -20,7 +20,10 @@ class MentionStyleService {
     if (!username) return;
 
     this.knownUsers.set(username, {
-      color: typeof message.color === "string" && message.color ? message.color : null,
+      color:
+        typeof message.color === "string" && message.color
+          ? message.color
+          : null,
       userId: message.userId || null,
     });
   }

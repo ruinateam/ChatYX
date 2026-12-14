@@ -10,11 +10,17 @@ const flags: Record<Locale, string> = {
 
 export function LanguageSwitcher() {
   return (
-    <div class="setup-language-switch" role="radiogroup" aria-label={t("language.label")}>
+    <div
+      class="setup-language-switch"
+      role="radiogroup"
+      aria-label={t("language.label")}
+    >
       <span
         class="setup-language-switch-thumb"
         aria-hidden="true"
-        style={{ transform: locale() === "ru" ? "translateX(100%)" : "translateX(0)" }}
+        style={{
+          transform: locale() === "ru" ? "translateX(100%)" : "translateX(0)",
+        }}
       />
       {options.map((option) => (
         <button
@@ -24,7 +30,12 @@ export function LanguageSwitcher() {
           class="setup-language-switch-option"
           onClick={() => setLocale(option)}
         >
-          <img class="setup-language-flag" src={flags[option]} alt="" aria-hidden="true" />
+          <img
+            class="setup-language-flag"
+            src={flags[option]}
+            alt=""
+            aria-hidden="true"
+          />
           {option === "en" ? t("language.english") : t("language.russian")}
         </button>
       ))}

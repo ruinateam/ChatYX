@@ -92,5 +92,3 @@ export function mergeBadgesBySetId(
 
   return result;
 }
-
-

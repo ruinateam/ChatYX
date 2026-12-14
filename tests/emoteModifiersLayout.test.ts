@@ -66,7 +66,9 @@ describe("emote modifier layout", () => {
       '<span class="emote-container"><img class="emote" src="x" style="width: 25px; height: 25px;" /></span>';
     const wrapped = wrapEmoteModifiers(html, ["wide", "flip-x"], "w! h! Kappa");
 
-    expect(wrapped).toContain('class="emote-container emote-modified emote-modifier-wide emote-modifier-flip-x"');
+    expect(wrapped).toContain(
+      'class="emote-container emote-modified emote-modifier-wide emote-modifier-flip-x"',
+    );
     expect(wrapped).toContain('aria-label="w! h! Kappa"');
     expect(wrapped).toContain("--emote-wide-width: 100.000px");
     expect(wrapped).toContain("--emote-wide-height: 25.000px");
@@ -102,8 +104,12 @@ describe("emote modifier layout", () => {
     expect(wrapped.match(/emote-modified/g)?.length).toBe(2);
     expect(wrapped.match(/emote-transform-layer/g)?.length).toBe(2);
     expect(wrapped.match(/emote-animation-layer/g)?.length).toBe(2);
-    expect(wrapped).toContain('src="one" width="24" height="24" /></span></span></span></span>');
-    expect(wrapped).toContain('src="two" width="24" height="24" /></span></span></span></span>');
+    expect(wrapped).toContain(
+      'src="one" width="24" height="24" /></span></span></span></span>',
+    );
+    expect(wrapped).toContain(
+      'src="two" width="24" height="24" /></span></span></span></span>',
+    );
   });
 
   test("composes base modifiers around an independently modified zero-width overlay", () => {
@@ -117,14 +123,15 @@ describe("emote modifier layout", () => {
       ["party"],
       "p! Overlay",
     );
-    const segments: import("../src/utils/chat/emoteModifiers").ZeroWidthSegment[] = [
-      {
-        kind: "target",
-        html: base,
-        effects: ["flip-x"],
-        accessibleText: "h! Base",
-      },
-    ];
+    const segments: import("../src/utils/chat/emoteModifiers").ZeroWidthSegment[] =
+      [
+        {
+          kind: "target",
+          html: base,
+          effects: ["flip-x"],
+          accessibleText: "h! Base",
+        },
+      ];
 
     expect(attachZeroWidthOverlay(segments, overlay)).toBe(true);
     expect(segments[0].html).toContain('data-zw-group="true"');

@@ -106,7 +106,13 @@ describe("test messages", () => {
       random: seededRandom(99),
     });
 
-    const knownSets = ["broadcaster", "moderator", "vip", "founder", "subscriber"];
+    const knownSets = [
+      "broadcaster",
+      "moderator",
+      "vip",
+      "founder",
+      "subscriber",
+    ];
     for (const message of messages) {
       for (const badge of message.badges) {
         const [setId, version] = badge.split("/");
@@ -121,8 +127,16 @@ describe("test messages", () => {
   });
 
   test("repeats a batch from the same seed", () => {
-    const first = createTestMessages({ count: 5, emotes: POOL, random: seededRandom(42) });
-    const second = createTestMessages({ count: 5, emotes: POOL, random: seededRandom(42) });
+    const first = createTestMessages({
+      count: 5,
+      emotes: POOL,
+      random: seededRandom(42),
+    });
+    const second = createTestMessages({
+      count: 5,
+      emotes: POOL,
+      random: seededRandom(42),
+    });
 
     const strip = (messages: typeof first) =>
       messages.map(({ id: _id, timestamp: _timestamp, ...rest }) => rest);

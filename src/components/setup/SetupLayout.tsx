@@ -41,8 +41,24 @@ export type ToggleRow = {
 
 export const SETUP_NAV: {
   id: SetupSectionId;
-  labelKey: "navigation.import.label" | "navigation.appearance.label" | "navigation.styling.label" | "navigation.behavior.label" | "navigation.content.label" | "navigation.bots.label" | "navigation.tts.label" | "navigation.rte.label";
-  descriptionKey: "navigation.import.description" | "navigation.appearance.description" | "navigation.styling.description" | "navigation.behavior.description" | "navigation.content.description" | "navigation.bots.description" | "navigation.tts.description" | "navigation.rte.description";
+  labelKey:
+    | "navigation.import.label"
+    | "navigation.appearance.label"
+    | "navigation.styling.label"
+    | "navigation.behavior.label"
+    | "navigation.content.label"
+    | "navigation.bots.label"
+    | "navigation.tts.label"
+    | "navigation.rte.label";
+  descriptionKey:
+    | "navigation.import.description"
+    | "navigation.appearance.description"
+    | "navigation.styling.description"
+    | "navigation.behavior.description"
+    | "navigation.content.description"
+    | "navigation.bots.description"
+    | "navigation.tts.description"
+    | "navigation.rte.description";
   icon: IconSvgObject;
 }[] = [
   {
@@ -102,21 +118,24 @@ export function ControlRows(props: { rows: ControlRow[] }) {
         {(row) => {
           const labelId = `setup-control-label-${createUniqueId()}`;
           return (
-          <Show when={row.when?.() ?? true}>
-          <div class="setup-control-row">
-            <div class="flex min-w-0 flex-col gap-0.5">
-              <div id={labelId} class="text-sm font-medium leading-normal text-foreground">
-                {resolveSetupText(row.label)}
-              </div>
-              <Show when={row.hint !== undefined}>
-                <div class="text-xs leading-normal text-muted-foreground">
-                  {resolveSetupText(row.hint!)}
+            <Show when={row.when?.() ?? true}>
+              <div class="setup-control-row">
+                <div class="flex min-w-0 flex-col gap-0.5">
+                  <div
+                    id={labelId}
+                    class="text-sm font-medium leading-normal text-foreground"
+                  >
+                    {resolveSetupText(row.label)}
+                  </div>
+                  <Show when={row.hint !== undefined}>
+                    <div class="text-xs leading-normal text-muted-foreground">
+                      {resolveSetupText(row.hint!)}
+                    </div>
+                  </Show>
                 </div>
-              </Show>
-            </div>
-            <div class="min-w-0 w-full">{row.control(labelId)}</div>
-          </div>
-          </Show>
+                <div class="min-w-0 w-full">{row.control(labelId)}</div>
+              </div>
+            </Show>
           );
         }}
       </For>
@@ -133,7 +152,9 @@ export function ToggleRows(props: { rows: ToggleRow[] }) {
             checked={row.checked()}
             onChange={row.onChange}
             label={resolveSetupText(row.label)}
-            hint={row.hint === undefined ? undefined : resolveSetupText(row.hint)}
+            hint={
+              row.hint === undefined ? undefined : resolveSetupText(row.hint)
+            }
             disabled={row.disabled ? row.disabled() : undefined}
           />
         )}
@@ -158,7 +179,11 @@ export function SectionCard(props: {
       id={props.id}
       hidden={props.hidden}
       aria-labelledby={titleId}
-      class={cn("setup-section", props.compact && "setup-section--compact", props.class)}
+      class={cn(
+        "setup-section",
+        props.compact && "setup-section--compact",
+        props.class,
+      )}
     >
       <header class="setup-section-heading">
         <Show when={props.icon}>
@@ -172,7 +197,9 @@ export function SectionCard(props: {
         </Show>
         <div class="min-w-0">
           <h2 id={titleId}>{props.title}</h2>
-          <Show when={props.description}><p>{props.description}</p></Show>
+          <Show when={props.description}>
+            <p>{props.description}</p>
+          </Show>
         </div>
       </header>
       <div class="setup-section-content">{props.children}</div>
@@ -234,11 +261,18 @@ export function SetupNav(props: {
               onClick={() => props.onSelect(item.id)}
               ref={(element) => itemRefs.set(item.id, element)}
               class="setup-nav-item"
-              classList={{ "setup-nav-item--search-match": props.matchedSections?.has(item.id) ?? false }}
+              classList={{
+                "setup-nav-item--search-match":
+                  props.matchedSections?.has(item.id) ?? false,
+              }}
               aria-controls={`setup-section-${item.id}`}
               aria-current={active() ? "location" : undefined}
             >
-              <Icon icon={item.icon} class="setup-nav-icon" aria-hidden="true" />
+              <Icon
+                icon={item.icon}
+                class="setup-nav-icon"
+                aria-hidden="true"
+              />
               <span class="min-w-0 flex-1">
                 <span class="block text-xs font-medium leading-tight xl:text-sm">
                   {t(item.labelKey)}

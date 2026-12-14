@@ -79,7 +79,9 @@ export class SourceRegistry {
     if (!entry) {
       return this.entries.size >= this.maxSources ? "source_limit" : null;
     }
-    return entry.clients.size >= this.maxClientsPerSource ? "client_limit" : null;
+    return entry.clients.size >= this.maxClientsPerSource
+      ? "client_limit"
+      : null;
   }
 
   async subscribe(
@@ -103,13 +105,15 @@ export class SourceRegistry {
         start: Promise.resolve(),
       };
       this.entries.set(key, newEntry);
-      newEntry.start = Promise.resolve().then(() => worker.start((event) => {
-        if (event.type === "history") newEntry.history = event;
-        for (const client of clients) {
-          client.listener(event);
-          if (event.type === "history") client.receivedHistory = true;
-        }
-      }));
+      newEntry.start = Promise.resolve().then(() =>
+        worker.start((event) => {
+          if (event.type === "history") newEntry.history = event;
+          for (const client of clients) {
+            client.listener(event);
+            if (event.type === "history") client.receivedHistory = true;
+          }
+        }),
+      );
       entry = newEntry;
     }
 
@@ -143,7 +147,10 @@ function abortError(): DOMException {
   return new DOMException("The subscription was aborted", "AbortError");
 }
 
-function raceWithAbort<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
+function raceWithAbort<T>(
+  promise: Promise<T>,
+  signal?: AbortSignal,
+): Promise<T> {
   if (!signal) return promise;
   return new Promise<T>((resolve, reject) => {
     const onAbort = () => reject(abortError());

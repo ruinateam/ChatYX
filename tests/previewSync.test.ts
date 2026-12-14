@@ -37,7 +37,9 @@ type FakeIframe = {
   contentWindow: { postMessage: (message: unknown, origin: string) => void };
 };
 
-function createIframe(): FakeIframe & { posted: Array<{ message: unknown; origin: string }> } {
+function createIframe(): FakeIframe & {
+  posted: Array<{ message: unknown; origin: string }>;
+} {
   const posted: Array<{ message: unknown; origin: string }> = [];
   return {
     src: "",
@@ -59,8 +61,12 @@ test("the first session key navigates and a repeat of it does not", () => {
     setFallbackUrl: () => {},
   });
 
-  expect(sync.scheduleNavigation("a", () => "https://app.test/chat/?c=a")).toBe(true);
-  expect(sync.scheduleNavigation("a", () => "https://app.test/chat/?c=ignored")).toBe(false);
+  expect(sync.scheduleNavigation("a", () => "https://app.test/chat/?c=a")).toBe(
+    true,
+  );
+  expect(
+    sync.scheduleNavigation("a", () => "https://app.test/chat/?c=ignored"),
+  ).toBe(false);
 
   flushTimers();
   expect(iframe.src).toBe("https://app.test/chat/?c=a");

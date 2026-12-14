@@ -8,7 +8,8 @@ interface LoadingScreenProps {
   background?: string;
 }
 
-const loadingImageSrc = "https://cdn.7tv.app/emote/01G9TPJZE0000AGTWTH4BHTCRD/4x.webp";
+const loadingImageSrc =
+  "https://cdn.7tv.app/emote/01G9TPJZE0000AGTWTH4BHTCRD/4x.webp";
 
 export function LoadingScreen(props: LoadingScreenProps) {
   const [showFinalScreen, setShowFinalScreen] = createSignal(false);

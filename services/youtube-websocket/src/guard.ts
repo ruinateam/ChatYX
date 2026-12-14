@@ -143,21 +143,51 @@ function windowRule(actions: number, windowSeconds: number): RateLimitOptions {
   };
 }
 
-export function resolveBridgeLimits(env: BridgeLimitsEnv = process.env): BridgeLimits {
+export function resolveBridgeLimits(
+  env: BridgeLimitsEnv = process.env,
+): BridgeLimits {
   return {
-    maxConnectionsPerIp: readInt(env, "MAX_CONNECTIONS_PER_IP", DEFAULTS.maxConnectionsPerIp),
-    maxSourcesPerIp: readInt(env, "MAX_SOURCES_PER_IP", DEFAULTS.maxSourcesPerIp),
+    maxConnectionsPerIp: readInt(
+      env,
+      "MAX_CONNECTIONS_PER_IP",
+      DEFAULTS.maxConnectionsPerIp,
+    ),
+    maxSourcesPerIp: readInt(
+      env,
+      "MAX_SOURCES_PER_IP",
+      DEFAULTS.maxSourcesPerIp,
+    ),
     maxConnections: readInt(env, "MAX_CONNECTIONS", DEFAULTS.maxConnections),
-    maxLegacyConnections: readInt(env, "MAX_LEGACY_CONNECTIONS", DEFAULTS.maxLegacyConnections),
+    maxLegacyConnections: readInt(
+      env,
+      "MAX_LEGACY_CONNECTIONS",
+      DEFAULTS.maxLegacyConnections,
+    ),
     maxSources: readInt(env, "MAX_SOURCES", DEFAULTS.maxSources),
-    maxClientsPerSource: readInt(env, "MAX_CLIENTS_PER_SOURCE", DEFAULTS.maxClientsPerSource),
-    maxChannelNameLength: readInt(env, "MAX_CHANNEL_NAME_LENGTH", DEFAULTS.maxChannelNameLength),
+    maxClientsPerSource: readInt(
+      env,
+      "MAX_CLIENTS_PER_SOURCE",
+      DEFAULTS.maxClientsPerSource,
+    ),
+    maxChannelNameLength: readInt(
+      env,
+      "MAX_CHANNEL_NAME_LENGTH",
+      DEFAULTS.maxChannelNameLength,
+    ),
     upgradeRate: windowRule(
-      readInt(env, "UPGRADES_PER_MINUTE_PER_IP", DEFAULTS.upgradesPerMinutePerIp),
+      readInt(
+        env,
+        "UPGRADES_PER_MINUTE_PER_IP",
+        DEFAULTS.upgradesPerMinutePerIp,
+      ),
       60,
     ),
     newSourceRate: windowRule(
-      readInt(env, "NEW_SOURCES_PER_HOUR_PER_IP", DEFAULTS.newSourcesPerHourPerIp),
+      readInt(
+        env,
+        "NEW_SOURCES_PER_HOUR_PER_IP",
+        DEFAULTS.newSourcesPerHourPerIp,
+      ),
       3600,
     ),
     globalNewSourceRate: windowRule(
@@ -165,7 +195,11 @@ export function resolveBridgeLimits(env: BridgeLimitsEnv = process.env): BridgeL
       60,
     ),
     searchRate: windowRule(
-      readInt(env, "SEARCHES_PER_MINUTE_PER_IP", DEFAULTS.searchesPerMinutePerIp),
+      readInt(
+        env,
+        "SEARCHES_PER_MINUTE_PER_IP",
+        DEFAULTS.searchesPerMinutePerIp,
+      ),
       60,
     ),
     idleTimeoutSeconds: readInt(
@@ -189,7 +223,8 @@ export function normalizeClientIp(value: string | null | undefined): string {
     if (end > 0) ip = ip.slice(1, end);
   }
   if (ip.startsWith("::ffff:")) ip = ip.slice("::ffff:".length);
-  if (/^\d+\.\d+\.\d+\.\d+:\d+$/.test(ip)) ip = ip.slice(0, ip.lastIndexOf(":"));
+  if (/^\d+\.\d+\.\d+\.\d+:\d+$/.test(ip))
+    ip = ip.slice(0, ip.lastIndexOf(":"));
   return ip || "unknown";
 }
 
@@ -207,7 +242,8 @@ export function isPrivateClientAddress(ip: string): boolean {
   if (ip.startsWith("fe80:")) return true;
 
   const octets = ip.split(".").map(Number);
-  if (octets.length !== 4 || octets.some((octet) => !Number.isInteger(octet))) return false;
+  if (octets.length !== 4 || octets.some((octet) => !Number.isInteger(octet)))
+    return false;
   const [first = -1, second = -1] = octets;
   return (
     first === 10 ||
@@ -221,8 +257,8 @@ export function isPrivateClientAddress(ip: string): boolean {
 export function hasForwardedHeaders(headers: Headers): boolean {
   return Boolean(
     headers.get("cf-connecting-ip") ||
-      headers.get("x-real-ip") ||
-      headers.get("x-forwarded-for"),
+    headers.get("x-real-ip") ||
+    headers.get("x-forwarded-for"),
   );
 }
 
@@ -267,7 +303,10 @@ export function trustsForwardedHeaders(
  * origin, because the point is stopping other sites from spending a visitor's
  * browser, not authenticating scripts.
  */
-export function isOriginAllowed(origin: string | null, allowed: readonly string[]): boolean {
+export function isOriginAllowed(
+  origin: string | null,
+  allowed: readonly string[],
+): boolean {
   if (allowed.length === 0 || allowed.includes("*")) return true;
   if (!origin) return true;
   return allowed.includes(origin.trim().replace(/\/+$/, "").toLowerCase());
@@ -295,11 +334,19 @@ export class SourceGuard {
 
   checkOrigin(origin: string | null): GuardDecision {
     if (isOriginAllowed(origin, this.limits.allowedOrigins)) return ALLOW;
-    return deny(403, "ORIGIN_NOT_ALLOWED", "This origin may not use the bridge");
+    return deny(
+      403,
+      "ORIGIN_NOT_ALLOWED",
+      "This origin may not use the bridge",
+    );
   }
 
   checkUpgrade(ip: string): GuardDecision {
-    return this.fromRateLimit(this.upgrades.take(ip), "RATE_LIMITED", "Too many connection attempts");
+    return this.fromRateLimit(
+      this.upgrades.take(ip),
+      "RATE_LIMITED",
+      "Too many connection attempts",
+    );
   }
 
   /**
@@ -308,7 +355,12 @@ export class SourceGuard {
    */
   admit(ip: string, admission: SocketAdmission): GuardDecision {
     if (this.connections.total >= this.limits.maxConnections) {
-      return deny(503, "BRIDGE_BUSY", "The bridge is at capacity, try again shortly", 5);
+      return deny(
+        503,
+        "BRIDGE_BUSY",
+        "The bridge is at capacity, try again shortly",
+        5,
+      );
     }
     if (this.connections.count(ip) >= this.limits.maxConnectionsPerIp) {
       return deny(
@@ -321,14 +373,24 @@ export class SourceGuard {
 
     if (admission.kind === "legacy") {
       if (!this.legacy.reserve()) {
-        return deny(503, "BRIDGE_BUSY", "The bridge is at capacity, try again shortly", 5);
+        return deny(
+          503,
+          "BRIDGE_BUSY",
+          "The bridge is at capacity, try again shortly",
+          5,
+        );
       }
       this.connections.add(ip);
       return ALLOW;
     }
 
     if (admission.capacityIssue === "source_limit") {
-      return deny(503, "BRIDGE_BUSY", "The bridge is following as many channels as it can", 10);
+      return deny(
+        503,
+        "BRIDGE_BUSY",
+        "The bridge is following as many channels as it can",
+        10,
+      );
     }
     if (admission.capacityIssue === "client_limit") {
       return deny(
@@ -350,11 +412,20 @@ export class SourceGuard {
     if (admission.isNewWorker) {
       const perIp = this.newSources.take(ip);
       if (!perIp.allowed) {
-        return this.fromRateLimit(perIp, "RATE_LIMITED", "Too many new channel subscriptions");
+        return this.fromRateLimit(
+          perIp,
+          "RATE_LIMITED",
+          "Too many new channel subscriptions",
+        );
       }
       const global = this.globalNewSources.take("global");
       if (!global.allowed) {
-        return deny(503, "BRIDGE_BUSY", "The bridge is starting too many channels", 10);
+        return deny(
+          503,
+          "BRIDGE_BUSY",
+          "The bridge is starting too many channels",
+          10,
+        );
       }
     }
 
@@ -370,7 +441,11 @@ export class SourceGuard {
   }
 
   checkSearch(ip: string): GuardDecision {
-    return this.fromRateLimit(this.searches.take(ip), "RATE_LIMITED", "Too many search requests");
+    return this.fromRateLimit(
+      this.searches.take(ip),
+      "RATE_LIMITED",
+      "Too many search requests",
+    );
   }
 
   prune(): void {

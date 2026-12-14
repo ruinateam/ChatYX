@@ -62,9 +62,10 @@ describe("resolveSenderIdentity", () => {
 describe("mergeBadgesBySetId", () => {
   test("Given same badge set in IRC and GQL When merging Then GQL version replaces IRC version and returns one entry", () => {
     // Given: IRC has "broadcaster/1", GQL has version "2" for the same set
-    const merged = mergeBadgesBySetId(["broadcaster/1"], [
-      { setId: "broadcaster", version: "2" },
-    ]);
+    const merged = mergeBadgesBySetId(
+      ["broadcaster/1"],
+      [{ setId: "broadcaster", version: "2" }],
+    );
 
     // Then: the merged result has exactly one entry with GQL's version
     expect(merged).toEqual(["broadcaster/2"]);
@@ -94,7 +95,10 @@ describe("mergeBadgesBySetId", () => {
     // Given: IRC badges and GQL badges with no overlapping set IDs
     const merged = mergeBadgesBySetId(
       ["broadcaster/1"],
-      [{ setId: "vip", version: "1" }, { setId: "subscriber", version: "3" }],
+      [
+        { setId: "vip", version: "1" },
+        { setId: "subscriber", version: "3" },
+      ],
     );
 
     // Then: IRC entries first, then new GQL sets in order
@@ -103,9 +107,10 @@ describe("mergeBadgesBySetId", () => {
 
   test("Given GQL badges from setID (camelCase) When merging Then they are recognized the same as setId", () => {
     // Given: GQL uses setID instead of setId
-    const merged = mergeBadgesBySetId(["broadcaster/1"], [
-      { setID: "broadcaster", version: "5" },
-    ]);
+    const merged = mergeBadgesBySetId(
+      ["broadcaster/1"],
+      [{ setID: "broadcaster", version: "5" }],
+    );
 
     // Then: GQL replaces by setID as well
     expect(merged).toEqual(["broadcaster/5"]);
@@ -113,11 +118,14 @@ describe("mergeBadgesBySetId", () => {
 
   test("Given malformed GQL entries with empty setId or version When merging Then they are skipped", () => {
     // Given: GQL has entries with empty setId and empty version
-    const merged = mergeBadgesBySetId(["a/1"], [
-      { setId: "", version: "2" },
-      { setId: "b", version: "" },
-      { setId: "c", version: "3" },
-    ]);
+    const merged = mergeBadgesBySetId(
+      ["a/1"],
+      [
+        { setId: "", version: "2" },
+        { setId: "b", version: "" },
+        { setId: "c", version: "3" },
+      ],
+    );
 
     // Then: only "c/3" is appended; empty setId and empty version are skipped
     expect(merged).toEqual(["a/1", "c/3"]);
@@ -133,9 +141,7 @@ describe("mergeBadgesBySetId", () => {
 
   test("Given no IRC badges When merging Then GQL badges become the result", () => {
     // Given: no IRC badges, only GQL data
-    const merged = mergeBadgesBySetId([], [
-      { setId: "x", version: "9" },
-    ]);
+    const merged = mergeBadgesBySetId([], [{ setId: "x", version: "9" }]);
 
     // Then: result contains only the GQL entry
     expect(merged).toEqual(["x/9"]);
@@ -156,13 +162,19 @@ describe("mergeBadgesBySetId with empty GQL", () => {
   });
 
   test("Given empty GQL input When normalizing Then IRC badges are returned unchanged except for deduplication", () => {
-    const normalized = mergeBadgesBySetId(["broadcaster/1", "subscriber/3"], []);
+    const normalized = mergeBadgesBySetId(
+      ["broadcaster/1", "subscriber/3"],
+      [],
+    );
 
     expect(normalized).toEqual(["broadcaster/1", "subscriber/3"]);
   });
 
   test("Given a malformed IRC badge When normalizing Then it is skipped", () => {
-    const normalized = mergeBadgesBySetId(["broadcaster/1", "invalid", "/2", "a/"], []);
+    const normalized = mergeBadgesBySetId(
+      ["broadcaster/1", "invalid", "/2", "a/"],
+      [],
+    );
 
     expect(normalized).toEqual(["broadcaster/1"]);
   });

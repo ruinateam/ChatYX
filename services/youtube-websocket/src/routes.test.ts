@@ -4,35 +4,62 @@ import { resolveWebSocketRoute, sourceKey, type RouteLimits } from "./routes";
 const LIMITS: RouteLimits = { maxChannelNameLength: 64 };
 
 test("source keys preserve case-sensitive YouTube channel and video IDs", () => {
-  const upper = sourceKey({ platform: "youtube", mode: "channel", id: "UC1234567890abcdefghijkl" });
-  const lower = sourceKey({ platform: "youtube", mode: "channel", id: "UC1234567890Abcdefghijkl" });
+  const upper = sourceKey({
+    platform: "youtube",
+    mode: "channel",
+    id: "UC1234567890abcdefghijkl",
+  });
+  const lower = sourceKey({
+    platform: "youtube",
+    mode: "channel",
+    id: "UC1234567890Abcdefghijkl",
+  });
   expect(upper).not.toBe(lower);
-  expect(sourceKey({ platform: "youtube", mode: "stream", id: "dQw4w9WgXcQ" }))
-    .not.toBe(sourceKey({ platform: "youtube", mode: "stream", id: "dqw4w9WgXcQ" }));
-  expect(sourceKey({ platform: "youtube", mode: "channel", id: "@SomeHandle" }))
-    .toBe(sourceKey({ platform: "youtube", mode: "channel", id: "@somehandle" }));
+  expect(
+    sourceKey({ platform: "youtube", mode: "stream", id: "dQw4w9WgXcQ" }),
+  ).not.toBe(
+    sourceKey({ platform: "youtube", mode: "stream", id: "dqw4w9WgXcQ" }),
+  );
+  expect(
+    sourceKey({ platform: "youtube", mode: "channel", id: "@SomeHandle" }),
+  ).toBe(
+    sourceKey({ platform: "youtube", mode: "channel", id: "@somehandle" }),
+  );
 });
 
 describe("websocket route resolution", () => {
   test("accepts the generated overlay links", () => {
-    expect(resolveWebSocketRoute("/sources/youtube/channels/@SomeHandle", LIMITS)).toEqual({
+    expect(
+      resolveWebSocketRoute("/sources/youtube/channels/@SomeHandle", LIMITS),
+    ).toEqual({
       matched: true,
       route: {
         kind: "source",
         route: { platform: "youtube", mode: "channel", id: "@SomeHandle" },
       },
     });
-    expect(resolveWebSocketRoute("/sources/youtube/channels/UC1234567890abcdefghijkl", LIMITS)).toEqual({
+    expect(
+      resolveWebSocketRoute(
+        "/sources/youtube/channels/UC1234567890abcdefghijkl",
+        LIMITS,
+      ),
+    ).toEqual({
       matched: true,
       route: {
         kind: "source",
-        route: { platform: "youtube", mode: "channel", id: "UC1234567890abcdefghijkl" },
+        route: {
+          platform: "youtube",
+          mode: "channel",
+          id: "UC1234567890abcdefghijkl",
+        },
       },
     });
-    expect(resolveWebSocketRoute("/sources/kick/channels/xqc", LIMITS)).toEqual({
-      matched: true,
-      route: { kind: "source", route: { platform: "kick", id: "xqc" } },
-    });
+    expect(resolveWebSocketRoute("/sources/kick/channels/xqc", LIMITS)).toEqual(
+      {
+        matched: true,
+        route: { kind: "source", route: { platform: "kick", id: "xqc" } },
+      },
+    );
   });
 
   test("keeps the legacy endpoint shapes", () => {
@@ -47,7 +74,9 @@ describe("websocket route resolution", () => {
   });
 
   test("trims and decodes the identifier", () => {
-    expect(resolveWebSocketRoute("/sources/kick/channels/%20xqc%20", LIMITS)).toEqual({
+    expect(
+      resolveWebSocketRoute("/sources/kick/channels/%20xqc%20", LIMITS),
+    ).toEqual({
       matched: true,
       route: { kind: "source", route: { platform: "kick", id: "xqc" } },
     });
@@ -76,16 +105,26 @@ describe("websocket route resolution", () => {
   });
 
   test("rejects identifiers longer than the configured cap", () => {
-    expect(resolveWebSocketRoute("/sources/kick/channels/abcdefghij", {
-      maxChannelNameLength: 8,
-    })).toEqual({ matched: false, reason: "invalid_id" });
-    expect(resolveWebSocketRoute("/sources/kick/channels/abcdefgh", {
-      maxChannelNameLength: 8,
-    }).matched).toBe(true);
+    expect(
+      resolveWebSocketRoute("/sources/kick/channels/abcdefghij", {
+        maxChannelNameLength: 8,
+      }),
+    ).toEqual({ matched: false, reason: "invalid_id" });
+    expect(
+      resolveWebSocketRoute("/sources/kick/channels/abcdefgh", {
+        maxChannelNameLength: 8,
+      }).matched,
+    ).toBe(true);
   });
 
   test("reports unknown paths separately", () => {
-    for (const pathname of ["/", "/foo", "/sources/twitch/channels/xqc", "/sources/kick/xqc", "/health"]) {
+    for (const pathname of [
+      "/",
+      "/foo",
+      "/sources/twitch/channels/xqc",
+      "/sources/kick/xqc",
+      "/health",
+    ]) {
       expect(resolveWebSocketRoute(pathname, LIMITS)).toEqual({
         matched: false,
         reason: "unknown",

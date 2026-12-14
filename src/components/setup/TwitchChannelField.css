@@ -12,7 +12,9 @@
     linear-gradient(hsl(var(--background)), hsl(var(--background))) padding-box,
     linear-gradient(to right, var(--channel-brand), #27272a) border-box;
   box-sizing: border-box;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .twitch-channel-field--youtube {
@@ -170,7 +172,9 @@
   cursor: pointer;
   font-size: 17px;
   line-height: 1;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .twitch-channel-remove:hover {
@@ -210,7 +214,8 @@
   max-height: 260px;
   overflow-y: auto;
   padding: 4px;
-  border: 1px solid color-mix(in srgb, var(--channel-brand) 60%, hsl(var(--border)));
+  border: 1px solid
+    color-mix(in srgb, var(--channel-brand) 60%, hsl(var(--border)));
   border-radius: 0.625rem;
   background: hsl(var(--popover));
   box-shadow: 0 12px 28px rgb(0 0 0 / 0.28);

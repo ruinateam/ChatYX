@@ -105,7 +105,8 @@ export class LiveChatRuntime {
         this.handleChatCommand(message);
         if (isDeveloperChatMessage(message, this.channel)) return;
         const preparedMessage = await this.prepareMessageForDisplay(message);
-        if (preparedMessage && generation === this.connectionGeneration) this.appendMessage(preparedMessage);
+        if (preparedMessage && generation === this.connectionGeneration)
+          this.appendMessage(preparedMessage);
       },
       onTwitchUserClear: (username) => this.clearUserMessages(username),
       onExternalConnectionChange: (platform, connected) => {
@@ -120,19 +121,21 @@ export class LiveChatRuntime {
         if (!this.activeConfig || this.debugDisconnected) return;
         const generation = this.connectionGeneration;
         const preparedMessage = await this.prepareMessageForDisplay(message);
-        if (preparedMessage && generation === this.connectionGeneration) this.appendMessage(preparedMessage);
+        if (preparedMessage && generation === this.connectionGeneration)
+          this.appendMessage(preparedMessage);
       },
       onExternalHistory: async (messages) => {
-        if (!this.activeConfig?.recentMessages || this.debugDisconnected) return;
+        if (!this.activeConfig?.recentMessages || this.debugDisconnected)
+          return;
         const generation = this.connectionGeneration;
         const preparedMessages = (
           await Promise.all(
-            messages
-              .map((message) => this.prepareMessageForDisplay(message)),
+            messages.map((message) => this.prepareMessageForDisplay(message)),
           )
         ).filter((message): message is ChatMessage => Boolean(message));
         if (generation !== this.connectionGeneration) return;
-        const restoredMessages = this.restoreRecentHistoryMessages(preparedMessages);
+        const restoredMessages =
+          this.restoreRecentHistoryMessages(preparedMessages);
         if (restoredMessages.length === 0) return;
         this.mergeRecentHistory(restoredMessages);
         this.scrollToLatestAfterRender(true);
@@ -158,16 +161,23 @@ export class LiveChatRuntime {
   }
 
   debugReconnect() {
-    if (!this.initialized || !this.debugDisconnected || !this.activeConfig) return;
+    if (!this.initialized || !this.debugDisconnected || !this.activeConfig)
+      return;
     this.debugDisconnected = false;
     if (this.channel.trim()) {
-      this.connectionManager.connectTwitch(this.channel, [CHATYX_DEVELOPER_CHANNEL]);
+      this.connectionManager.connectTwitch(this.channel, [
+        CHATYX_DEVELOPER_CHANNEL,
+      ]);
     }
     this.connectionManager.connectExternal(
-      "youtube", this.activeConfig.youtubeChannel, this.activeConfig.youtubeWebSocketUrl,
+      "youtube",
+      this.activeConfig.youtubeChannel,
+      this.activeConfig.youtubeWebSocketUrl,
     );
     this.connectionManager.connectExternal(
-      "kick", this.activeConfig.kickChannel, this.activeConfig.kickWebSocketUrl,
+      "kick",
+      this.activeConfig.kickChannel,
+      this.activeConfig.kickWebSocketUrl,
     );
   }
 
@@ -227,7 +237,9 @@ export class LiveChatRuntime {
     this.hooks.onServiceReady(service);
 
     this.setLoading(
-      hasTwitchChannel ? "Получение ID канала..." : "Подготовка внешних источников...",
+      hasTwitchChannel
+        ? "Получение ID канала..."
+        : "Подготовка внешних источников...",
       45,
     );
     const channelResolution = hasTwitchChannel
@@ -249,11 +261,17 @@ export class LiveChatRuntime {
 
     if (channelId) {
       this.setLoading("Подключение 7TV EventAPI...", 70);
-      await chatFeatureIntegration.initialize(channelId, (event) => {
-        this.handleSevenTvEvent(event.type);
-      }).catch((error) => {
-        log.error(LOG_CATEGORIES.INTEGRATION, "Failed to initialize chat feature integration", error);
-      });
+      await chatFeatureIntegration
+        .initialize(channelId, (event) => {
+          this.handleSevenTvEvent(event.type);
+        })
+        .catch((error) => {
+          log.error(
+            LOG_CATEGORIES.INTEGRATION,
+            "Failed to initialize chat feature integration",
+            error,
+          );
+        });
       if (!this.isInitializationCurrent(initializationGeneration)) return;
     }
 
@@ -282,16 +300,19 @@ export class LiveChatRuntime {
         : "Пропуск последних сообщений...",
       82,
     );
-    const loadedRecentMessages = chatConfig.recentMessages && hasTwitchChannel
-      ? await this.loadRecentMessages()
-      : 0;
+    const loadedRecentMessages =
+      chatConfig.recentMessages && hasTwitchChannel
+        ? await this.loadRecentMessages()
+        : 0;
     if (!this.isInitializationCurrent(initializationGeneration)) return;
 
     this.setLoading("Фоновая загрузка данных...", 85);
     void this.assetLoader.loadDeferredAssets(channelId, hasTwitchChannel);
 
     this.setLoading(
-      hasTwitchChannel ? "Подключение к Twitch IRC..." : "Подключение источников...",
+      hasTwitchChannel
+        ? "Подключение к Twitch IRC..."
+        : "Подключение источников...",
       95,
     );
     if (loadedRecentMessages > 0) {
@@ -382,7 +403,10 @@ export class LiveChatRuntime {
   private handleSevenTvEvent(eventType: string) {
     log.debug(LOG_CATEGORIES.INTEGRATION, `7TV Event: ${eventType}`);
 
-    if (eventType.startsWith("cosmetic.") || eventType.startsWith("entitlement.")) {
+    if (
+      eventType.startsWith("cosmetic.") ||
+      eventType.startsWith("entitlement.")
+    ) {
       this.chatService?.clearPaintCache();
     }
 
@@ -413,7 +437,9 @@ export class LiveChatRuntime {
     this.messageQueue.discard(
       (message) => message.username.toLowerCase() === normalizedUsername,
     );
-    this.removeVisibleMessages((message) => message.username.toLowerCase() === normalizedUsername);
+    this.removeVisibleMessages(
+      (message) => message.username.toLowerCase() === normalizedUsername,
+    );
   }
 
   private banExternalUser(userId: string) {
@@ -433,7 +459,9 @@ export class LiveChatRuntime {
   }
 
   private removeVisibleMessages(predicate: (message: ChatMessage) => boolean) {
-    const targets = this.messageQueue.captureVisibleMessages().filter(predicate);
+    const targets = this.messageQueue
+      .captureVisibleMessages()
+      .filter(predicate);
     if (targets.length === 0) return;
     const mode = this.activeConfig?.removalAnimation ?? "none";
     const generation = this.initializationGeneration;
@@ -441,17 +469,24 @@ export class LiveChatRuntime {
     const remove = () => {
       if (!this.isInitializationCurrent(generation)) return;
       // One state update for the moderation batch. New messages are not included.
-      this.hooks.onMessagesChange((messages) => messages.filter((message) => !ids.has(message.id)));
+      this.hooks.onMessagesChange((messages) =>
+        messages.filter((message) => !ids.has(message.id)),
+      );
     };
     if (mode === "none" || !this.chatService) {
       remove();
       return;
     }
     const container = document.getElementById("chat_container");
-    const elements = Array.from(document.querySelectorAll<HTMLElement>("#chat_container .chat_line[data-id]"))
-      .filter((element) => ids.has(element.dataset.id ?? ""));
-    if (container && elements.length > 1) this.chatService.removeMessageGroup(container, elements, mode, remove);
-    else if (elements.length === 1) this.chatService.removeMessage(elements[0], mode, remove);
+    const elements = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        "#chat_container .chat_line[data-id]",
+      ),
+    ).filter((element) => ids.has(element.dataset.id ?? ""));
+    if (container && elements.length > 1)
+      this.chatService.removeMessageGroup(container, elements, mode, remove);
+    else if (elements.length === 1)
+      this.chatService.removeMessage(elements[0], mode, remove);
     else remove();
   }
 
@@ -527,11 +562,12 @@ export class LiveChatRuntime {
             this.setCommandStatus(null);
           })
           .catch((error) => {
-            log.error(LOG_CATEGORIES.CHAT, "Failed to refresh chat assets", error);
-            this.setCommandStatus(
-              { text: "Не удалось обновить данные" },
-              3500,
+            log.error(
+              LOG_CATEGORIES.CHAT,
+              "Failed to refresh chat assets",
+              error,
             );
+            this.setCommandStatus({ text: "Не удалось обновить данные" }, 3500);
           })
           .finally(() => {
             this.refreshInProgress = false;
@@ -581,7 +617,9 @@ export class LiveChatRuntime {
 
     this.reloadInProgress = true;
     this.destroy(true);
-    this.setCommandStatus({ text: "Перезапускаем чат без перезагрузки страницы..." });
+    this.setCommandStatus({
+      text: "Перезапускаем чат без перезагрузки страницы...",
+    });
 
     try {
       await this.initialize();
@@ -631,10 +669,7 @@ export class LiveChatRuntime {
 
     try {
       const fetchLimit = Math.max(this.recentMessageLimit, 100);
-      const rawMessages = await fetchRecentMessages(
-        this.channel,
-        fetchLimit,
-      );
+      const rawMessages = await fetchRecentMessages(this.channel, fetchLimit);
       if (rawMessages.length === 0) return 0;
 
       const parsedMessages = rawMessages
@@ -643,12 +678,15 @@ export class LiveChatRuntime {
 
       const preparedMessages = (
         await Promise.all(
-          parsedMessages.map((message) => this.prepareMessageForDisplay(message)),
+          parsedMessages.map((message) =>
+            this.prepareMessageForDisplay(message),
+          ),
         )
       ).filter((message): message is ChatMessage => Boolean(message));
 
       if (preparedMessages.length === 0) return 0;
-      const restoredMessages = this.restoreRecentHistoryMessages(preparedMessages);
+      const restoredMessages =
+        this.restoreRecentHistoryMessages(preparedMessages);
 
       this.mergeRecentHistory(restoredMessages);
       this.scrollToLatestAfterRender(true);
@@ -681,5 +719,4 @@ export class LiveChatRuntime {
   ): Promise<ChatMessage | null> {
     return this.messagePipeline.prepare(message);
   }
-
 }

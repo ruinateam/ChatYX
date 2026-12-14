@@ -1,10 +1,14 @@
 import { expect, test } from "bun:test";
 
 const workspaceCss = (
-  await Bun.file(new URL("../src/components/setup/SetupWorkspace.css", import.meta.url)).text()
+  await Bun.file(
+    new URL("../src/components/setup/SetupWorkspace.css", import.meta.url),
+  ).text()
 ).replace(/\r\n/g, "\n");
 const channelCss = (
-  await Bun.file(new URL("../src/components/setup/TwitchChannelField.css", import.meta.url)).text()
+  await Bun.file(
+    new URL("../src/components/setup/TwitchChannelField.css", import.meta.url),
+  ).text()
 ).replace(/\r\n/g, "\n");
 
 test("connection platforms each occupy one label-and-channel row", () => {
@@ -29,7 +33,9 @@ test("channel metrics stay beside the name and scroll instead of wrapping", () =
 });
 
 test("Twitch has a visible input label and the metric strip is keyboard reachable", async () => {
-  const route = await Bun.file(new URL("../src/routes/setup.tsx", import.meta.url)).text();
+  const route = await Bun.file(
+    new URL("../src/routes/setup.tsx", import.meta.url),
+  ).text();
   const channel = await Bun.file(
     new URL("../src/components/setup/TwitchChannelField.tsx", import.meta.url),
   ).text();
@@ -40,12 +46,14 @@ test("Twitch has a visible input label and the metric strip is keyboard reachabl
     route.indexOf('class="setup-export"'),
   );
   expect(connection).not.toContain('t("setup.optional")');
-  expect(channel).toContain('tabIndex={metrics().length ? 0 : undefined}');
+  expect(channel).toContain("tabIndex={metrics().length ? 0 : undefined}");
   expect(channel).toContain('aria-label={t("setup.channelMetrics.summary")}');
 });
 
 test("the connection block has no introductory heading or hint", async () => {
-  const route = await Bun.file(new URL("../src/routes/setup.tsx", import.meta.url)).text();
+  const route = await Bun.file(
+    new URL("../src/routes/setup.tsx", import.meta.url),
+  ).text();
   const connection = route.slice(
     route.indexOf('class="setup-connection"'),
     route.indexOf('class="setup-export"'),

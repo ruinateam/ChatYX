@@ -23,10 +23,7 @@ type MessagePreparationPipelineOptions = {
   assetLoader: ChatAssetLoader;
   getConfig: () => ChatConfig | null;
   getService: () => ChatPresentationService | null;
-  onMessageRefresh: (
-    messageId: string,
-    patch?: MessageRefreshPatch,
-  ) => void;
+  onMessageRefresh: (messageId: string, patch?: MessageRefreshPatch) => void;
 };
 
 export class MessagePreparationPipeline {
@@ -45,7 +42,13 @@ export class MessagePreparationPipeline {
     const service = this.options.getService();
     if (!config || !service || this.isDuplicate(message)) return null;
 
-    if (!service.shouldDisplayMessage(message.username, message.message, message.platform)) {
+    if (
+      !service.shouldDisplayMessage(
+        message.username,
+        message.message,
+        message.platform,
+      )
+    ) {
       return null;
     }
 
@@ -120,7 +123,7 @@ export class MessagePreparationPipeline {
       : new Map<string, any>();
     const platformSnapshot =
       message.platform === "youtube"
-        ? message.emoteSnapshot ?? new Map<string, any>()
+        ? (message.emoteSnapshot ?? new Map<string, any>())
         : new Map<string, any>();
 
     return {
@@ -263,7 +266,8 @@ export class MessagePreparationPipeline {
     this.seenMessageIds.add(message.id);
     if (this.seenMessageIds.size <= 300) return;
 
-    const oldest = this.seenMessageIds.values().next().value as string | undefined;
+    const oldest = this.seenMessageIds.values().next().value as
+      string | undefined;
     if (oldest) {
       this.seenMessageIds.delete(oldest);
       this.channelMessages.delete(oldest);

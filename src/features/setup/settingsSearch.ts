@@ -53,7 +53,9 @@ export function formatSetupSearchCounter(index: number, total: number): string {
 }
 
 /** Marks exactly `hits`, clearing the class from every previous hit. */
-export function highlightSetupSearchHits(hits: readonly SetupSearchHit[]): void {
+export function highlightSetupSearchHits(
+  hits: readonly SetupSearchHit[],
+): void {
   document
     .querySelectorAll(`.${HIGHLIGHT_CLASS}`)
     .forEach((element) => element.classList.remove(HIGHLIGHT_CLASS));

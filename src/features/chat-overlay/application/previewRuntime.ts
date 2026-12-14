@@ -74,8 +74,10 @@ const browserDependencies: PreviewRuntimeDependencies = {
   fetchChannelUsers,
   loadEmotes: (channelId, channel, show7tvUnlisted) =>
     emoteService.loadEmotes(channelId, channel, { show7tvUnlisted }),
-  loadBadges: (channel, channelId) => badgeService.loadBadges(channel, channelId),
-  loadCosmetics: (channelId) => sevenTVCosmeticsService.loadCosmetics(channelId),
+  loadBadges: (channel, channelId) =>
+    badgeService.loadBadges(channel, channelId),
+  loadCosmetics: (channelId) =>
+    sevenTVCosmeticsService.loadCosmetics(channelId),
   resetSharedAssetState: () => {
     mentionStyleService.reset();
     badgeService.reset();
@@ -234,14 +236,10 @@ export class PreviewRuntime {
           ? presentationConfig.animation.duration
           : 0,
       );
-      this.service.scrollToLatest(
-        getAnimationScrollBehavior(config.animation),
-      );
+      this.service.scrollToLatest(getAnimationScrollBehavior(config.animation));
     }
 
-    this.allowedChatters = new Set(
-      parseBotNames(this.config.singleChatter),
-    );
+    this.allowedChatters = new Set(parseBotNames(this.config.singleChatter));
 
     if (speedChanged) this.restartMessageInterval();
   }
@@ -302,7 +300,9 @@ export class PreviewRuntime {
       this.config.showGifs,
       parseBotNames(this.config.singleChatter),
     ).filter((message) => this.isDisplayed(message));
-    messages.forEach((message) => mentionStyleService.registerMessageAuthor(message));
+    messages.forEach((message) =>
+      mentionStyleService.registerMessageAuthor(message),
+    );
     this.hooks.onMessagesChange(() => messages);
     this.service.scrollToLatest(
       getAnimationScrollBehavior(this.config.animation),
@@ -357,13 +357,36 @@ export class PreviewRuntime {
   }
 
   private maybeModerate(now: number) {
-    if (this.destroyed || this.debugDisconnected || !this.ready || !this.service || this.moderationInProgress || now < this.nextModerationAt) return;
+    if (
+      this.destroyed ||
+      this.debugDisconnected ||
+      !this.ready ||
+      !this.service ||
+      this.moderationInProgress ||
+      now < this.nextModerationAt
+    )
+      return;
     if (messageSpeedToIntervalMs(this.config.messageSpeed) === null) return;
-    const rows = Array.from(document.querySelectorAll<HTMLElement>("#chat_container .chat_line[data-id]"));
-    const visibleIds = new Set(rows.filter((row) => {
-      const rect = row.getBoundingClientRect();
-      return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight && rect.right > 0 && rect.left < window.innerWidth;
-    }).map((row) => row.dataset.id ?? ""));
+    const rows = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        "#chat_container .chat_line[data-id]",
+      ),
+    );
+    const visibleIds = new Set(
+      rows
+        .filter((row) => {
+          const rect = row.getBoundingClientRect();
+          return (
+            rect.width > 0 &&
+            rect.height > 0 &&
+            rect.bottom > 0 &&
+            rect.top < window.innerHeight &&
+            rect.right > 0 &&
+            rect.left < window.innerWidth
+          );
+        })
+        .map((row) => row.dataset.id ?? ""),
+    );
     let messages: ChatMessage[] = [];
     this.hooks.onMessagesChange((current) => {
       messages = current;
@@ -372,18 +395,39 @@ export class PreviewRuntime {
     const selection = selectPreviewModeration(messages, visibleIds);
     this.nextModerationAt = now + 8000 + Math.random() * 4000;
     if (!selection) return;
-    if (selection.mutedUsername) this.mutedUntil.set(selection.mutedUsername, now + 30000);
-    const targets = rows.filter((row) => selection.ids.has(row.dataset.id ?? ""));
+    if (selection.mutedUsername)
+      this.mutedUntil.set(selection.mutedUsername, now + 30000);
+    const targets = rows.filter((row) =>
+      selection.ids.has(row.dataset.id ?? ""),
+    );
     const container = document.getElementById("chat_container");
     this.moderationInProgress = true;
     const generation = this.connectionGeneration;
     const remove = () => {
-      if (this.destroyed || this.debugDisconnected || generation !== this.connectionGeneration) return;
+      if (
+        this.destroyed ||
+        this.debugDisconnected ||
+        generation !== this.connectionGeneration
+      )
+        return;
       this.moderationInProgress = false;
-      this.hooks.onMessagesChange((current) => current.filter((message) => !selection.ids.has(message.id)));
+      this.hooks.onMessagesChange((current) =>
+        current.filter((message) => !selection.ids.has(message.id)),
+      );
     };
-    if (container && targets.length > 1) this.service.removeMessageGroup(container, targets, this.config.removalAnimation, remove);
-    else if (targets.length === 1) this.service.removeMessage(targets[0], this.config.removalAnimation, remove);
+    if (container && targets.length > 1)
+      this.service.removeMessageGroup(
+        container,
+        targets,
+        this.config.removalAnimation,
+        remove,
+      );
+    else if (targets.length === 1)
+      this.service.removeMessage(
+        targets[0],
+        this.config.removalAnimation,
+        remove,
+      );
     else remove();
   }
 
@@ -393,7 +437,10 @@ export class PreviewRuntime {
 
     const interval = messageSpeedToIntervalMs(this.config.messageSpeed);
     if (interval !== null) {
-      this.messageInterval = window.setInterval(() => this.appendMessage(), interval);
+      this.messageInterval = window.setInterval(
+        () => this.appendMessage(),
+        interval,
+      );
     }
   }
 

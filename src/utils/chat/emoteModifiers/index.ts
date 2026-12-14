@@ -29,10 +29,7 @@ export {
   wrapZeroWidthModifiers,
 } from "./html";
 
-export {
-  attachZeroWidthOverlay,
-  type ZeroWidthSegment,
-} from "./zeroWidth";
+export { attachZeroWidthOverlay, type ZeroWidthSegment } from "./zeroWidth";
 
 export {
   applyImageSizeAttrsFromData,

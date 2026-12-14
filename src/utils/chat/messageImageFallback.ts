@@ -28,7 +28,9 @@ function hideBrokenMessageImage(image: HTMLImageElement) {
   image.style.visibility = "hidden";
 }
 
-export function installMessageImageFallback(container: HTMLElement): () => void {
+export function installMessageImageFallback(
+  container: HTMLElement,
+): () => void {
   const handleError = (event: Event) => {
     const image = event.target;
     if (

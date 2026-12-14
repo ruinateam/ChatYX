@@ -42,9 +42,9 @@ describe("chat layout scrolling", () => {
   test("scrolls normal vertical chat to its latest message", () => {
     const container = createContainer();
 
-    expect(getScrollPosition(container, { horizontal: false, reverse: false })).toBe(
-      600,
-    );
+    expect(
+      getScrollPosition(container, { horizontal: false, reverse: false }),
+    ).toBe(600);
     scrollToLatest(container, { horizontal: false, reverse: false });
     expect(container.lastScroll).toEqual({ top: 600, behavior: "auto" });
   });
@@ -52,9 +52,9 @@ describe("chat layout scrolling", () => {
   test("keeps reversed chat at the start", () => {
     const container = createContainer({ scrollTop: 12 });
 
-    expect(getScrollPosition(container, { horizontal: false, reverse: true })).toBe(
-      0,
-    );
+    expect(
+      getScrollPosition(container, { horizontal: false, reverse: true }),
+    ).toBe(0);
     expect(
       isScrolledToEnd(container, { horizontal: false, reverse: true }, 10),
     ).toBe(false);
@@ -82,11 +82,7 @@ describe("chat layout scrolling", () => {
   test("supports intentional smooth scrolling", () => {
     const container = createContainer();
 
-    scrollToLatest(
-      container,
-      { horizontal: false, reverse: false },
-      "smooth",
-    );
+    scrollToLatest(container, { horizontal: false, reverse: false }, "smooth");
     expect(container.lastScroll).toEqual({ top: 600, behavior: "smooth" });
   });
 });
@@ -111,7 +107,8 @@ describe("smooth scroll glide", () => {
 
   test("a retarget mid-glide keeps the motion instead of restarting it", () => {
     let state = { position: 0, velocity: 0 };
-    for (let frame = 0; frame < 5; frame++) state = stepSmoothScroll(state, 100, 16);
+    for (let frame = 0; frame < 5; frame++)
+      state = stepSmoothScroll(state, 100, 16);
     const next = stepSmoothScroll(state, 140, 16);
     expect(next.position).toBeGreaterThan(state.position);
     expect(next.velocity).toBeGreaterThan(state.velocity);
@@ -132,8 +129,10 @@ describe("layout manager cleanup", () => {
       cancelAnimationFrame: (id: number) => frames.delete(id),
     };
     (globalThis as unknown as { document: unknown }).document = {
-      createElement: () => ({}), head: { appendChild: () => {} },
-      getElementById: () => null, querySelectorAll: () => [],
+      createElement: () => ({}),
+      head: { appendChild: () => {} },
+      getElementById: () => null,
+      querySelectorAll: () => [],
     };
     try {
       const container = createContainer({
@@ -142,7 +141,9 @@ describe("layout manager cleanup", () => {
       let scrollTop = 0;
       Object.defineProperty(container, "scrollTop", {
         get: () => scrollTop,
-        set: (value: number) => { scrollTop = Math.round(value); },
+        set: (value: number) => {
+          scrollTop = Math.round(value);
+        },
       });
       const manager = new LayoutManager(container);
       manager.scrollIfNeeded("smooth", true);
@@ -156,10 +157,15 @@ describe("layout manager cleanup", () => {
       expect(frames.size).toBe(0);
       manager.cleanup();
     } finally {
-      if (previousWindow === undefined) Reflect.deleteProperty(globalThis, "window");
-      else (globalThis as unknown as { window: unknown }).window = previousWindow;
-      if (previousDocument === undefined) Reflect.deleteProperty(globalThis, "document");
-      else (globalThis as unknown as { document: unknown }).document = previousDocument;
+      if (previousWindow === undefined)
+        Reflect.deleteProperty(globalThis, "window");
+      else
+        (globalThis as unknown as { window: unknown }).window = previousWindow;
+      if (previousDocument === undefined)
+        Reflect.deleteProperty(globalThis, "document");
+      else
+        (globalThis as unknown as { document: unknown }).document =
+          previousDocument;
     }
   });
 
@@ -178,8 +184,10 @@ describe("layout manager cleanup", () => {
       clearTimeout: () => {},
     };
     (globalThis as unknown as { document: unknown }).document = {
-      createElement: () => ({}), head: { appendChild: () => {} },
-      getElementById: () => null, querySelectorAll: () => [],
+      createElement: () => ({}),
+      head: { appendChild: () => {} },
+      getElementById: () => null,
+      querySelectorAll: () => [],
     };
     try {
       const container = createContainer({
@@ -192,10 +200,15 @@ describe("layout manager cleanup", () => {
       expect(frames.has(2)).toBe(true);
       manager.cleanup();
     } finally {
-      if (previousWindow === undefined) Reflect.deleteProperty(globalThis, "window");
-      else (globalThis as unknown as { window: unknown }).window = previousWindow;
-      if (previousDocument === undefined) Reflect.deleteProperty(globalThis, "document");
-      else (globalThis as unknown as { document: unknown }).document = previousDocument;
+      if (previousWindow === undefined)
+        Reflect.deleteProperty(globalThis, "window");
+      else
+        (globalThis as unknown as { window: unknown }).window = previousWindow;
+      if (previousDocument === undefined)
+        Reflect.deleteProperty(globalThis, "document");
+      else
+        (globalThis as unknown as { document: unknown }).document =
+          previousDocument;
     }
   });
 
@@ -212,8 +225,10 @@ describe("layout manager cleanup", () => {
       cancelAnimationFrame: (id: number) => frames.delete(id),
     };
     (globalThis as unknown as { document: unknown }).document = {
-      createElement: () => ({}), head: { appendChild: () => {} },
-      getElementById: () => null, querySelectorAll: () => [],
+      createElement: () => ({}),
+      head: { appendChild: () => {} },
+      getElementById: () => null,
+      querySelectorAll: () => [],
     };
     try {
       const container = createContainer({
@@ -230,10 +245,15 @@ describe("layout manager cleanup", () => {
       expect(frames.size).toBe(0);
       manager.cleanup();
     } finally {
-      if (previousWindow === undefined) Reflect.deleteProperty(globalThis, "window");
-      else (globalThis as unknown as { window: unknown }).window = previousWindow;
-      if (previousDocument === undefined) Reflect.deleteProperty(globalThis, "document");
-      else (globalThis as unknown as { document: unknown }).document = previousDocument;
+      if (previousWindow === undefined)
+        Reflect.deleteProperty(globalThis, "window");
+      else
+        (globalThis as unknown as { window: unknown }).window = previousWindow;
+      if (previousDocument === undefined)
+        Reflect.deleteProperty(globalThis, "document");
+      else
+        (globalThis as unknown as { document: unknown }).document =
+          previousDocument;
     }
   });
 
@@ -264,10 +284,15 @@ describe("layout manager cleanup", () => {
       expect(container.lastScroll).toEqual({ top: 600, behavior: "auto" });
       manager.cleanup();
     } finally {
-      if (previousWindow === undefined) Reflect.deleteProperty(globalThis, "window");
-      else (globalThis as unknown as { window: unknown }).window = previousWindow;
-      if (previousDocument === undefined) Reflect.deleteProperty(globalThis, "document");
-      else (globalThis as unknown as { document: unknown }).document = previousDocument;
+      if (previousWindow === undefined)
+        Reflect.deleteProperty(globalThis, "window");
+      else
+        (globalThis as unknown as { window: unknown }).window = previousWindow;
+      if (previousDocument === undefined)
+        Reflect.deleteProperty(globalThis, "document");
+      else
+        (globalThis as unknown as { document: unknown }).document =
+          previousDocument;
     }
   });
 
@@ -331,7 +356,8 @@ describe("layout manager cleanup", () => {
       if (previousDocument === undefined) {
         Reflect.deleteProperty(globalThis, "document");
       } else {
-        (globalThis as unknown as { document: unknown }).document = previousDocument;
+        (globalThis as unknown as { document: unknown }).document =
+          previousDocument;
       }
     }
   });

@@ -4,12 +4,12 @@ import { ChatPresentationService } from "../src/services/chat/chatPresentationSe
 function createService(singleChatter: string) {
   return new ChatPresentationService({
     botFilter: {
-        enabled: false,
-        hideCommands: false,
-        customBots: [],
-        kickBots: [],
-        youtubeBots: [],
-        singleChatter,
+      enabled: false,
+      hideCommands: false,
+      customBots: [],
+      kickBots: [],
+      youtubeBots: [],
+      singleChatter,
     },
   });
 }
@@ -56,7 +56,9 @@ describe("ChatPresentationService bot filter", () => {
       },
     });
 
-    expect(service.shouldDisplayMessage("MyBot", "announcement text")).toBe(false);
+    expect(service.shouldDisplayMessage("MyBot", "announcement text")).toBe(
+      false,
+    );
     expect(service.shouldDisplayMessage("regularviewer", "hello")).toBe(true);
   });
 
@@ -72,7 +74,9 @@ describe("ChatPresentationService bot filter", () => {
       },
     });
 
-    expect(service.shouldDisplayMessage("MyBot", "announcement text")).toBe(true);
+    expect(service.shouldDisplayMessage("MyBot", "announcement text")).toBe(
+      true,
+    );
   });
 
   test("uses the Kick list only for Kick messages", () => {
@@ -87,9 +91,15 @@ describe("ChatPresentationService bot filter", () => {
       },
     });
 
-    expect(service.shouldDisplayMessage("KickBot", "hello", "kick")).toBe(false);
-    expect(service.shouldDisplayMessage("KickBot", "hello", "twitch")).toBe(true);
-    expect(service.shouldDisplayMessage("TwitchBot", "hello", "kick")).toBe(true);
+    expect(service.shouldDisplayMessage("KickBot", "hello", "kick")).toBe(
+      false,
+    );
+    expect(service.shouldDisplayMessage("KickBot", "hello", "twitch")).toBe(
+      true,
+    );
+    expect(service.shouldDisplayMessage("TwitchBot", "hello", "kick")).toBe(
+      true,
+    );
   });
 
   test("uses the YouTube list only for YouTube messages", () => {
@@ -104,8 +114,12 @@ describe("ChatPresentationService bot filter", () => {
       },
     });
 
-    expect(service.shouldDisplayMessage("YtBot", "hello", "youtube")).toBe(false);
+    expect(service.shouldDisplayMessage("YtBot", "hello", "youtube")).toBe(
+      false,
+    );
     expect(service.shouldDisplayMessage("YtBot", "hello", "twitch")).toBe(true);
-    expect(service.shouldDisplayMessage("TwitchBot", "hello", "youtube")).toBe(true);
+    expect(service.shouldDisplayMessage("TwitchBot", "hello", "youtube")).toBe(
+      true,
+    );
   });
 });

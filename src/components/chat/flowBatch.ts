@@ -4,10 +4,7 @@
  * starts below its resting place by the same amount.
  */
 export function measureFlowBatch(rows: HTMLElement[]): number {
-  return rows.reduce(
-    (sum, row) => sum + row.getBoundingClientRect().height,
-    0,
-  );
+  return rows.reduce((sum, row) => sum + row.getBoundingClientRect().height, 0);
 }
 
 /**

@@ -1,5 +1,8 @@
 import { t } from "~/i18n";
-import type { ChatAnimationMode, LinkDisplayMode } from "~/config/chatUrlParams";
+import type {
+  ChatAnimationMode,
+  LinkDisplayMode,
+} from "~/config/chatUrlParams";
 import type { MessageRemovalMode } from "~/config/chatAnimation";
 import { SetupSelect } from "../SetupSelect";
 import type { ControlRow, ToggleRow } from "../SetupLayout";
@@ -85,7 +88,11 @@ export function createBehaviorRows(source: BehaviorRowsSource): ControlRow[] {
         <SetupSelect
           aria-labelledby={labelId}
           value={source.removalAnimation()}
-          onChange={(event) => source.setRemovalAnimation(event.currentTarget.value as MessageRemovalMode)}
+          onChange={(event) =>
+            source.setRemovalAnimation(
+              event.currentTarget.value as MessageRemovalMode,
+            )
+          }
         >
           <option value="none">{t("setup.noAnimation")}</option>
           <option value="fade">{t("setup.fadeOut")}</option>
@@ -97,7 +104,9 @@ export function createBehaviorRows(source: BehaviorRowsSource): ControlRow[] {
 }
 
 /** The behaviour section's switches. */
-export function createBehaviorToggles(source: BehaviorTogglesSource): ToggleRow[] {
+export function createBehaviorToggles(
+  source: BehaviorTogglesSource,
+): ToggleRow[] {
   const {
     twitchEventBold,
     setTwitchEventBold,
@@ -151,7 +160,11 @@ export function createBehaviorToggles(source: BehaviorTogglesSource): ToggleRow[
       checked: nlAfterName,
       onChange: setNlAfterName,
     },
-    { label: () => t("setup.hideNicknames"), checked: hideNames, onChange: setHideNames },
+    {
+      label: () => t("setup.hideNicknames"),
+      checked: hideNames,
+      onChange: setHideNames,
+    },
     {
       label: () => t("setup.reverseMessageOrder"),
       checked: reverseLineOrder,

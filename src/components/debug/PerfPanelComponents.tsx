@@ -148,8 +148,15 @@ export function SparklineRow(props: SparklineRowProps): JSX.Element {
   return (
     <div class="perf-stat-row" style={{ "margin-bottom": "2px" }}>
       <span class="perf-stat-label">{props.label}</span>
-      <span class="perf-stat-value" style={{ display: "flex", "align-items": "center" }}>
-        <Sparkline data={props.data} color={props.color} label={props.sparklineLabel} />
+      <span
+        class="perf-stat-value"
+        style={{ display: "flex", "align-items": "center" }}
+      >
+        <Sparkline
+          data={props.data}
+          color={props.color}
+          label={props.sparklineLabel}
+        />
       </span>
     </div>
   );

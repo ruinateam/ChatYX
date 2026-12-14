@@ -113,8 +113,10 @@ export function resolveEmoteModifiers(
     const effects = resolvedEffects.filter(
       (effect) =>
         effect !== "zero-space" &&
-        !(rotationsCancel &&
-          (effect === "rotate-left" || effect === "rotate-right")),
+        !(
+          rotationsCancel &&
+          (effect === "rotate-left" || effect === "rotate-right")
+        ),
     );
     const prefixModifierIndexes = modifierIndexes.filter(
       (index) => tokens[index].modifier?.position === "prefix",

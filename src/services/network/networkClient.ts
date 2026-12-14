@@ -36,7 +36,10 @@ async function withAbortTimeout<T>(
 
   if (externalSignal) {
     if (externalSignal.aborted) controller.abort();
-    else externalSignal.addEventListener("abort", abortFromExternalSignal, { once: true });
+    else
+      externalSignal.addEventListener("abort", abortFromExternalSignal, {
+        once: true,
+      });
   }
 
   const timeout = globalThis.setTimeout(() => controller.abort(), timeoutMs);
@@ -58,7 +61,9 @@ export const networkClient = {
     if (route === "direct") return fetch(target, init);
 
     if (route === "rte-required" && !canRouteThroughRte(target)) {
-      return Promise.reject(new Error(`RTE route is not available for ${target}`));
+      return Promise.reject(
+        new Error(`RTE route is not available for ${target}`),
+      );
     }
 
     return requestThroughRte(
@@ -101,7 +106,10 @@ export const networkClient = {
 
   resolveHttpUrl(target: string, route: NetworkRoute = "direct"): string {
     if (route === "direct") return target;
-    const rewritten = rewriteRteHttpUrl(target, route === "rte-required" ? true : undefined);
+    const rewritten = rewriteRteHttpUrl(
+      target,
+      route === "rte-required" ? true : undefined,
+    );
     if (route === "rte-required" && rewritten === target) {
       throw new Error(`RTE route is not available for ${target}`);
     }
@@ -110,7 +118,10 @@ export const networkClient = {
 
   resolveWebSocketUrl(target: string, route: NetworkRoute = "direct"): string {
     if (route === "direct") return target;
-    const rewritten = rewriteRteWebSocketUrl(target, route === "rte-required" ? true : undefined);
+    const rewritten = rewriteRteWebSocketUrl(
+      target,
+      route === "rte-required" ? true : undefined,
+    );
     if (route === "rte-required" && rewritten === target) {
       throw new Error(`RTE route is not available for ${target}`);
     }

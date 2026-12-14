@@ -86,7 +86,10 @@ describe("Twitch GQL leaderboards", () => {
       clearTimeout,
     };
     let requestCount = 0;
-    globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+    globalThis.fetch = (async (
+      _input: RequestInfo | URL,
+      init?: RequestInit,
+    ) => {
       requestCount += 1;
       const operations = JSON.parse(String(init?.body));
       expect(Array.isArray(operations)).toBe(true);
@@ -139,8 +142,12 @@ describe("Twitch GQL channel colors", () => {
       );
     }) as unknown as typeof fetch;
 
-    expect(await twitchGqlService.loadChannelPrimaryColor("empty-color-test")).toBe("");
-    expect(await twitchGqlService.loadChannelPrimaryColor("empty-color-test")).toBe("#9146ff");
+    expect(
+      await twitchGqlService.loadChannelPrimaryColor("empty-color-test"),
+    ).toBe("");
+    expect(
+      await twitchGqlService.loadChannelPrimaryColor("empty-color-test"),
+    ).toBe("#9146ff");
     expect(requestCount).toBe(2);
   });
 
@@ -149,14 +156,19 @@ describe("Twitch GQL channel colors", () => {
     let requestCount = 0;
     globalThis.fetch = (async () => {
       requestCount += 1;
-      const payload = requestCount === 1
-        ? { errors: [{ message: "temporary failure" }] }
-        : { data: { user: { primaryColorHex: "#abcdef" } } };
+      const payload =
+        requestCount === 1
+          ? { errors: [{ message: "temporary failure" }] }
+          : { data: { user: { primaryColorHex: "#abcdef" } } };
       return new Response(JSON.stringify(payload), { status: 200 });
     }) as unknown as typeof fetch;
 
-    expect(await twitchGqlService.loadChannelPrimaryColor("error-color-test")).toBe("");
-    expect(await twitchGqlService.loadChannelPrimaryColor("error-color-test")).toBe("#abcdef");
+    expect(
+      await twitchGqlService.loadChannelPrimaryColor("error-color-test"),
+    ).toBe("");
+    expect(
+      await twitchGqlService.loadChannelPrimaryColor("error-color-test"),
+    ).toBe("#abcdef");
     expect(requestCount).toBe(2);
   });
 });
@@ -165,7 +177,10 @@ describe("Twitch GQL channel profiles", () => {
   test("loads and caches a profile by channel ID", async () => {
     (globalThis as any).window = { setTimeout, clearTimeout };
     let requestCount = 0;
-    globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+    globalThis.fetch = (async (
+      _input: RequestInfo | URL,
+      init?: RequestInit,
+    ) => {
       requestCount += 1;
       const operation = JSON.parse(String(init?.body));
       expect(operation.operationName).toBe("ChatYXChannelProfile");

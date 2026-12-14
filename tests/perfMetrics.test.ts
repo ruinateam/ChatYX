@@ -70,7 +70,10 @@ describe("perfMetrics — percentile", () => {
 // ---------------------------------------------------------------------------
 describe("perfMetrics — estimateRefreshRate", () => {
   test("Given 60 evenly-spaced rAF timestamps at ~16.67ms intervals When estimated Then returns 60", () => {
-    const timestamps = Array.from({ length: 60 }, (_, i) => +(i * 16.67).toFixed(2));
+    const timestamps = Array.from(
+      { length: 60 },
+      (_, i) => +(i * 16.67).toFixed(2),
+    );
     expect(estimateRefreshRate(timestamps)).toBe(60);
   });
 
@@ -83,13 +86,19 @@ describe("perfMetrics — estimateRefreshRate", () => {
   });
 
   test("Given intervals at ~6.94ms (144 Hz) When estimated Then snaps to 144", () => {
-    const timestamps = Array.from({ length: 60 }, (_, i) => +(i * 6.94).toFixed(2));
+    const timestamps = Array.from(
+      { length: 60 },
+      (_, i) => +(i * 6.94).toFixed(2),
+    );
     expect(estimateRefreshRate(timestamps)).toBe(144);
   });
 
   test("Given intervals with noise When estimated Then snaps to correct rate (120 Hz)", () => {
     const ideal = 1000 / 120; // ~8.33ms
-    const noisy = Array.from({ length: 50 }, (_, i) => i * ideal + (i % 3) * 0.1);
+    const noisy = Array.from(
+      { length: 50 },
+      (_, i) => i * ideal + (i % 3) * 0.1,
+    );
     expect(estimateRefreshRate(noisy)).toBe(120);
   });
 });

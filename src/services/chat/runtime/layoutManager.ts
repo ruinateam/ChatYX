@@ -157,7 +157,9 @@ export function isScrolledToEnd(
   options: LayoutOptions,
   threshold: number = 50,
 ): boolean {
-  const current = options.horizontal ? container.scrollLeft : container.scrollTop;
+  const current = options.horizontal
+    ? container.scrollLeft
+    : container.scrollTop;
   if (options.reverse) return Math.abs(current) <= threshold;
 
   return getScrollPosition(container, options) - current <= threshold;
@@ -319,7 +321,10 @@ export class LayoutManager {
         return;
       }
 
-      const elapsed = Math.min(50, Math.max(0, now - this.smoothScrollLastTime));
+      const elapsed = Math.min(
+        50,
+        Math.max(0, now - this.smoothScrollLastTime),
+      );
       this.smoothScrollLastTime = now;
       const current = this.smoothScrollPosition ?? this.currentScroll();
       const remaining = this.smoothScrollTarget - current;
@@ -375,7 +380,8 @@ export class LayoutManager {
     };
     scroll();
 
-    if (!settle || behavior === "smooth" || typeof window === "undefined") return;
+    if (!settle || behavior === "smooth" || typeof window === "undefined")
+      return;
 
     this.settleFrame = window.requestAnimationFrame(() => {
       this.settleFrame = undefined;

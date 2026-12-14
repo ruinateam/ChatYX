@@ -1,15 +1,23 @@
 import { expect, test } from "bun:test";
-import { getListMotionMode, getSlideEntryOffset, usesRowShift } from "../src/components/chat/listMotion";
+import {
+  getListMotionMode,
+  getSlideEntryOffset,
+  usesRowShift,
+} from "../src/components/chat/listMotion";
 
 const vertical = { horizontal: false, reverseLineOrder: false } as const;
 
 test("bottom-anchored motion modes are the ones that move the feed", () => {
   expect(getListMotionMode({ ...vertical, animation: "fade" })).toBe("fade");
   expect(getListMotionMode({ ...vertical, animation: "flow" })).toBe("flow");
-  expect(getListMotionMode({ ...vertical, animation: "reveal" })).toBe("reveal");
+  expect(getListMotionMode({ ...vertical, animation: "reveal" })).toBe(
+    "reveal",
+  );
   expect(getListMotionMode({ ...vertical, animation: "track" })).toBe("track");
   expect(getListMotionMode({ ...vertical, animation: "slide" })).toBe("slide");
-  expect(getListMotionMode({ ...vertical, animation: "slide-right" })).toBe("slide-right");
+  expect(getListMotionMode({ ...vertical, animation: "slide-right" })).toBe(
+    "slide-right",
+  );
   // Scroll and none keep the browser's own layout order.
   expect(getListMotionMode({ ...vertical, animation: "scroll" })).toBeNull();
   expect(getListMotionMode({ ...vertical, animation: "none" })).toBeNull();
@@ -32,7 +40,19 @@ test("slide entrances move toward the reading edge", () => {
 });
 
 test("modes that own the feed stay out of horizontal and newest-first layouts", () => {
-  expect(getListMotionMode({ animation: "track", horizontal: true, reverseLineOrder: false })).toBeNull();
-  expect(getListMotionMode({ animation: "reveal", horizontal: false, reverseLineOrder: true })).toBeNull();
+  expect(
+    getListMotionMode({
+      animation: "track",
+      horizontal: true,
+      reverseLineOrder: false,
+    }),
+  ).toBeNull();
+  expect(
+    getListMotionMode({
+      animation: "reveal",
+      horizontal: false,
+      reverseLineOrder: true,
+    }),
+  ).toBeNull();
   expect(getListMotionMode(null)).toBeNull();
 });

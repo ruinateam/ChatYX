@@ -55,12 +55,18 @@ export class RateLimiter {
 
     const refillPerSecond = Math.max(0, this.options.refillPerSecond);
     const elapsedSeconds = Math.max(0, now - bucket.updatedAt) / 1000;
-    const tokens = Math.min(capacity, bucket.tokens + elapsedSeconds * refillPerSecond);
+    const tokens = Math.min(
+      capacity,
+      bucket.tokens + elapsedSeconds * refillPerSecond,
+    );
     bucket.updatedAt = now;
 
     if (tokens < 1) {
       bucket.tokens = tokens;
-      return { allowed: false, retryAfterSeconds: this.retryAfterSeconds(tokens, refillPerSecond) };
+      return {
+        allowed: false,
+        retryAfterSeconds: this.retryAfterSeconds(tokens, refillPerSecond),
+      };
     }
 
     bucket.tokens = tokens - 1;

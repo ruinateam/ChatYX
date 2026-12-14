@@ -22,7 +22,10 @@ export function loginFallbackName(login: string): string {
 
 /** Splits a pasted comma/space separated login list. */
 export function splitLogins(raw: string): string[] {
-  return raw.split(/[\s,]+/).map(normalizeLogin).filter(Boolean);
+  return raw
+    .split(/[\s,]+/)
+    .map(normalizeLogin)
+    .filter(Boolean);
 }
 
 /** Appends the logins in `raw` that `current` does not already contain. */
