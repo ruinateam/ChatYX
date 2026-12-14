@@ -28,7 +28,7 @@ outside that feature.
 ## Shared data model and external endpoints
 
 `src/types/chat.ts` is the single type-only definition of the platform-neutral
-chat message (`ChatMessage`, `ChatEvent`, `ChatGif`, token snapshots). Services,
+chat message (`ChatMessage`, `TwitchEvent`, `ChatGif`, token snapshots). Services,
 features, components and utilities all import it; it does not import a service,
 a component or a route. There is no second `TwitchMessage` alias: a message is a
 `ChatMessage` regardless of platform, and the presentational row component is

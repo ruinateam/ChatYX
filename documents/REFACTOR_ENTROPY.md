@@ -41,7 +41,7 @@ cycles. Two exceptions are recorded in the test and here:
 
 | Concept | Authoritative owner |
 | --- | --- |
-| Platform-neutral chat message model | `src/types/chat.ts` (`ChatMessage`, `ChatEvent`, `ChatGif`, token snapshots) |
+| Platform-neutral chat message model | `src/types/chat.ts` (`ChatMessage`, `TwitchEvent`, `ChatGif`, token snapshots) |
 | Chat URL contract, defaults, parsing, serialization | `src/config/chatUrlParams.ts` |
 | Setup form → config → overlay URL | `src/config/setupConfig.ts` |
 | Form-value coercion | `src/config/formValues.ts` |
@@ -104,6 +104,10 @@ cycles. Two exceptions are recorded in the test and here:
 | Six unused UI primitives (`badge`, `card`, `collapsible`, `label`, `separator`, `switch`) | Deleted; no importer existed. |
 | Two different `THIRD_PARTY_BADGE_ORDER` constants | Service-local rank renamed `THIRD_PARTY_SOURCE_RANK`; unused flattener deleted. |
 | `rteCosmeticsService.clear()` had no caller and in-flight loads could repopulate it | `liveRuntime.destroy()` clears it; the service carries a `GenerationGate`; deferred-promise test added. |
+| `requestJson` cleared its abort timer at response headers, leaving body reads unbounded | `withAbortTimeout` wraps the whole request + JSON read; test with a stalled body. |
+| Boundary guard missed dynamic `import()` | Pattern now scans static and dynamic imports; root → routes bootstrap edge recorded. |
+| A 7TV connect that outlived `destroy()` could arm a retry timer or leave a socket | `connect7TVEventAPI` checks the generation after connect/failure and disconnects a late success; tests for both paths. |
+| `chatyx.setup.templates.v1` was outside `SETUP_STORAGE_KEYS` | Added to the registry and used by `setupTemplates`; contract test covers all five keys. |
 
 ### 2.2 Accepted / deferred (with reason)
 
@@ -142,6 +146,7 @@ cycles. Two exceptions are recorded in the test and here:
 | 16 | Unify `lib/utils` with `utils` | Low | Low | Deferred |
 | 17 | Unify the three paint CSS dialects | Medium | Medium | Deferred (visual verification) |
 | 18 | Delete disabled/unused code | Medium | Low | Done (batches 14–17) |
+| 19 | Close independent-review findings | High | Low | Done (batches 19–23) |
 
 ---
 
@@ -214,9 +219,14 @@ functions, four `isTwitchUserId` copies and four `isRecord` copies.
 | 16 | `105d415` chore(ui): remove unused ui primitives | lint, typecheck, 528 tests, build |
 | 17 | `b9c22e6` chore(badges): disambiguate source rank and drop an unused flattener | lint, typecheck, 528 tests, build |
 | 18 | `1406ede` fix(rte): clear the cosmetics cache with its owner | lint, typecheck, 529 tests, build |
+| 19 | `9ddf66c` fix(network): keep the request timeout armed through the body read | lint, typecheck, 532 tests, build |
+| 20 | `bad4cce` test(architecture): scan dynamic imports in the boundary guard | mutation-tested with dynamic import edge |
+| 21 | `278972d` fix(chat): stop 7TV work that outlives destroy | deferred reject/resolve tests |
+| 22 | `917dd0a` refactor(chat): remove dead presentation flag and reuse isRecord | full check |
+| 23 | `08b7807` refactor(storage): include the templates key in the storage registry | full check |
 
 Final verification for this record: `bun run check` — lint 0 warnings/0 errors,
-typecheck 0 (app, node, tests, youtube service), 529 tests pass, build ok.
+typecheck 0 (app, node, tests, youtube service), 532 tests pass, build ok.
 
 ---
 
