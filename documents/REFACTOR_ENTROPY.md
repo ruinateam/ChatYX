@@ -249,3 +249,37 @@ typecheck 0 (app, node, tests, youtube service), 536 tests pass, build ok.
 5. If a change needs a product decision (canonical colour case, dependency
    injection for the renderer, styling engine), record it in §2.2 and continue
    with an independent task.
+
+---
+
+## 6. Closing status
+
+Closed on branch `refactor/entropy-reduction`: 37 commits over `main` at
+`8073995`, clean worktree, no merge performed.
+
+Delivered in this pass:
+
+- one shared chat model (`types/chat`) and one stale-async rule;
+- pure `config/` with single Twitch/IVR/provider endpoint owners;
+- one HTTP timeout/JSON path and a pure paint CSS generator;
+- one owner for setup channel summaries, locale keys and storage addresses;
+- generation-scoped 7TV connect/socket lifecycle, including the in-flight window;
+- removed dead UI primitives, dead paint registry, dead EventAPI path and an
+  unused badge flattener;
+- executable layer/cycle guard (static and dynamic imports), tests in typecheck,
+  and contract tests for locale and persistence.
+
+Verification on the final tree:
+
+```text
+bun run check
+  lint       0 warnings, 0 errors
+  typecheck  app + node + tests + youtube service, 0 errors
+  tests      536 pass, 0 fail (73 files)
+  build      ok
+```
+
+Remaining deferred items are recorded in §2.2. The only structural one in the
+touched area is a per-socket owner token for two concurrent
+`ChatFeatureIntegrationService` instances; production has one singleton per
+document, so it is documented rather than implemented.
