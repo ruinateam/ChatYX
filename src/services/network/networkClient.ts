@@ -20,6 +20,34 @@ export type NetworkTimedRequestOptions = NetworkRequestOptions & {
 
 const DEFAULT_REQUEST_TIMEOUT_MS = 8000;
 
+/**
+ * Runs `operation` with a controller that aborts on the caller's signal or on
+ * the timeout. The timeout stays armed until the operation settles, so a body
+ * read is bounded as well as the headers.
+ */
+async function withAbortTimeout<T>(
+  options: NetworkTimedRequestOptions,
+  operation: (signal: AbortSignal) => Promise<T>,
+): Promise<T> {
+  const timeoutMs = options.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
+  const controller = new AbortController();
+  const externalSignal = options.init?.signal;
+  const abortFromExternalSignal = () => controller.abort();
+
+  if (externalSignal) {
+    if (externalSignal.aborted) controller.abort();
+    else externalSignal.addEventListener("abort", abortFromExternalSignal, { once: true });
+  }
+
+  const timeout = globalThis.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await operation(controller.signal);
+  } finally {
+    globalThis.clearTimeout(timeout);
+    externalSignal?.removeEventListener("abort", abortFromExternalSignal);
+  }
+}
+
 export const networkClient = {
   request(
     target: string,
@@ -41,43 +69,34 @@ export const networkClient = {
   },
 
   /**
-   * Request with a hard timeout. An external `init.signal` still aborts the
-   * request immediately; the timeout aborts it when the caller does not.
+   * Request with a hard timeout covering the response body too. An external
+   * `init.signal` still aborts the request immediately.
    */
-  async requestWithTimeout(
+  requestWithTimeout(
     target: string,
     options: NetworkTimedRequestOptions = {},
   ): Promise<Response> {
-    const timeoutMs = options.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
-    const controller = new AbortController();
-    const externalSignal = options.init?.signal;
-    const abortFromExternalSignal = () => controller.abort();
-
-    if (externalSignal) {
-      if (externalSignal.aborted) controller.abort();
-      else externalSignal.addEventListener("abort", abortFromExternalSignal, { once: true });
-    }
-
-    const timeout = globalThis.setTimeout(() => controller.abort(), timeoutMs);
-    try {
-      return await networkClient.request(target, {
+    return withAbortTimeout(options, (signal) =>
+      networkClient.request(target, {
         route: options.route,
-        init: { ...options.init, signal: controller.signal },
-      });
-    } finally {
-      globalThis.clearTimeout(timeout);
-      externalSignal?.removeEventListener("abort", abortFromExternalSignal);
-    }
+        init: { ...options.init, signal },
+      }),
+    );
   },
 
-  /** Request, require a 2xx response, and parse the JSON body. */
-  async requestJson<T = unknown>(
+  /** Request, require a 2xx response, and parse the JSON body under the same timeout. */
+  requestJson<T = unknown>(
     target: string,
     options: NetworkTimedRequestOptions = {},
   ): Promise<T> {
-    const response = await networkClient.requestWithTimeout(target, options);
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return (await response.json()) as T;
+    return withAbortTimeout(options, async (signal) => {
+      const response = await networkClient.request(target, {
+        route: options.route,
+        init: { ...options.init, signal },
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return (await response.json()) as T;
+    });
   },
 
   resolveHttpUrl(target: string, route: NetworkRoute = "direct"): string {

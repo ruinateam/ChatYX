@@ -63,3 +63,21 @@ test("requestWithTimeout honours an external abort signal", async () => {
     }),
   ).rejects.toThrow();
 });
+
+test("requestJson keeps the timeout armed while reading the body", async () => {
+  globalThis.fetch = ((_input: RequestInfo | URL, init?: RequestInit) =>
+    Promise.resolve({
+      ok: true,
+      status: 200,
+      json: () =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () =>
+            reject(new DOMException("aborted", "AbortError")),
+          );
+        }),
+    } as unknown as Response)) as unknown as typeof fetch;
+
+  await expect(
+    networkClient.requestJson("https://example.test/stalled-body", { timeoutMs: 5 }),
+  ).rejects.toThrow();
+});
