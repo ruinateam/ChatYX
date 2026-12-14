@@ -25,26 +25,26 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
-    "@types/node": "^26.6.6",
-    "csstype": "^3.2.3",
-    "oxlint": "^1.92.0",
+    "@types/node": "^26.6.12",
+    "csstype": "^3.2.4",
+    "oxlint": "^1.97.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
-    "vite": "^8.3.6",
-    "vite-plugin-solid": "^2.11.15"
+    "vite": "^8.4.3",
+    "vite-plugin-solid": "^2.11.17"
   },
   "dependencies": {
-    "@hugeicons/core-free-icons": "^4.4.0",
-    "@hugeicons/solid-js": "^1.0.0",
-    "@kobalte/core": "^0.13.14",
+    "@hugeicons/core-free-icons": "^4.5.0",
+    "@hugeicons/solid-js": "^1.0.1",
+    "@kobalte/core": "^0.13.15",
     "@solid-primitives/i18n": "^2.2.1",
     "@solidjs/meta": "^0.29.8",
-    "@solidjs/router": "^1.0.1",
-    "@zumer/snapdom": "^3.7.1",
+    "@solidjs/router": "^1.0.3",
+    "@zumer/snapdom": "^3.10.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "solid-js": "^1.9.18",
-    "tailwind-merge": "^3.7.0",
+    "solid-js": "^1.9.21",
+    "tailwind-merge": "^3.7.3",
     "vanilla-disintegrate": "^1.6.1"
   },
   "engines": {

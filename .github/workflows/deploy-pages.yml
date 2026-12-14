@@ -22,12 +22,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2.2.0
         with:
-          bun-version: 1.4.4
+          bun-version: 1.4.5
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -41,6 +41,9 @@ jobs:
       - name: Test
         run: bun run test
 
+      - name: Test chat sources
+        run: bun run test:services
+
       - name: Build GitHub Pages
         run: bun run build:pages
         env:
@@ -50,7 +53,7 @@ jobs:
         run: docker build -f services/youtube-websocket/Dockerfile -t chatyx-youtube-websocket:ci .
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v5
+        uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: dist
 
@@ -64,4 +67,4 @@ jobs:
     steps:
       - name: Deploy
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@v5.0.1
