@@ -1,6 +1,8 @@
 import { afterEach, expect, test } from "bun:test";
 import { SevenTVEventApiService } from "~/services/chat/seven-tv/eventApi";
 import { networkClient } from "~/services/network/networkClient";
+import { ChatFeatureIntegrationService } from "~/services/chat/chatFeatureIntegration";
+import { sevenTVEventApi } from "~/services/chat/seven-tv/eventApi";
 
 const previousWindow = (globalThis as { window?: unknown }).window;
 const previousWebSocket = globalThis.WebSocket;
@@ -92,13 +94,70 @@ test("events from a closed socket cannot reconnect or feed the current owner", a
   expect(sockets).toHaveLength(2);
   const currentSocket = sockets[1];
 
-  oldSocket.onmessage?.({ data: "{}" });
+  oldSocket.onmessage?.({
+    data: JSON.stringify({ op: 1, d: { session_id: "stale", heartbeat_interval: 1000 } }),
+  });
   oldSocket.onerror?.(new Error("late failure"));
   oldSocket.onclose?.();
 
+  expect((api as unknown as { sessionId: unknown }).sessionId).toBeNull();
+  expect((api as unknown as { heartbeatInterval: unknown }).heartbeatInterval).toBeNull();
   expect(sockets).toHaveLength(2);
   expect((api as unknown as { ws: unknown }).ws).toBe(currentSocket);
   expect((api as unknown as { reconnectTimeout: unknown }).reconnectTimeout).toBeNull();
 
   api.disconnect();
+});
+
+test("destroy during an in-flight connect leaves no orphan socket", async () => {
+  let resolveRequest!: (response: Response) => void;
+  let markStarted!: () => void;
+  const started = new Promise<void>((resolve) => {
+    markStarted = resolve;
+  });
+  let sockets = 0;
+
+  (globalThis as unknown as { window: unknown }).window = {
+    setTimeout,
+    clearTimeout,
+  };
+  globalThis.WebSocket = class {
+    onopen?: () => void;
+    onmessage?: (event: { data: string }) => void;
+    onclose?: () => void;
+    onerror?: (error?: unknown) => void;
+    constructor(_url: string) {
+      sockets += 1;
+    }
+    close() {}
+  } as unknown as typeof WebSocket;
+  networkClient.request = (() => {
+    markStarted();
+    return new Promise<Response>((resolve) => {
+      resolveRequest = resolve;
+    });
+  }) as typeof networkClient.request;
+
+  sevenTVEventApi.disconnect();
+  const service = new ChatFeatureIntegrationService({
+    showFFZAPBadges: false,
+    showBTTVBadges: false,
+    showChatterinoBadges: false,
+    showChatisBadges: false,
+    enableBits: false,
+    enable7TVEventAPI: true,
+  });
+
+  try {
+    const initialization = service.initialize("123");
+    await started;
+    service.destroy();
+    resolveRequest(Response.json({ user: { id: "1" }, emote_set: { id: "2" } }));
+    await initialization;
+
+    expect(sockets).toBe(0);
+  } finally {
+    service.destroy();
+    sevenTVEventApi.disconnect();
+  }
 });

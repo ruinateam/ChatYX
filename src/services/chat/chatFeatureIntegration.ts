@@ -59,6 +59,12 @@ export class ChatFeatureIntegrationService {
   private readonly generation = new GenerationGate();
   /** Whether this instance owns the currently open 7TV socket. */
   private sevenTvConnected = false;
+  /**
+   * Whether a connect is between the start of the request and its completion.
+   * destroy() must also invalidate this window, because the event API only
+   * bumps its own connection generation from disconnect().
+   */
+  private sevenTvConnectInFlight = false;
 
   constructor(options: Partial<ChatFeatureIntegrationOptions> = {}) {
     this.options = {
@@ -153,6 +159,7 @@ export class ChatFeatureIntegrationService {
     }
 
     const generation = this.generation.capture();
+    this.sevenTvConnectInFlight = true;
     try {
       this.clearSevenTvRetryTimer();
       await sevenTVEventApi.connect(channelId, (event) => {
@@ -182,6 +189,8 @@ export class ChatFeatureIntegrationService {
       if (options.scheduleRetry && shouldRetrySevenTvError(error)) {
         this.scheduleSevenTvRetry(channelId, onEvent);
       }
+    } finally {
+      this.sevenTvConnectInFlight = false;
     }
   }
 
@@ -216,10 +225,11 @@ export class ChatFeatureIntegrationService {
   destroy(): void {
     this.generation.bump();
     this.clearSevenTvRetryTimer();
-    if (this.sevenTvConnected) {
+    if (this.sevenTvConnected || this.sevenTvConnectInFlight) {
       sevenTVEventApi.disconnect();
-      this.sevenTvConnected = false;
     }
+    this.sevenTvConnected = false;
+    this.sevenTvConnectInFlight = false;
     this.initialized = false;
 
     log.info(LOG_CATEGORIES.INTEGRATION, "Chat feature integration destroyed");

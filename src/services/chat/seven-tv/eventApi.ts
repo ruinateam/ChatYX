@@ -127,6 +127,10 @@ export class SevenTVEventApiService {
       this.reconnectTimeout = null;
     }
 
+    // A new connect owns the socket now; close any previous one before its
+    // handlers can be mistaken for the current connection.
+    this.cleanup();
+
     this.channelId = channelId;
     this.onEventCallback = onEvent;
 

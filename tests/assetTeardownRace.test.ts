@@ -383,7 +383,7 @@ describe("chat feature integration teardown", () => {
       await initialization;
 
       expect((service as any).sevenTvRetryTimer).toBeNull();
-      expect(disconnects).toBe(0);
+      expect(disconnects).toBe(1);
     } finally {
       service.destroy();
       sevenTVEventApi.connect = originalConnect;
@@ -426,9 +426,9 @@ describe("chat feature integration teardown", () => {
       resolveConnect();
       await initialization;
 
-      // The connection never completed, so destroy() owns no socket to close,
-      // and the late completion must not disconnect the singleton.
-      expect(disconnects).toBe(0);
+      // destroy() invalidates the in-flight connect so it cannot open a socket;
+      // the late completion must not disconnect a newer owner.
+      expect(disconnects).toBe(1);
     } finally {
       service.destroy();
       sevenTVEventApi.connect = originalConnect;
