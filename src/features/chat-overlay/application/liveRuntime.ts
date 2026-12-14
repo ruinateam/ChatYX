@@ -1,3 +1,4 @@
+import { rteCosmeticsService } from "~/services/chat/rte/cosmeticsService";
 import {
   DEFAULT_RECENT_MESSAGE_LIMIT,
   parseChatConfigFromSearchParams,
@@ -335,6 +336,7 @@ export class LiveChatRuntime {
     setRteProxyEnabled(false);
     badgeService.reset();
     emoteService.reset();
+    rteCosmeticsService.clear();
     this.initialized = false;
   }
 

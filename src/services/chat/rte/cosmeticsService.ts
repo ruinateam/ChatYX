@@ -1,6 +1,7 @@
 import { isRecord } from "~/utils/isRecord";
 import type { Badge } from "~/services/badges/badgeService";
 import type { Paint } from "../seven-tv/paintService";
+import { GenerationGate } from "~/utils/generation";
 
 const RTE_API_BASE = "https://ext.rte.net.ru:8443/api";
 
@@ -149,6 +150,7 @@ function parsePaint(value: unknown): ParseResult<Paint> {
 export class RteCosmeticsService {
   private readonly badgeCache = new Map<string, Badge | null>();
   private readonly paintCache = new Map<string, Paint | null>();
+  private readonly generation = new GenerationGate();
 
   constructor(
     private readonly fetcher: Fetcher = (url, init) => fetch(url, init),
@@ -172,7 +174,9 @@ export class RteCosmeticsService {
     );
   }
 
+  /** Drops every cached answer; an in-flight load will not repopulate it. */
   clear(): void {
+    this.generation.bump();
     this.badgeCache.clear();
     this.paintCache.clear();
   }
@@ -185,8 +189,10 @@ export class RteCosmeticsService {
   ): Promise<T | null> {
     if (cache.has(userId)) return cache.get(userId) ?? null;
 
+    const generation = this.generation.capture();
     try {
       const response = await this.fetcher(url, { credentials: "omit" });
+      if (!this.generation.isCurrent(generation)) return null;
       if (response.status === 204) {
         cache.set(userId, null);
         return null;
@@ -194,6 +200,7 @@ export class RteCosmeticsService {
       if (!response.ok) return null;
 
       const parsed = parse(await response.json());
+      if (!this.generation.isCurrent(generation)) return null;
       if (parsed.kind === "invalid") return null;
       const result = parsed.kind === "value" ? parsed.value : null;
       cache.set(userId, result);

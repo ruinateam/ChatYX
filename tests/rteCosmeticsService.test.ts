@@ -123,4 +123,35 @@ describe("RTE cosmetics service", () => {
 
     expect(await service.loadBadge("123")).toBeNull();
   });
+
+  test("does not commit a response that arrives after clear()", async () => {
+    let resolveFirst!: (response: Response) => void;
+    let calls = 0;
+    const fetch = (): Promise<Response> => {
+      calls += 1;
+      if (calls === 1) {
+        return new Promise<Response>((resolve) => {
+          resolveFirst = resolve;
+        });
+      }
+      return Promise.resolve(
+        Response.json({ data: { badge_url: "https://cdn.example.com/badge.webp" } }),
+      );
+    };
+    const service = new RteCosmeticsService(fetch);
+
+    const pending = service.loadBadge("123");
+    service.clear();
+    resolveFirst(
+      Response.json({ data: { badge_url: "https://cdn.example.com/stale.webp" } }),
+    );
+
+    await expect(pending).resolves.toBeNull();
+    expect(await service.loadBadge("123")).toEqual({
+      source: "rte-reyohoho",
+      description: "Reyohoho",
+      url: "https://cdn.example.com/badge.webp",
+    });
+    expect(calls).toBe(2);
+  });
 });
