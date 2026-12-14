@@ -383,7 +383,7 @@ export class ChatPresentationService {
     code: string,
     username?: string,
     channelId = this.config.userId,
-  ): any {
+  ): Emote | undefined {
     // Check personal emotes first if enabled
     if (this.config.features.personalEmotes && username) {
       const emote = emoteService.getEmoteForUser(
@@ -400,8 +400,8 @@ export class ChatPresentationService {
   /**
    * Get all emotes as Map for message parsing
    */
-  getEmoteMap(username?: string): Map<string, any> {
-    const emotes = new Map<string, any>();
+  getEmoteMap(username?: string): Map<string, Emote> {
+    const emotes = new Map<string, Emote>();
 
     // Add personal emotes first (highest priority)
     if (this.config.features.personalEmotes && username) {
