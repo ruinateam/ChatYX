@@ -1,13 +1,13 @@
 import type { ChatConfig } from "~/config/chatUrlParams";
 import { getAnimationScrollBehavior } from "~/config/chatAnimation";
 import type { ChatPresentationService } from "../chatPresentationService";
-import type { TwitchMessage } from "../twitch/twitchService";
+import type { ChatMessage } from "~/types/chat";
 
-export type MessageUpdater = (messages: TwitchMessage[]) => TwitchMessage[];
+export type MessageUpdater = (messages: ChatMessage[]) => ChatMessage[];
 
 type MessageRefreshPatch = Partial<
   Pick<
-    TwitchMessage,
+    ChatMessage,
     | "displayName"
     | "color"
     | "badges"
@@ -36,14 +36,14 @@ function getAdaptiveAnimationDuration(
 
 export class MessageQueueManager {
   private readonly recentMessageTimes: number[] = [];
-  private readonly pendingMessages: TwitchMessage[] = [];
+  private readonly pendingMessages: ChatMessage[] = [];
   private readonly pendingRefreshes = new Map<string, MessageRefreshPatch>();
   private messageFrame: number | null = null;
   private refreshFrame: number | null = null;
 
   constructor(private readonly options: MessageQueueManagerOptions) {}
 
-  append(message: TwitchMessage) {
+  append(message: ChatMessage) {
     const now = Date.now();
     this.recentMessageTimes.push(now);
     while (
@@ -83,7 +83,7 @@ export class MessageQueueManager {
     });
   }
 
-  discard(predicate: (message: TwitchMessage) => boolean) {
+  discard(predicate: (message: ChatMessage) => boolean) {
     for (let index = this.pendingMessages.length - 1; index >= 0; index -= 1) {
       if (predicate(this.pendingMessages[index])) {
         this.pendingMessages.splice(index, 1);
@@ -137,11 +137,11 @@ export class MessageQueueManager {
   }
 
   getPendingMessages() {
-    return this.pendingMessages as readonly TwitchMessage[];
+    return this.pendingMessages as readonly ChatMessage[];
   }
 
   captureVisibleMessages() {
-    let snapshot: TwitchMessage[] = [];
+    let snapshot: ChatMessage[] = [];
     this.options.onMessagesChange((messages) => {
       snapshot = messages;
       return messages;
@@ -149,7 +149,7 @@ export class MessageQueueManager {
     return snapshot;
   }
 
-  refreshMessages(refresh: (message: TwitchMessage) => TwitchMessage) {
+  refreshMessages(refresh: (message: ChatMessage) => ChatMessage) {
     for (let index = 0; index < this.pendingMessages.length; index += 1) {
       this.pendingMessages[index] = refresh(this.pendingMessages[index]);
     }

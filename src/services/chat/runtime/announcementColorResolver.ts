@@ -1,5 +1,5 @@
 import { twitchGqlService } from "../twitch/twitchGqlService";
-import type { TwitchMessage } from "../twitch/twitchService";
+import type { ChatMessage } from "~/types/chat";
 
 const RESOLUTION_TIMEOUT_MS = 350;
 
@@ -21,7 +21,7 @@ export class AnnouncementColorResolver {
       .catch(() => "");
   }
 
-  async apply(message: TwitchMessage) {
+  async apply(message: ChatMessage) {
     const event = message.twitchEvent;
     if (
       message.platform === "youtube" ||

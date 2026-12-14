@@ -15,8 +15,12 @@ export { SevenTVPaintService, sevenTVPaintService } from "./seven-tv/paintServic
 export { sevenTVEventApi } from "./seven-tv/eventApi";
 export type { SevenTVEventApiService } from "./seven-tv/eventApi";
 export { TwitchService } from "./twitch/twitchService";
-export type { TwitchEvent, TwitchMessage } from "./twitch/twitchService";
-export type { ChatMessage, ChatPlatform } from "./message";
+export type {
+  ChatMessage,
+  ChatPlatform,
+  TwitchEvent,
+  TwitchEventType,
+} from "~/types/chat";
 export { twitchGqlService } from "./twitch/twitchGqlService";
 export type {
   TwitchGqlBadge,

@@ -1,5 +1,4 @@
-import type { ChatConfig } from "~/config/chatUrlParams";
-import type { TwitchMessage } from "~/services/chat/twitch/twitchService";
+import type { ChatMessage } from "~/types/chat";
 
 const DOMAIN =
   "(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}";
@@ -51,8 +50,8 @@ export function containsLink(text: string): boolean {
 }
 
 export function shouldHideLinkedReward(
-  message: TwitchMessage,
-  config: Pick<ChatConfig, "hideLinkRewards">,
+  message: ChatMessage,
+  config: { readonly hideLinkRewards: boolean },
 ): boolean {
   if (!config.hideLinkRewards || message.twitchEvent?.type !== "reward") {
     return false;

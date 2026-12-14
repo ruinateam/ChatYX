@@ -1,20 +1,21 @@
 import { log, LOG_CATEGORIES } from "~/utils/logger";
-import { TwitchService, type TwitchMessage } from "../twitch/twitchService";
+import { TwitchService } from "../twitch/twitchService";
+import type { ChatMessage } from "~/types/chat";
 import { ExternalChatService } from "../external/externalChatService";
-import type { ChatPlatform } from "../message";
+import type { ChatPlatform } from "~/types/chat";
 
 type ChatConnectionManagerOptions = {
   onChatClear: () => void;
   onMessageDelete: (messageId: string) => void;
   onTwitchConnectionChange: (connected: boolean) => void;
-  onTwitchMessage: (message: TwitchMessage) => void | Promise<void>;
+  onTwitchMessage: (message: ChatMessage) => void | Promise<void>;
   onTwitchUserClear: (username: string) => void;
   onExternalConnectionChange: (
     platform: Exclude<ChatPlatform, "twitch">,
     connected: boolean,
   ) => void;
-  onExternalMessage: (message: TwitchMessage) => void | Promise<void>;
-  onExternalHistory: (messages: TwitchMessage[]) => void | Promise<void>;
+  onExternalMessage: (message: ChatMessage) => void | Promise<void>;
+  onExternalHistory: (messages: ChatMessage[]) => void | Promise<void>;
   onExternalUserBan: (userId: string) => void;
 };
 

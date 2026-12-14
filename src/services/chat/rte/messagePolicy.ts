@@ -1,11 +1,11 @@
 import { parseBotNames, type ChatConfig } from "~/config/chatUrlParams";
 import { BotFilterService } from "~/utils/botFilter";
 import type { RteTtsProvider, RteTtsRequest } from "./types";
-import type { TwitchMessage } from "../twitch/twitchService";
+import type { ChatMessage } from "~/types/chat";
 
 export function getRteChatSpeechRequest(
   config: ChatConfig,
-  message: TwitchMessage,
+  message: ChatMessage,
 ): RteTtsRequest | null {
   if ((!config.rteAzureTts && !config.rteChatIsTts) || !config.ttsReadChat) {
     return null;

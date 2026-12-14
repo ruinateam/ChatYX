@@ -4,13 +4,13 @@ import { createMessageTokenSnapshot } from "~/utils/chat/emojiUtils";
 import { mergeBadgesBySetId } from "~/utils/chat/senderIdentity";
 import type { ChatPresentationService } from "../chatPresentationService";
 import { mentionStyleService } from "../mentionStyleService";
-import type { TwitchMessage } from "../twitch/twitchService";
+import type { ChatMessage } from "~/types/chat";
 import type { AnnouncementColorResolver } from "./announcementColorResolver";
 import type { ChatAssetLoader } from "./chatAssetLoader";
 
 type MessageRefreshPatch = Partial<
   Pick<
-    TwitchMessage,
+    ChatMessage,
     | "sourceChannelLogin"
     | "sourceChannelDisplayName"
     | "sourceChannelAvatarUrl"
@@ -31,16 +31,16 @@ type MessagePreparationPipelineOptions = {
 
 export class MessagePreparationPipeline {
   private readonly seenMessageIds = new Set<string>();
-  private readonly inFlightMessages = new Set<TwitchMessage>();
-  private readonly canceledMessages = new WeakSet<TwitchMessage>();
-  private readonly channelMessages = new Map<string, TwitchMessage>();
+  private readonly inFlightMessages = new Set<ChatMessage>();
+  private readonly canceledMessages = new WeakSet<ChatMessage>();
+  private readonly channelMessages = new Map<string, ChatMessage>();
   private readonly observedChannelIds = new Set<string>();
   private channelBadgesVisible = false;
   private preparationGeneration = 0;
 
   constructor(private readonly options: MessagePreparationPipelineOptions) {}
 
-  async prepare(message: TwitchMessage): Promise<TwitchMessage | null> {
+  async prepare(message: ChatMessage): Promise<ChatMessage | null> {
     const config = this.options.getConfig();
     const service = this.options.getService();
     if (!config || !service || this.isDuplicate(message)) return null;
@@ -112,7 +112,7 @@ export class MessagePreparationPipeline {
     }
   }
 
-  refresh(message: TwitchMessage): TwitchMessage {
+  refresh(message: ChatMessage): ChatMessage {
     const tokenSnapshot = createMessageTokenSnapshot(message.message);
     const service = this.options.getService();
     const serviceSnapshot = service
@@ -158,7 +158,7 @@ export class MessagePreparationPipeline {
     this.inFlightMessages.clear();
   }
 
-  private loadUserBadges(message: TwitchMessage, userId: string) {
+  private loadUserBadges(message: ChatMessage, userId: string) {
     if (!message.id) return;
 
     const messageId = message.id;
@@ -178,7 +178,7 @@ export class MessagePreparationPipeline {
   }
 
   private loadRteUserAssets(
-    message: TwitchMessage,
+    message: ChatMessage,
     config: ChatConfig,
     service: ChatPresentationService,
   ): void {
@@ -198,7 +198,7 @@ export class MessagePreparationPipeline {
       });
   }
 
-  private registerChannelMessage(message: TwitchMessage) {
+  private registerChannelMessage(message: ChatMessage) {
     const channelId = message.sourceChannelId || message.targetChannelId;
     if (!message.id || !channelId) return;
 
@@ -239,11 +239,11 @@ export class MessagePreparationPipeline {
       .catch(() => {});
   }
 
-  private isDuplicate(message: TwitchMessage) {
+  private isDuplicate(message: ChatMessage) {
     return Boolean(message.id && this.seenMessageIds.has(message.id));
   }
 
-  private isStillActive(message: TwitchMessage, generation: number) {
+  private isStillActive(message: ChatMessage, generation: number) {
     return (
       generation === this.preparationGeneration &&
       !this.canceledMessages.has(message) &&
@@ -251,13 +251,13 @@ export class MessagePreparationPipeline {
     );
   }
 
-  private cancelWhere(predicate: (message: TwitchMessage) => boolean) {
+  private cancelWhere(predicate: (message: ChatMessage) => boolean) {
     for (const message of this.inFlightMessages) {
       if (predicate(message)) this.canceledMessages.add(message);
     }
   }
 
-  private remember(message: TwitchMessage) {
+  private remember(message: ChatMessage) {
     if (!message.id) return;
 
     this.seenMessageIds.add(message.id);
@@ -271,7 +271,7 @@ export class MessagePreparationPipeline {
   }
 
   private createEmoteSnapshot(
-    message: TwitchMessage,
+    message: ChatMessage,
     service: ChatPresentationService,
   ) {
     const snapshot = new Map<string, any>();

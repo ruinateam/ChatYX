@@ -10,15 +10,15 @@ import {
 import { parseRteTtsCommand } from "../src/services/chat/rte/command";
 import {
   TwitchService,
-  type TwitchMessage,
+  type ChatMessage,
 } from "../src/services/chat/twitch/twitchService";
 
 function message(
   text: string,
   badges: string[] = [],
   isModerator = false,
-  overrides: Partial<TwitchMessage> = {},
-): TwitchMessage {
+  overrides: Partial<ChatMessage> = {},
+): ChatMessage {
   return {
     id: "1",
     username: "tester",

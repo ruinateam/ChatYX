@@ -15,7 +15,7 @@ import { PredictionProgressOverlay } from "~/components/predictions/PredictionPr
 import { parseChatConfigFromSearchParams } from "~/config/chatUrlParams";
 import {
   type ChatPresentationService,
-  type TwitchMessage,
+  type ChatMessage,
 } from "~/services/chat";
 import type { TwitchPredictionEvent } from "~/services/predictions/twitchPredictions";
 import "~/styles/chat.css";
@@ -69,7 +69,7 @@ export default function ChatOverlay() {
 
   const [channelDisplayName, setChannelDisplayName] = createSignal("");
   const [config, setConfig] = createSignal<ChatConfig | null>(null);
-  const [messages, setMessages] = createSignal<TwitchMessage[]>([]);
+  const [messages, setMessages] = createSignal<ChatMessage[]>([]);
   const [isConnected, setIsConnected] = createSignal(false);
   const [wasConnected, setWasConnected] = createSignal(false);
   const [debugDisconnected, setDebugDisconnected] = createSignal(false);

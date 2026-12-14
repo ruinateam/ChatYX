@@ -1,4 +1,4 @@
-import type { ChatMessage, ChatPlatform } from "../message";
+import type { ChatMessage, ChatPlatform } from "~/types/chat";
 
 type ExternalAuthor = {
   name?: string;

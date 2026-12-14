@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { DEFAULT_CHAT_CONFIG, type ChatConfig } from "../src/config/chatUrlParams";
 import { getRteChatSpeechRequest } from "../src/services/chat/rte/messagePolicy";
-import type { TwitchMessage } from "../src/services/chat/twitch/twitchService";
+import type { ChatMessage } from "../src/services/chat/twitch/twitchService";
 
 function config(overrides: Partial<ChatConfig> = {}): ChatConfig {
   return {
@@ -14,7 +14,7 @@ function config(overrides: Partial<ChatConfig> = {}): ChatConfig {
   };
 }
 
-function message(overrides: Partial<TwitchMessage> = {}): TwitchMessage {
+function message(overrides: Partial<ChatMessage> = {}): ChatMessage {
   return {
     id: "message-1",
     userId: "user-1",

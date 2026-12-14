@@ -1,4 +1,4 @@
-import type { TwitchEvent } from "~/services/chat";
+import type { TwitchEvent } from "~/types/chat";
 import {
   DEFAULT_EVENT_COLORS,
   getEventColorField,

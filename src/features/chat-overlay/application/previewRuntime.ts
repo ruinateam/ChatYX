@@ -23,7 +23,7 @@ import {
 } from "~/config/chatAnimation";
 import { parseBotNames, type ChatConfig } from "~/config/chatUrlParams";
 import type { ChatRuntimeHooks } from "./runtimeHooks";
-import type { TwitchMessage } from "~/services/chat/twitch/twitchService";
+import type { ChatMessage } from "~/types/chat";
 import { selectPreviewModeration } from "../model/previewModeration";
 
 const CHANNEL_RESOLUTION_TIMEOUT_MS = 8_000;
@@ -349,7 +349,7 @@ export class PreviewRuntime {
     this.maybeModerate(now);
   }
 
-  private isDisplayed(message: TwitchMessage): boolean {
+  private isDisplayed(message: ChatMessage): boolean {
     return (
       this.service?.shouldDisplayMessage(
         message.username,
@@ -367,7 +367,7 @@ export class PreviewRuntime {
       const rect = row.getBoundingClientRect();
       return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight && rect.right > 0 && rect.left < window.innerWidth;
     }).map((row) => row.dataset.id ?? ""));
-    let messages: TwitchMessage[] = [];
+    let messages: ChatMessage[] = [];
     this.hooks.onMessagesChange((current) => {
       messages = current;
       return current;

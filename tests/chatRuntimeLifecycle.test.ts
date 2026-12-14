@@ -3,7 +3,7 @@ import type { ChatConfig } from "../src/config/chatUrlParams";
 import { badgeService } from "../src/services/badges";
 import { LiveChatRuntime } from "../src/features/chat-overlay/application/liveRuntime";
 import { MessagePreparationPipeline } from "../src/services/chat/runtime/messagePreparationPipeline";
-import type { TwitchMessage } from "../src/services/chat/twitch/twitchService";
+import type { ChatMessage } from "../src/services/chat/twitch/twitchService";
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -13,7 +13,7 @@ function deferred<T>() {
   return { promise, resolve };
 }
 
-function message(overrides: Partial<TwitchMessage> = {}): TwitchMessage {
+function message(overrides: Partial<ChatMessage> = {}): ChatMessage {
   return {
     id: "message-1",
     username: "viewer",
@@ -213,8 +213,8 @@ afterEach(() => {
 
 describe("overlay runtime lifecycle", () => {
   test("debug reconnect does not publish preparation started before disconnect", async () => {
-    const preparation = deferred<TwitchMessage>();
-    const published: TwitchMessage[] = [];
+    const preparation = deferred<ChatMessage>();
+    const published: ChatMessage[] = [];
     const runtime = new LiveChatRuntime("channel", {
       onConfigResolved: () => {}, onServiceReady: () => {}, onLoadingChange: () => {},
       onCommandStatusChange: () => {}, onConnectionChange: () => {},
@@ -223,7 +223,7 @@ describe("overlay runtime lifecycle", () => {
     (runtime as any).activeConfig = { channel: "channel", youtubeChannel: "", kickChannel: "" };
     (runtime as any).initialized = true;
     (runtime as any).prepareMessageForDisplay = () => preparation.promise;
-    (runtime as any).appendMessage = (value: TwitchMessage) => published.push(value);
+    (runtime as any).appendMessage = (value: ChatMessage) => published.push(value);
     (runtime as any).connectionManager.destroy = () => {};
     (runtime as any).connectionManager.connectTwitch = () => {};
     (runtime as any).connectionManager.connectExternal = () => {};
@@ -428,7 +428,7 @@ describe("overlay runtime lifecycle", () => {
       recentMessages: true,
     } as ChatConfig;
     (runtime as any).recentMessageLimit = 1;
-    (runtime as any).prepareMessageForDisplay = async (value: TwitchMessage) => value;
+    (runtime as any).prepareMessageForDisplay = async (value: ChatMessage) => value;
 
     await (runtime as any).connectionManager.options.onExternalHistory([
       message({
@@ -449,7 +449,7 @@ describe("overlay runtime lifecycle", () => {
       requestAnimationFrame: () => 1,
     };
 
-    let displayedMessages: TwitchMessage[] = [];
+    let displayedMessages: ChatMessage[] = [];
     const runtime = new LiveChatRuntime("channel", {
       onConfigResolved: () => {},
       onServiceReady: () => {},
@@ -467,7 +467,7 @@ describe("overlay runtime lifecycle", () => {
       recentMessages: true,
     } as ChatConfig;
     (runtime as any).recentMessageLimit = 2;
-    (runtime as any).prepareMessageForDisplay = async (value: TwitchMessage) =>
+    (runtime as any).prepareMessageForDisplay = async (value: ChatMessage) =>
       value.username === "bot" ? null : value;
 
     await (runtime as any).connectionManager.options.onExternalHistory([

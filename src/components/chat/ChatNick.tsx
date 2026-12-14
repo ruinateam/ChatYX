@@ -1,8 +1,8 @@
 import type { JSX } from "solid-js";
-import type { TwitchMessage } from "~/services/chat";
+import type { ChatMessage } from "~/services/chat";
 
 type ChatNickProps = {
-  message: TwitchMessage;
+  message: ChatMessage;
   nickStyle: string;
   fontWeight: string;
   paintClasses: string;

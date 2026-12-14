@@ -1,6 +1,6 @@
 import type { ChatPresentationService } from "../chatPresentationService";
 import { emoteService } from "../assets/emoteService";
-import type { TwitchMessage } from "../twitch/twitchService";
+import type { ChatMessage } from "~/types/chat";
 import { PREVIEW_USERNAME_BASES } from "~/config/previewUsernames";
 import {
   buildSampleLine,
@@ -134,7 +134,7 @@ function pickPreviewEmotes(
 function getPreviewTwitchEvent(
   index: number,
   displayName: string,
-): TwitchMessage["twitchEvent"] {
+): ChatMessage["twitchEvent"] {
   switch (index % 16) {
     case 0:
       return { type: "first-message", label: "Впервые в чате" };
@@ -196,7 +196,7 @@ export function nextPreviewMessage(
   demoKind: PreviewDemoKind = "pasta",
   showGifs = false,
   allowedNames: readonly string[] = [],
-): TwitchMessage {
+): ChatMessage {
   const index = messageCounter++;
 
   let username: string;
@@ -289,7 +289,7 @@ export function nextPreviewMessage(
   const hasAuthoredText =
     twitchEvent?.type !== "raid" && twitchEvent?.type !== "watch-streak";
 
-  const message: TwitchMessage = {
+  const message: ChatMessage = {
     id: `preview-live-${Date.now()}-${index}`,
     platform: "twitch",
     username,
@@ -358,7 +358,7 @@ export function createPreviewMessages(
   count = 6,
   showGifs = false,
   allowedNames: readonly string[] = [],
-): TwitchMessage[] {
+): ChatMessage[] {
   resetMessageState();
   return Array.from({ length: count }, () =>
     nextPreviewMessage(channel, service, channelId, demoKind, showGifs, allowedNames),

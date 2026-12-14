@@ -6,7 +6,7 @@ import type {
   RteTtsRequest,
   RteTtsUser,
 } from "../src/services/chat/rte/types";
-import type { TwitchMessage } from "../src/services/chat/twitch/twitchService";
+import type { ChatMessage } from "../src/services/chat/twitch/twitchService";
 
 class FakeTtsRuntime {
   configs: RteTtsConfig[] = [];
@@ -66,7 +66,7 @@ function config(overrides: Partial<ChatConfig> = {}): ChatConfig {
   };
 }
 
-function message(overrides: Partial<TwitchMessage> = {}): TwitchMessage {
+function message(overrides: Partial<ChatMessage> = {}): ChatMessage {
   return {
     id: "message-1",
     userId: "user-1",

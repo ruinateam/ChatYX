@@ -13,7 +13,7 @@ import {
   rteCosmeticsService,
   type RteCosmeticsLoader,
 } from "../rte/cosmeticsService";
-import type { TwitchMessage } from "../twitch/twitchService";
+import type { ChatMessage } from "~/types/chat";
 import {
   twitchGqlService,
   type TwitchGqlChannelProfile,
@@ -141,7 +141,7 @@ export class ChatAssetLoader {
 
   async loadRteUserAssets(
     config: ChatConfig,
-    message: TwitchMessage,
+    message: ChatMessage,
     presentation: ChatPresentationService,
   ): Promise<boolean> {
     const userId = message.userId;

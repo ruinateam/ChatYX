@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import type { TwitchMessage } from "../src/services/chat";
+import type { ChatMessage } from "../src/services/chat";
 import {
   containsLink,
   shouldHideLinkedReward,
   tokenizeLinks,
 } from "../src/utils/chat/linkUtils";
 
-function rewardMessage(overrides: Partial<TwitchMessage> = {}): TwitchMessage {
+function rewardMessage(overrides: Partial<ChatMessage> = {}): ChatMessage {
   return {
     id: "reward-message",
     username: "viewer",

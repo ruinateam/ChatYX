@@ -6,15 +6,11 @@ import type {
   ChatGif,
   ChatMessage,
   TwitchEvent,
-} from "../message";
+} from "~/types/chat";
 
-export type { ChatPlatform, TwitchEvent, TwitchEventType } from "../message";
-export type TwitchMessage = ChatMessage;
-export type TwitchGif = ChatGif;
-
-function parseGifs(raw: string | undefined): TwitchGif[] | undefined {
+function parseGifs(raw: string | undefined): ChatGif[] | undefined {
   if (!raw) return undefined;
-  const gifs = raw.split(",").flatMap((entry): TwitchGif[] => {
+  const gifs = raw.split(",").flatMap((entry): ChatGif[] => {
     const [bounds, id, ...urlParts] = entry.split("|");
     const [startRaw, endRaw] = (bounds || "").split("-");
     const start = Number.parseInt(startRaw || "", 10);
@@ -180,7 +176,7 @@ export class TwitchService {
   private channel: string = "";
   private additionalChannels: string[] = [];
   private nick: string = "justinfan12345";
-  private onMessageCallback: ((message: TwitchMessage) => void) | null = null;
+  private onMessageCallback: ((message: ChatMessage) => void) | null = null;
   private onConnectCallback: (() => void) | null = null;
   private onDisconnectCallback: (() => void) | null = null;
   private onMessageDeleteCallback: ((messageId: string) => void) | null = null;
@@ -201,7 +197,7 @@ export class TwitchService {
 
   public connect(
     channel: string,
-    onMessage: (message: TwitchMessage) => void,
+    onMessage: (message: ChatMessage) => void,
     onConnect?: () => void,
     onDisconnect?: () => void,
     onMessageDelete?: (messageId: string) => void,
@@ -465,7 +461,7 @@ export class TwitchService {
     this.onConnectCallback?.();
   }
 
-  public parseMessageLine(line: string): TwitchMessage | null {
+  public parseMessageLine(line: string): ChatMessage | null {
     if (line.includes("PRIVMSG")) {
       return this.parsePrivMsg(line);
     }
@@ -477,7 +473,7 @@ export class TwitchService {
     return null;
   }
 
-  private parsePrivMsg(line: string): TwitchMessage | null {
+  private parsePrivMsg(line: string): ChatMessage | null {
     try {
       // Парсим IRC сообщение с правильным regex
       const match = line.match(
@@ -553,7 +549,7 @@ export class TwitchService {
     }
   }
 
-  private parseUserNotice(line: string): TwitchMessage | null {
+  private parseUserNotice(line: string): ChatMessage | null {
     try {
       // Парсим USERNOTICE сообщения (включая Cheer события)
       const match = line.match(

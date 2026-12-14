@@ -9,7 +9,7 @@ import type {
   RteTtsRequest,
   RteTtsUser,
 } from "./types";
-import type { TwitchMessage } from "../twitch/twitchService";
+import type { ChatMessage } from "~/types/chat";
 
 export interface RteTtsRuntime {
   updateConfig(config: RteTtsConfig): void;
@@ -25,8 +25,8 @@ export interface RteTtsRuntime {
 
 export interface RteRuntime {
   updateConfig(config: ChatConfig): void;
-  handleDisplayedMessage(message: TwitchMessage): void;
-  handleAuthorizedCommand(args: string, source: TwitchMessage): void;
+  handleDisplayedMessage(message: ChatMessage): void;
+  handleAuthorizedCommand(args: string, source: ChatMessage): void;
   cancelMessage(messageId: string): void;
   cancelUser(user: RteTtsUser): void;
   cancelAll(): void;
@@ -50,13 +50,13 @@ export class RteRuntimeController {
     });
   }
 
-  handleDisplayedMessage(message: TwitchMessage): void {
+  handleDisplayedMessage(message: ChatMessage): void {
     if (!this.config) return;
     const request = getRteChatSpeechRequest(this.config, message);
     if (request) this.tts.enqueue(request);
   }
 
-  handleAuthorizedCommand(args: string, source: TwitchMessage): void {
+  handleAuthorizedCommand(args: string, source: ChatMessage): void {
     if (!this.config || (!this.config.rteAzureTts && !this.config.rteChatIsTts)) {
       return;
     }
@@ -113,7 +113,7 @@ export class RteRuntimeController {
   }
 
   private createCommandRequest(
-    source: TwitchMessage,
+    source: ChatMessage,
     provider: RteTtsProvider,
     text: string,
     voice: string | null,

@@ -1,3 +1,5 @@
+import type { MessageToken, MessageTokenSnapshot } from "~/types/chat";
+
 // Утилита для конвертации нативных эмодзи в Twemoji изображения
 // Точная копия поведения twemoji.parse() из v2
 
@@ -64,19 +66,6 @@ export function extractEmojis(text: string): [string, string[]] {
   });
   return [processed, emojis];
 }
-
-export type MessageToken = {
-  raw: string;
-  isWhitespace: boolean;
-  withPlaceholders: string;
-  emojis: string[];
-  cleanText: string;
-};
-
-export type MessageTokenSnapshot = {
-  source: string;
-  tokens: MessageToken[];
-};
 
 export function createMessageTokenSnapshot(
   message: string,

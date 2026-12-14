@@ -10,7 +10,7 @@ import {
   pickSampleEmotes,
   type SampleEmotePools,
 } from "~/config/sampleEmotes";
-import type { TwitchMessage } from "~/services/chat/twitch/twitchService";
+import type { ChatMessage } from "~/types/chat";
 
 export type TestMessageOptions = {
   readonly count: number;
@@ -63,13 +63,13 @@ const TEST_MESSAGE_COLORS = [
 
 const SUB_MONTHS = [1, 2, 3, 6, 12, 24, 36];
 
-export function createTestMessages(options: TestMessageOptions): TwitchMessage[] {
+export function createTestMessages(options: TestMessageOptions): ChatMessage[] {
   const random = options.random ?? Math.random;
   const total = Math.max(0, Math.floor(options.count));
   const texts = shuffle(TEST_MESSAGE_TEXTS, random);
   const usedEmotes = new Set<string>();
   const usernames = new Set<string>();
-  const messages: TwitchMessage[] = [];
+  const messages: ChatMessage[] = [];
 
   for (let index = 0; index < total; index += 1) {
     const isBroadcaster = index > 0 && random() < 0.08;

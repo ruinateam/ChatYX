@@ -11,7 +11,7 @@ import type { ChatConfig } from "~/config/chatUrlParams";
 import { hasMultipleChatSources, normalizeFontWeight } from "~/config/chatUrlParams";
 import {
   sevenTVCosmeticsService,
-  type TwitchMessage,
+  type ChatMessage,
   type ChatPresentationService,
 } from "~/services/chat";
 import { getFontFamily } from "~/styles/chatStyles";
@@ -29,8 +29,8 @@ import {
 } from "~/utils/chat/replyParser";
 import { isReplyEligibleEvent } from "~/utils/chat/replyEligibility";
 
-type ChatMessageProps = {
-  message: TwitchMessage;
+type ChatMessageRowProps = {
+  message: ChatMessage;
   config: ChatConfig;
   service: ChatPresentationService;
   animationDurationMs: number;
@@ -108,7 +108,7 @@ function stripLeadingMention(text: string) {
   return text.replace(/^@[\w][\w]{0,24}[\s,:]+/i, "").trimStart();
 }
 
-function getReplyText(message: TwitchMessage) {
+function getReplyText(message: ChatMessage) {
   const reply = message.reply;
   if (!reply) return null;
 
@@ -126,7 +126,7 @@ function escapeRegExp(value: string) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function stripReplyMention(message: TwitchMessage, text: string) {
+function stripReplyMention(message: ChatMessage, text: string) {
   const reply = message.reply;
   if (!reply) return text;
 
@@ -139,7 +139,7 @@ function stripReplyMention(message: TwitchMessage, text: string) {
   return text.replace(mentionPattern, "");
 }
 
-export const ChatMessage = (props: ChatMessageProps) => {
+export const ChatMessageRow = (props: ChatMessageRowProps) => {
   let rootRef: HTMLDivElement | undefined;
   let animationTimer: number | undefined;
   let onEntryAnimationEnd: ((event: AnimationEvent) => void) | undefined;

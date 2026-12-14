@@ -2,10 +2,10 @@ import { afterEach, expect, test } from "bun:test";
 import { DEFAULT_CHAT_CONFIG } from "../src/config/chatUrlParams";
 import { selectPreviewModeration } from "../src/features/chat-overlay/model/previewModeration";
 import { PreviewRuntime } from "../src/features/chat-overlay/application/previewRuntime";
-import type { TwitchMessage } from "../src/services/chat/twitch/twitchService";
+import type { ChatMessage } from "../src/services/chat/twitch/twitchService";
 
-function message(id: string, username: string): TwitchMessage {
-  return { id, username } as TwitchMessage;
+function message(id: string, username: string): ChatMessage {
+  return { id, username } as ChatMessage;
 }
 
 test("demo deletion chooses one visible row rather than an offscreen message", () => {

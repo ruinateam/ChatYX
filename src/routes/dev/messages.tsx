@@ -1,13 +1,13 @@
 import { For, createEffect, createMemo, createSignal, onCleanup, onMount } from "solid-js";
 import { Title } from "@solidjs/meta";
 import { Navigate } from "@solidjs/router";
-import { ChatMessage } from "~/components/chat/ChatMessage";
+import { ChatMessageRow } from "~/components/chat/ChatMessage";
 import {
   ChatPresentationService,
   createChatPresentationConfig,
   mentionStyleService,
   type TwitchEvent,
-  type TwitchMessage,
+  type ChatMessage,
 } from "~/services/chat";
 import {
   DEFAULT_CHAT_CONFIG,
@@ -23,8 +23,8 @@ import "./messages.css";
 
 type DevCase = {
   title: string;
-  message: TwitchMessage;
-  companionMessage?: TwitchMessage;
+  message: ChatMessage;
+  companionMessage?: ChatMessage;
 };
 
 const DEV_SCROLL_CLASS = "message-style-dev-scroll";
@@ -67,8 +67,8 @@ function createMessage(
   id: string,
   username: string,
   text: string,
-  patch: Partial<TwitchMessage> = {},
-): TwitchMessage {
+  patch: Partial<ChatMessage> = {},
+): ChatMessage {
   return {
     id,
     platform: "twitch",
@@ -475,7 +475,7 @@ export default function MessageStylesDevPage() {
                     <code>{item.message.twitchEvent?.type || "default"}</code>
                   </div>
                   <div class="message-style-dev__case-message">
-                    <ChatMessage
+                    <ChatMessageRow
                       message={item.message}
                       config={item.companionMessage ? platformComparisonConfig() : config()}
                       service={service}
@@ -483,7 +483,7 @@ export default function MessageStylesDevPage() {
                     />
                     <For each={item.companionMessage ? [item.companionMessage] : []}>
                       {(message) => (
-                        <ChatMessage
+                        <ChatMessageRow
                           message={message}
                           config={platformComparisonConfig()}
                           service={service}

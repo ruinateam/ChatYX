@@ -1,4 +1,4 @@
-import type { TwitchMessage } from "~/services/chat/twitch/twitchService";
+import type { ChatMessage } from "~/types/chat";
 import { CHAT_COMMAND_DEVELOPER } from "~/config/chatCommands";
 
 export type ChatCommandRole =
@@ -36,7 +36,7 @@ const COMMAND_ALIASES: Record<string, ChatCommandName> = {
   tts: "tts",
 };
 
-function badgeNames(message: TwitchMessage): Set<string> {
+function badgeNames(message: ChatMessage): Set<string> {
   return new Set(
     (message.targetBadges ?? message.badges).map((badge) =>
       badge.split("/", 1)[0].toLowerCase(),
@@ -44,7 +44,7 @@ function badgeNames(message: TwitchMessage): Set<string> {
   );
 }
 
-export function resolveChatCommandRole(message: TwitchMessage): ChatCommandRole {
+export function resolveChatCommandRole(message: ChatMessage): ChatCommandRole {
   const badges = badgeNames(message);
   if (badges.has("broadcaster")) return "broadcaster";
   if (badges.has("lead_moderator")) return "lead_moderator";
@@ -81,7 +81,7 @@ export function parseChatCommand(input: string): ParsedChatCommand | null {
 }
 
 export function getAuthorizedChatCommand(
-  message: TwitchMessage,
+  message: ChatMessage,
   activeChannel: string,
 ): ParsedChatCommand | null {
   const command = parseChatCommand(message.message);
@@ -113,7 +113,7 @@ export function getAuthorizedChatCommand(
 }
 
 export function isDeveloperChatMessage(
-  message: TwitchMessage,
+  message: ChatMessage,
   activeChannel: string,
 ): boolean {
   return (

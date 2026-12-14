@@ -1,11 +1,11 @@
 import type { JSX } from "solid-js";
 import type { ChatConfig } from "~/config/chatUrlParams";
-import type { TwitchMessage, ChatPresentationService } from "~/services/chat";
+import type { ChatMessage, ChatPresentationService } from "~/services/chat";
 import { renderMessageWithEmotes } from "./renderMessageContent";
 import { networkClient } from "~/services/network/networkClient";
 
 type ChatTextProps = {
-  message: TwitchMessage;
+  message: ChatMessage;
   displayText?: string;
   config: ChatConfig;
   service: ChatPresentationService;

@@ -12,7 +12,7 @@ import { collectSampleEmotePools } from "~/config/sampleEmotes";
 import { badgeService } from "~/services/badges/badgeService";
 import { mentionStyleService } from "~/services/chat/mentionStyleService";
 import { chatFeatureIntegration } from "~/services/chat/chatFeatureIntegration";
-import type { TwitchMessage } from "~/services/chat/twitch/twitchService";
+import type { ChatMessage } from "~/types/chat";
 import { setRteProxyEnabled } from "~/services/network/networkClient";
 import { fetchRecentMessages } from "~/services/chat/twitch/recentMessagesService";
 import {
@@ -129,7 +129,7 @@ export class LiveChatRuntime {
             messages
               .map((message) => this.prepareMessageForDisplay(message)),
           )
-        ).filter((message): message is TwitchMessage => Boolean(message));
+        ).filter((message): message is ChatMessage => Boolean(message));
         if (generation !== this.connectionGeneration) return;
         const restoredMessages = this.restoreRecentHistoryMessages(preparedMessages);
         if (restoredMessages.length === 0) return;
@@ -370,7 +370,7 @@ export class LiveChatRuntime {
     service.initializeLayout(container);
   }
 
-  private appendMessage(message: TwitchMessage) {
+  private appendMessage(message: ChatMessage) {
     if (this.debugDisconnected) return;
     if (!this.chatService || !this.activeConfig) return;
     this.rteRuntime.handleDisplayedMessage(message);
@@ -430,7 +430,7 @@ export class LiveChatRuntime {
     this.removeVisibleMessages(() => true);
   }
 
-  private removeVisibleMessages(predicate: (message: TwitchMessage) => boolean) {
+  private removeVisibleMessages(predicate: (message: ChatMessage) => boolean) {
     const targets = this.messageQueue.captureVisibleMessages().filter(predicate);
     if (targets.length === 0) return;
     const mode = this.activeConfig?.removalAnimation ?? "none";
@@ -453,7 +453,7 @@ export class LiveChatRuntime {
     else remove();
   }
 
-  private handleChatCommand(message: TwitchMessage): void {
+  private handleChatCommand(message: ChatMessage): void {
     const command = getAuthorizedChatCommand(message, this.channel);
     if (!command || !this.activeConfig) return;
 
@@ -637,13 +637,13 @@ export class LiveChatRuntime {
 
       const parsedMessages = rawMessages
         .map((line) => this.connectionManager.parseTwitchMessageLine(line))
-        .filter((message): message is TwitchMessage => Boolean(message));
+        .filter((message): message is ChatMessage => Boolean(message));
 
       const preparedMessages = (
         await Promise.all(
           parsedMessages.map((message) => this.prepareMessageForDisplay(message)),
         )
-      ).filter((message): message is TwitchMessage => Boolean(message));
+      ).filter((message): message is ChatMessage => Boolean(message));
 
       if (preparedMessages.length === 0) return 0;
       const restoredMessages = this.restoreRecentHistoryMessages(preparedMessages);
@@ -658,7 +658,7 @@ export class LiveChatRuntime {
     }
   }
 
-  private mergeRecentHistory(restoredMessages: TwitchMessage[]) {
+  private mergeRecentHistory(restoredMessages: ChatMessage[]) {
     if (this.debugDisconnected) return;
     this.hooks.onMessagesChange((current) =>
       [...current, ...restoredMessages]
@@ -667,7 +667,7 @@ export class LiveChatRuntime {
     );
   }
 
-  private restoreRecentHistoryMessages(messages: TwitchMessage[]) {
+  private restoreRecentHistoryMessages(messages: ChatMessage[]) {
     return messages
       .sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime())
       .slice(-this.recentMessageLimit)
@@ -675,8 +675,8 @@ export class LiveChatRuntime {
   }
 
   private async prepareMessageForDisplay(
-    message: TwitchMessage,
-  ): Promise<TwitchMessage | null> {
+    message: ChatMessage,
+  ): Promise<ChatMessage | null> {
     return this.messagePipeline.prepare(message);
   }
 

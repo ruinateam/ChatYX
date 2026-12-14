@@ -1,4 +1,4 @@
-import type { TwitchEventType } from "~/services/chat/twitch/twitchService";
+import type { TwitchEventType } from "~/types/chat";
 
 export function isReplyEligibleEvent(
   eventType: TwitchEventType | undefined,

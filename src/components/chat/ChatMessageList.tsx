@@ -1,8 +1,8 @@
 import { createEffect, createMemo, For, Show, onCleanup, onMount } from "solid-js";
 import { LIST_MOTION_EASING } from "~/config/chatAnimation";
 import type { ChatConfig } from "~/config/chatUrlParams";
-import type { TwitchMessage, ChatPresentationService } from "~/services/chat";
-import { ChatMessage } from "~/components/chat/ChatMessage";
+import type { ChatMessage, ChatPresentationService } from "~/services/chat";
+import { ChatMessageRow } from "~/components/chat/ChatMessage";
 import {
   measureFlowBatch,
   remainingOffsetsAfterRowResize,
@@ -13,7 +13,7 @@ import { installMessageImageFallback } from "~/utils/chat/messageImageFallback";
 import { shouldHideLinkedReward } from "~/utils/chat/linkUtils";
 
 type ChatMessageListProps = {
-  messages: TwitchMessage[];
+  messages: ChatMessage[];
   config: ChatConfig | null;
   service: ChatPresentationService | null;
   animationDurationMs: number;
@@ -281,7 +281,7 @@ export const ChatMessageList = (props: ChatMessageListProps) => {
           {(key) => {
             const initialMessage = indexedMessages().messages.get(key)!;
             // Keep the last value until Solid disposes a removed row.
-            const currentMessage = createMemo<TwitchMessage>((previous) =>
+            const currentMessage = createMemo<ChatMessage>((previous) =>
               indexedMessages().messages.get(key) ?? previous, initialMessage);
             const message = initialMessage;
             const animateEntry = firstBatchDone && !animatedMessageIds.has(message.id);
@@ -294,7 +294,7 @@ export const ChatMessageList = (props: ChatMessageListProps) => {
               });
             }
             return (
-              <ChatMessage
+              <ChatMessageRow
                 message={currentMessage()}
                 config={props.config!}
                 service={props.service!}

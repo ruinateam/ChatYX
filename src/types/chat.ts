@@ -1,5 +1,13 @@
 import type { ReplyThread } from "~/types/replyThread";
-import type { MessageTokenSnapshot } from "~/utils/chat/emojiUtils";
+
+/**
+ * The platform-neutral chat model.
+ *
+ * This module is the single source of truth for the shape every chat adapter
+ * produces and every renderer consumes. It is type-only and dependency-free
+ * (apart from `replyThread`), so services, features, components and utilities
+ * can all depend on it without depending on each other.
+ */
 
 export type ChatPlatform = "twitch" | "youtube" | "kick";
 
@@ -30,7 +38,20 @@ export type ChatGif = {
   url: string;
 };
 
-// Shared normalized message shape used by every chat platform.
+export type MessageToken = {
+  raw: string;
+  isWhitespace: boolean;
+  withPlaceholders: string;
+  emojis: string[];
+  cleanText: string;
+};
+
+export type MessageTokenSnapshot = {
+  source: string;
+  tokens: MessageToken[];
+};
+
+/** Shared normalized message shape used by every chat platform. */
 export interface ChatMessage {
   id: string;
   username: string;

@@ -1,7 +1,7 @@
-import type { TwitchMessage } from "~/services/chat/twitch/twitchService";
+import type { ChatMessage } from "~/types/chat";
 
 export function selectPreviewModeration(
-  messages: readonly TwitchMessage[],
+  messages: readonly ChatMessage[],
   visibleIds: ReadonlySet<string>,
   random: () => number = Math.random,
 ): { ids: Set<string>; mutedUsername?: string } | null {

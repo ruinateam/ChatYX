@@ -1,7 +1,7 @@
 import type { JSX } from "solid-js";
 import type { ChatConfig } from "~/config/chatUrlParams";
 import { resolveReadableNickColor } from "~/config/readableColors";
-import type { TwitchMessage, ChatPresentationService } from "~/services/chat";
+import type { ChatMessage, ChatPresentationService } from "~/services/chat";
 import { bitsService } from "~/services/chat";
 import { mentionStyleService } from "~/services/chat";
 import type { NetworkRoute } from "~/services/network/networkClient";
@@ -186,7 +186,7 @@ export type RenderMessageOptions = {
  * Render message content with emotes/emoji/cheers to JSX (innerHTML)
  */
 export function renderMessageWithEmotes(
-  message: TwitchMessage,
+  message: ChatMessage,
   config: ChatConfig,
   service: ChatPresentationService,
   options: RenderMessageOptions,

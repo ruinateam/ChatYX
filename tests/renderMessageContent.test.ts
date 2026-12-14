@@ -3,12 +3,12 @@ import { renderMessageWithEmotes } from "../src/components/chat/renderMessageCon
 import { DEFAULT_CHAT_CONFIG } from "../src/config/chatUrlParams";
 import type { ChatPresentationService } from "../src/services/chat/chatPresentationService";
 import { mentionStyleService } from "../src/services/chat";
-import type { TwitchMessage } from "../src/services/chat/twitch/twitchService";
+import type { ChatMessage } from "../src/services/chat/twitch/twitchService";
 import { createMessageTokenSnapshot } from "../src/utils/chat/emojiUtils";
 import { networkClient } from "../src/services/network/networkClient";
 import { setRteProxyEnabled } from "../src/services/network/rteProxyTransport";
 
-function message(text: string, positions: string[]): TwitchMessage {
+function message(text: string, positions: string[]): ChatMessage {
   return {
     id: "message-1",
     userId: "user-1",
@@ -26,7 +26,7 @@ function message(text: string, positions: string[]): TwitchMessage {
 }
 
 function render(
-  message: TwitchMessage,
+  message: ChatMessage,
   displayText?: string,
   config = DEFAULT_CHAT_CONFIG,
   resolveUrl = networkClient.resolveHttpUrl,

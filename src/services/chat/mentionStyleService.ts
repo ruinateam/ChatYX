@@ -1,6 +1,6 @@
 import type { ChatPresentationService } from "./chatPresentationService";
 import { sevenTVCosmeticsService } from "./seven-tv/cosmeticsService";
-import type { TwitchMessage } from "./twitch/twitchService";
+import type { ChatMessage } from "~/types/chat";
 
 type KnownUserStyle = {
   color: string | null;
@@ -15,7 +15,7 @@ export type MentionStyle =
 class MentionStyleService {
   private readonly knownUsers = new Map<string, KnownUserStyle>();
 
-  registerMessageAuthor(message: TwitchMessage) {
+  registerMessageAuthor(message: ChatMessage) {
     const username = this.normalizeUsername(message.username);
     if (!username) return;
 

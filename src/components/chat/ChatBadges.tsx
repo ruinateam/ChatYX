@@ -1,6 +1,6 @@
 import { createMemo, type JSX } from "solid-js";
 import { hasMultipleChatSources, type ChatConfig } from "~/config/chatUrlParams";
-import type { TwitchMessage, ChatPresentationService } from "~/services/chat";
+import type { ChatMessage, ChatPresentationService } from "~/services/chat";
 import { badgeService } from "~/services/badges";
 import { getPublicAssetUrl } from "~/utils/appBase";
 import {
@@ -14,7 +14,7 @@ import {
 } from "./badgePriority";
 
 type ChatBadgesProps = {
-  message: TwitchMessage;
+  message: ChatMessage;
   config: ChatConfig;
   service: ChatPresentationService;
 };
