@@ -1137,6 +1137,10 @@
     flex: 1 1 auto;
   }
 
+  .setup-settings-scroll {
+    overflow: visible;
+  }
+
   .setup-preview-pane {
     flex: 1 1 auto;
   }
