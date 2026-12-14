@@ -99,6 +99,11 @@ cycles. Two exceptions are recorded in the test and here:
 | Layer direction and cycle-free property verified only by hand | `tests/architectureBoundaries.test.ts` fails on a violation or cycle. |
 | Test suite transpiled but never type-checked | `tsconfig.tests.json` + `@types/bun`; `typecheck` now includes tests. 24 real test-type errors fixed. |
 | Locale completeness and storage addresses unguarded | `tests/i18n.test.ts` key-set equality; `tests/setupStorage.test.ts` pins `chatyx.setup.*`. |
+| Dead 7TV paint registry (`SevenTVPaintService` maps, singleton, unreachable `getPaint`) | Replaced by the pure `generateSevenTVPaintCSS`; registry and unused barrel export deleted. |
+| Disabled 7TV EventAPI path in `ChatPresentationService` (~100 lines behind `return`) | Deleted; the real owner is `chatFeatureIntegration`. |
+| Six unused UI primitives (`badge`, `card`, `collapsible`, `label`, `separator`, `switch`) | Deleted; no importer existed. |
+| Two different `THIRD_PARTY_BADGE_ORDER` constants | Service-local rank renamed `THIRD_PARTY_SOURCE_RANK`; unused flattener deleted. |
+| `rteCosmeticsService.clear()` had no caller and in-flight loads could repopulate it | `liveRuntime.destroy()` clears it; the service carries a `GenerationGate`; deferred-promise test added. |
 
 ### 2.2 Accepted / deferred (with reason)
 
@@ -113,6 +118,7 @@ cycles. Two exceptions are recorded in the test and here:
 | Tailwind/Panda/Ark migration | Deferred | Explicitly outside this work by `documents/REFACTORING_FOLLOWUP.md` §4/§51. |
 | Three WebSocket reconnect loops (Twitch IRC, 7TV EventAPI, external bridge) | Deferred | Different protocols, heartbeat rules and close semantics. A shared retry abstraction would leak provider detail. |
 | `services/chat/seven-tv/eventApi.ts` and `cosmeticsService.ts` size | Accepted | Each owns one provider capability (realtime events vs cosmetics catalogue); no duplicated responsibility found in this pass. |
+| Three paint CSS dialects | Deferred | `generateSevenTVPaintCSS` (inline), `ChatPresentationService.generate7TVPaintCSS` (EventAPI inline; rgba/filter/`!important`) and `SevenTVCosmeticsService.updatePaintStyle` (global stylesheet keyed by `data-seventv-paint-id`) look similar but emit different declarations. Unifying them changes rendered paint appearance and needs visual verification first. |
 
 ### 2.3 Task pool
 
@@ -134,6 +140,8 @@ cycles. Two exceptions are recorded in the test and here:
 | 14 | Decouple renderer from singleton providers | Medium | High | Pending |
 | 15 | Canonical hex-colour contract | Low | Medium | Pending (product decision) |
 | 16 | Unify `lib/utils` with `utils` | Low | Low | Deferred |
+| 17 | Unify the three paint CSS dialects | Medium | Medium | Deferred (visual verification) |
+| 18 | Delete disabled/unused code | Medium | Low | Done (batches 14–17) |
 
 ---
 
@@ -201,9 +209,14 @@ functions, four `isTwitchUserId` copies and four `isRecord` copies.
 | 11 | `12c9cb9` test(contracts): pin locale keys and storage addresses | 5 contract tests |
 | 12 | `15bfc0a` refactor(domain): share the twitch-id and record guards | lint, typecheck, 525 tests, build |
 | 13 | `2017d63` refactor(utils): share one clamp implementation | lint, typecheck, 525 tests, build |
+| 14 | `7695d43` refactor(seven-tv): make paint CSS a pure generator | lint, typecheck, 528 tests, build |
+| 15 | `7a01ee8` refactor(chat): delete the disabled 7TV EventAPI path | lint, typecheck, 528 tests, build |
+| 16 | `105d415` chore(ui): remove unused ui primitives | lint, typecheck, 528 tests, build |
+| 17 | `b9c22e6` chore(badges): disambiguate source rank and drop an unused flattener | lint, typecheck, 528 tests, build |
+| 18 | `1406ede` fix(rte): clear the cosmetics cache with its owner | lint, typecheck, 529 tests, build |
 
 Final verification for this record: `bun run check` — lint 0 warnings/0 errors,
-typecheck 0 (app, node, tests, youtube service), 526 tests pass, build ok.
+typecheck 0 (app, node, tests, youtube service), 529 tests pass, build ok.
 
 ---
 

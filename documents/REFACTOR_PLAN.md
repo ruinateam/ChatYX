@@ -288,10 +288,12 @@ downstream blocks.
    `src/components/setup/TwitchChannelField.tsx:189-204` and the repeated GQL
    endpoint constant. **Done.** `src/services/setup/botProfiles.ts` owns the
    logins helpers and both lookups;
-   `src/services/network/fetchJsonWithTimeout.ts` is the single timeout-and-JSON
+   `src/services/network/fetchJsonWithTimeout.ts` was the single timeout-and-JSON
    helper that `TwitchChannelField` used to redeclare verbatim, and
    `TWITCH_GQL_ENDPOINT` / `TWITCH_WEB_CLIENT_ID` moved to `config/twitch.ts`
-   where the summary field and the bot lookups now share them. The `@`-stripping
+   where the summary field and the bot lookups now share them. (Later superseded:
+   the helper became `networkClient.requestJson`; see
+   `documents/REFACTOR_ENTROPY.md`.) The `@`-stripping
    in `normalizeBotLogin` was deliberately preserved: `parseBotNames` in
    `config/chatUrlParams` does not strip it, so the two are not interchangeable
    and unifying them would change URL parsing. Verified in a browser: the Twitch
