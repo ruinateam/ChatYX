@@ -38,6 +38,20 @@ export type ChatGif = {
   url: string;
 };
 
+/** Minimal shape the renderer needs from an emote; the service type extends it. */
+export type ChatEmote = {
+  id: string;
+  name: string;
+  url: string;
+  source?: string;
+  zero_width?: boolean;
+  width?: number;
+  height?: number;
+  original_name?: string;
+};
+
+export type ChatEmotes = Record<string, string[]>;
+
 export type MessageToken = {
   raw: string;
   isWhitespace: boolean;
@@ -59,7 +73,7 @@ export interface ChatMessage {
   message: string;
   color: string;
   badges: string[];
-  emotes: any;
+  emotes: ChatEmotes;
   userType: string;
   isModerator: boolean;
   isSubscriber: boolean;
@@ -76,7 +90,7 @@ export interface ChatMessage {
   isGigantifiedEmote?: boolean;
   bits?: number;
   cheerPrefix?: string;
-  emoteSnapshot?: Map<string, any>;
+  emoteSnapshot?: Map<string, ChatEmote>;
   tokenSnapshot?: MessageTokenSnapshot;
   sourceChannel?: string;
   sourceMessageId?: string;

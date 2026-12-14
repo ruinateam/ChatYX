@@ -2,6 +2,7 @@ import type { JSX } from "solid-js";
 import type { ChatConfig } from "~/config/chatUrlParams";
 import { resolveReadableNickColor } from "~/config/readableColors";
 import type { ChatMessage, ChatPresentationService } from "~/services/chat";
+import type { ChatEmote } from "~/types/chat";
 import { bitsService } from "~/services/chat";
 import { mentionStyleService } from "~/services/chat";
 import type { NetworkRoute } from "~/services/network/networkClient";
@@ -302,7 +303,7 @@ export function renderMessageWithEmotes(
 
   const createEmoteReplacement = (
     cleanText: string,
-    emote: any,
+    emote: ChatEmote | null | undefined,
   ): Replacement | null => {
     if (!emote || !cleanText) return null;
 
