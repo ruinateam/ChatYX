@@ -154,7 +154,7 @@ only for a responsibility-level reason recorded in `documents/ARCHITECTURE.md`.
 Full validation before declaring work done:
 
 ```bash
-bun run check   # lint + typecheck (app, node, tests, youtube) + tests + build
+bun run check   # format + lint + typecheck (app, node, tests, youtube) + tests + build
 ```
 
 ## Commit Messages

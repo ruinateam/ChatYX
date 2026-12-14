@@ -35,6 +35,9 @@ jobs:
       - name: Lint
         run: bun run lint
 
+      - name: Format check
+        run: bun run fmt:check
+
       - name: Typecheck
         run: bun run typecheck
 

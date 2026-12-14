@@ -43,16 +43,15 @@ http://localhost:5173/
 | `bun run fmt:check` | Проверка форматирования без записи |
 | `bun run test` | Bun tests из `tests/` |
 | `bun run test:services` | Тесты bridge |
-| `bun run check` | Lint + typecheck + тесты приложения и bridge + frontend build |
+| `bun run check` | Format check + lint + typecheck + тесты приложения и bridge + frontend build |
 
 `bun check` и `bun fmt` — нативные команды Bun. `bun lint` пока есть только в
 canary-сборках Bun, поэтому stable-проект использует Oxlint; после стабильного
 релиза `bun lint` скрипт можно переключить одной строкой.
 
-`bun run fmt:check` сейчас сообщает о существующем форматировании (211 файлов).
-Это ожидаемо: форматирование не применялось, чтобы не смешивать его с
-архитектурными изменениями. Когда решите применить его, запустите
-`bun run fmt` отдельным коммитом.
+`bun run fmt:check` входит в `bun run check` и в CI. Форматируются `src`,
+`tests`, `scripts`, `services` и `vite.config.ts`; документация в
+`documents/` намеренно не переформатируется.
 
 Перед PR удобно запускать:
 
@@ -120,8 +119,9 @@ Build job выполняет:
 
 1. `bun install --frozen-lockfile`
 2. lint
-3. `bun check`
-4. tests
+3. format check
+4. `bun check`
+5. tests
 5. GitHub Pages build
 6. Docker build Chat Sources Bridge
 

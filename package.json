@@ -20,12 +20,12 @@
     "lint": "bun run lint:app && bun run lint:youtube",
     "lint:app": "oxlint -c ./.oxlintrc.json --tsconfig ./tsconfig.app.json src",
     "lint:youtube": "oxlint -c ./.oxlintrc.json services/youtube-websocket/src",
-    "fmt": "bun fmt --no-script",
-    "fmt:check": "bun fmt --check --no-script",
+    "fmt": "bun fmt --no-script src tests scripts services vite.config.ts",
+    "fmt:check": "bun fmt --check --no-script src tests scripts services vite.config.ts",
     "typecheck": "bun check -p tsconfig.app.json --no-script && bun check -p tsconfig.node.json --no-script && bun check -p tsconfig.tests.json --no-script && bun run --cwd services/youtube-websocket typecheck",
     "test": "bun test ./tests",
     "test:services": "bun run --cwd services/youtube-websocket test",
-    "check": "bun run lint && bun run typecheck && bun run test && bun run test:services && bun run build"
+    "check": "bun run lint && bun run fmt:check && bun run typecheck && bun run test && bun run test:services && bun run build"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
