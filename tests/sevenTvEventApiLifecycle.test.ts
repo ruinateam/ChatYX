@@ -52,3 +52,53 @@ test("a connect that finishes after a newer connect does not open a socket", asy
 
   api.disconnect();
 });
+
+test("events from a closed socket cannot reconnect or feed the current owner", async () => {
+  const sockets: Array<{
+    onopen?: () => void;
+    onmessage?: (event: { data: string }) => void;
+    onclose?: () => void;
+    onerror?: (error?: unknown) => void;
+    close: () => void;
+  }> = [];
+
+  (globalThis as unknown as { window: unknown }).window = {
+    setTimeout,
+    clearTimeout,
+  };
+  globalThis.WebSocket = class {
+    onopen?: () => void;
+    onmessage?: (event: { data: string }) => void;
+    onclose?: () => void;
+    onerror?: (error?: unknown) => void;
+    constructor(_url: string) {
+      sockets.push(this);
+    }
+    close() {}
+  } as unknown as typeof WebSocket;
+  networkClient.request = (async () =>
+    Response.json({
+      user: { id: "1" },
+      emote_set: { id: "2" },
+      data: { cosmetics: { badges: [], paints: [] } },
+    })) as typeof networkClient.request;
+
+  const api = new SevenTVEventApiService();
+  await api.connect("111", () => {});
+  const oldSocket = sockets[0];
+  api.disconnect();
+  await api.connect("222", () => {});
+
+  expect(sockets).toHaveLength(2);
+  const currentSocket = sockets[1];
+
+  oldSocket.onmessage?.({ data: "{}" });
+  oldSocket.onerror?.(new Error("late failure"));
+  oldSocket.onclose?.();
+
+  expect(sockets).toHaveLength(2);
+  expect((api as unknown as { ws: unknown }).ws).toBe(currentSocket);
+  expect((api as unknown as { reconnectTimeout: unknown }).reconnectTimeout).toBeNull();
+
+  api.disconnect();
+});

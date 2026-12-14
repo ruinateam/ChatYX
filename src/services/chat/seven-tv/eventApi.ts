@@ -226,6 +226,7 @@ export class SevenTVEventApiService {
   }
 
   private connectWs() {
+    const generation = this.connectionGeneration;
     if (
       this.intentionallyDisconnected ||
       (this.ws &&
@@ -243,6 +244,7 @@ export class SevenTVEventApiService {
     ws.onopen = () => {};
 
     ws.onmessage = (event) => {
+      if (this.ws !== ws || generation !== this.connectionGeneration) return;
       try {
         const msg = JSON.parse(event.data);
         this.handleMessage(msg);
@@ -256,9 +258,10 @@ export class SevenTVEventApiService {
       if (suppressReconnect) {
         this.suppressCloseReconnectFor = null;
       }
-      if (this.ws === ws) {
-        this.cleanup(false);
+      if (this.ws !== ws || generation !== this.connectionGeneration) {
+        return;
       }
+      this.cleanup(false);
       if (this.intentionallyDisconnected || suppressReconnect) {
         return;
       }
@@ -266,6 +269,7 @@ export class SevenTVEventApiService {
     };
 
     ws.onerror = (error) => {
+      if (this.ws !== ws || generation !== this.connectionGeneration) return;
       if (this.intentionallyDisconnected) return;
       log.error(LOG_CATEGORIES.SEVENTV_API, "WebSocket error", error);
       this.reconnectNow();
@@ -673,6 +677,9 @@ export class SevenTVEventApiService {
     }
     this.cleanup();
     this.onEventCallback = null;
+    this.channelId = "";
+    this.channelUserId = "";
+    this.channelEmoteSetId = "";
   }
 
   /**

@@ -57,6 +57,8 @@ export class ChatFeatureIntegrationService {
    * integration cannot mark itself initialized and block the next runtime.
    */
   private readonly generation = new GenerationGate();
+  /** Whether this instance owns the currently open 7TV socket. */
+  private sevenTvConnected = false;
 
   constructor(options: Partial<ChatFeatureIntegrationOptions> = {}) {
     this.options = {
@@ -165,6 +167,7 @@ export class ChatFeatureIntegrationService {
         return;
       }
 
+      this.sevenTvConnected = true;
       log.info(LOG_CATEGORIES.INTEGRATION, "7TV EventAPI connected");
     } catch (error) {
       if (!this.generation.isCurrent(generation)) return;
@@ -213,7 +216,10 @@ export class ChatFeatureIntegrationService {
   destroy(): void {
     this.generation.bump();
     this.clearSevenTvRetryTimer();
-    sevenTVEventApi.disconnect();
+    if (this.sevenTvConnected) {
+      sevenTVEventApi.disconnect();
+      this.sevenTvConnected = false;
+    }
     this.initialized = false;
 
     log.info(LOG_CATEGORIES.INTEGRATION, "Chat feature integration destroyed");

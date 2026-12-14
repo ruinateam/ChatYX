@@ -383,8 +383,9 @@ describe("chat feature integration teardown", () => {
       await initialization;
 
       expect((service as any).sevenTvRetryTimer).toBeNull();
-      expect(disconnects).toBe(1);
+      expect(disconnects).toBe(0);
     } finally {
+      service.destroy();
       sevenTVEventApi.connect = originalConnect;
       sevenTVEventApi.disconnect = originalDisconnect;
     }
@@ -425,8 +426,38 @@ describe("chat feature integration teardown", () => {
       resolveConnect();
       await initialization;
 
-      // destroy() disconnects its own connection; the late completion must not
-      // disconnect the singleton, which a newer owner may already be using.
+      // The connection never completed, so destroy() owns no socket to close,
+      // and the late completion must not disconnect the singleton.
+      expect(disconnects).toBe(0);
+    } finally {
+      service.destroy();
+      sevenTVEventApi.connect = originalConnect;
+      sevenTVEventApi.disconnect = originalDisconnect;
+    }
+  });
+
+  test("destroy disconnects a 7TV socket this integration opened", async () => {
+    const service = new ChatFeatureIntegrationService({
+      showFFZAPBadges: false,
+      showBTTVBadges: false,
+      showChatterinoBadges: false,
+      showChatisBadges: false,
+      enableBits: false,
+      enable7TVEventAPI: true,
+    });
+    const originalConnect = sevenTVEventApi.connect;
+    const originalDisconnect = sevenTVEventApi.disconnect;
+    let disconnects = 0;
+
+    sevenTVEventApi.connect = (async () => {}) as typeof sevenTVEventApi.connect;
+    sevenTVEventApi.disconnect = (() => {
+      disconnects += 1;
+    }) as typeof sevenTVEventApi.disconnect;
+
+    try {
+      await service.initialize("123");
+      expect(disconnects).toBe(0);
+      service.destroy();
       expect(disconnects).toBe(1);
     } finally {
       sevenTVEventApi.connect = originalConnect;
