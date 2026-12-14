@@ -1,3 +1,4 @@
+import { isRecord } from "~/utils/isRecord";
 import { DEFAULT_CHAT_CONFIG } from "./chatUrlParams";
 import { DEFAULT_EVENT_COLORS } from "./eventColors";
 import type { SetupImportPatch } from "./setupImport";
@@ -179,10 +180,6 @@ export const BUILT_IN_SETUP_TEMPLATES: readonly BuiltInSetupTemplate[] = [
 
 function isTemplateSource(value: unknown): value is TemplateSource {
   return value === "manual" || value === "chatyx" || value === "chatis" || value === "cyan" || value === "davii";
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function normalizeName(name: string, fallbackName: string, templates: readonly UserSetupTemplate[]): string {

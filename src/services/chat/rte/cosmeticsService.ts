@@ -1,3 +1,4 @@
+import { isRecord } from "~/utils/isRecord";
 import type { Badge } from "~/services/badges/badgeService";
 import type { Paint } from "../seven-tv/paintService";
 
@@ -12,10 +13,6 @@ type ParseResult<T> =
   | { readonly kind: "value"; readonly value: T }
   | { readonly kind: "empty" }
   | { readonly kind: "invalid" };
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function stringField(
   value: Record<string, unknown>,

@@ -4,6 +4,7 @@ import { BTTV_API, FFZ_API, SEVEN_TV_API } from "~/config/providerEndpoints";
 import { fetchTwitchWithFallback } from "~/services/network/twitchApiFallback";
 import { networkClient } from "../../network/networkClient";
 import { GenerationGate } from "~/utils/generation";
+import { isTwitchUserId } from "~/services/chat/twitch/twitchId";
 
 // Сервис для загрузки эмодзи из 7TV, FFZ, BTTV
 
@@ -27,10 +28,6 @@ export interface EmoteData {
 export type LoadEmoteOptions = {
   show7tvUnlisted?: boolean;
 };
-
-function isTwitchUserId(value: string): boolean {
-  return /^\d+$/.test(value) && value !== "0";
-}
 
 class EmoteService {
   private emoteData: EmoteData = {

@@ -25,6 +25,7 @@ import { parseBotNames, type ChatConfig } from "~/config/chatUrlParams";
 import type { ChatRuntimeHooks } from "./runtimeHooks";
 import type { ChatMessage } from "~/types/chat";
 import { selectPreviewModeration } from "../model/previewModeration";
+import { isTwitchUserId } from "~/services/chat/twitch/twitchId";
 
 const CHANNEL_RESOLUTION_TIMEOUT_MS = 8_000;
 const EMOTE_LOADING_TIMEOUT_MS = 12_000;
@@ -81,10 +82,6 @@ const browserDependencies: PreviewRuntimeDependencies = {
     emoteService.reset();
   },
 };
-
-function isTwitchUserId(value: string): boolean {
-  return /^\d+$/.test(value) && value !== "0";
-}
 
 function withTimeout<T>(
   promise: Promise<T>,

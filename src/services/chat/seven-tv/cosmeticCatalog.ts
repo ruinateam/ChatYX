@@ -1,3 +1,4 @@
+import { isRecord } from "~/utils/isRecord";
 /**
  * 7TV cosmetic definitions arrive either as `cosmetic.create` events or from
  * the cosmetics query. Entitlement events only reference a cosmetic ID, so the
@@ -35,12 +36,6 @@ export type SevenTVCosmeticCatalog = {
   badges: SevenTVBadgeDefinition[];
   paints: SevenTVPaintDefinition[];
 };
-
-type Record_ = Record<string, unknown>;
-
-function isRecord(value: unknown): value is Record_ {
-  return typeof value === "object" && value !== null;
-}
 
 function stringOr(value: unknown, fallback = ""): string {
   return typeof value === "string" ? value : fallback;

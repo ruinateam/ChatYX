@@ -1,6 +1,7 @@
 import { log, LOG_CATEGORIES } from "~/utils/logger";
 import { networkClient } from "~/services/network/networkClient";
 import { TWITCH_GQL_ENDPOINT, TWITCH_WEB_CLIENT_ID } from "~/config/twitch";
+import { isTwitchUserId } from "~/services/chat/twitch/twitchId";
 const GQL_BATCH_SIZE = 25;
 
 const PERSISTED_QUERIES = {
@@ -109,10 +110,6 @@ function withTimeout<T>(
 
 function normalizeBadgeUrl(badge: TwitchGqlBadge): string {
   return badge.image4x || badge.image2x || badge.image1x || "";
-}
-
-function isTwitchUserId(value: string): boolean {
-  return /^\d+$/.test(value) && value !== "0";
 }
 
 function parseSender(data: any): TwitchGqlSender | null {

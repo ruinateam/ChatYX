@@ -1,6 +1,7 @@
 import { IVR_API, TWITCH_CONFIG } from "~/config/twitch";
 import { fetchTwitchWithFallback } from "~/services/network/twitchApiFallback";
 import { LOG_CATEGORIES, log } from "~/utils/logger";
+import { isTwitchUserId } from "~/services/chat/twitch/twitchId";
 
 export type ChannelIdentity = {
   channelId: string;
@@ -11,10 +12,6 @@ const EMPTY_CHANNEL_IDENTITY: ChannelIdentity = {
   channelId: "",
   displayName: "",
 };
-
-function isTwitchUserId(value: string) {
-  return /^\d+$/.test(value) && value !== "0";
-}
 
 function getDisplayName(entry: Record<string, unknown>) {
   return String(

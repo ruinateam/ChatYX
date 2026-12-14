@@ -1,3 +1,4 @@
+import { isRecord } from "~/utils/isRecord";
 const AZURE_TTS_ENDPOINT = "https://chat.addefan.ru:9443/api/tts";
 const CHATIS_TTS_ENDPOINT = "https://chatis.is2511.com/v2/tts/";
 const RTE_PROXY_BASE = "https://ext.rte.net.ru:8443/";
@@ -325,6 +326,3 @@ function getChatIsSpeakUrl(payload: unknown): string | null {
   }
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
