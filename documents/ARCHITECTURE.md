@@ -25,6 +25,32 @@ routes -> features -> services/config/utils
 Feature internals use direct imports. A feature-level `index.ts` is a public API for consumers
 outside that feature.
 
+## Shared data model and external endpoints
+
+`src/types/chat.ts` is the single type-only definition of the platform-neutral
+chat message (`ChatMessage`, `ChatEvent`, `ChatGif`, token snapshots). Services,
+features, components and utilities all import it; it does not import a service,
+a component or a route. There is no second `TwitchMessage` alias: a message is a
+`ChatMessage` regardless of platform, and the presentational row component is
+`ChatMessageRow` so the type and the component cannot be confused.
+
+External provider addresses are configuration, not per-client strings:
+
+```text
+src/config/twitch.ts             Twitch GQL, IVR, backend capability flag
+src/config/providerEndpoints.ts  7TV, BetterTTV, FrankerFaceZ builders
+src/services/network/            routing, timeout, JSON parsing, RTE allowlist
+```
+
+`config/` owns constants and capability flags; it does not perform requests.
+The RTE host allowlist stays in `services/network/rteProxyTransport.ts` because
+it is a security boundary rather than a URL helper.
+
+`networkClient` is the one HTTP entry point for timeout-bound and JSON
+requests (`requestWithTimeout`, `requestJson`). A module that needs a provider
+endpoint imports the builder; it does not rebuild the URL.
+
+
 ## Chat overlay lifecycle and asset ownership
 
 `createChatOverlayApplication` is the composition root for the chat route. It constructs exactly
@@ -49,8 +75,10 @@ Asset state has one owner per document. `emoteService`, `badgeService`,
 process-wide singletons, and the runtime that filled them is the runtime that
 resets them in `destroy()`. Resetting alone is not enough, because a request
 that is already in flight can still resolve: each of those services carries a
-generation that `reset()` (or `clearAllCaches()`) bumps, and a load captures it
-on entry so a late response cannot commit into the store the next runtime owns.
+`GenerationGate` (`src/utils/generation.ts`) that `reset()` (or
+`clearAllCaches()`) bumps, and a load captures it on entry so a late response
+cannot commit into the store the next runtime owns. The gate is the one
+implementation of that rule; a service keeps its own reset and commit logic.
 
 `ChatAssetLoader` needs none of that: it is constructed per live runtime, and its
 shared-channel map and channel-scoped caches die with the instance.
@@ -106,6 +134,7 @@ src/config/formValues.ts                   # form string -> config value, mirror
 src/config/setupTemplates.ts               # built-in and user templates, validation, serialization
 src/services/setup/botProfiles.ts          # Twitch/Kick bot lookups (profiles)
 src/services/setup/channelSearch.ts        # Twitch/Kick channel search and its normalizers
+src/services/setup/channelSummary.ts       # channel profile, emote counts and role counts
 src/services/setup/logins.ts               # pasted-login normalization shared by the three lists
 src/services/setup/localFonts.ts           # Local Font Access capability
 src/services/storage/setupStorage.ts       # every localStorage access the setup page makes
@@ -175,6 +204,23 @@ lifecycle helper holds state rather than a colour.
    container.
 4. Split by reasons to change, not by file size. A cohesive implementation may remain in one file.
 5. Migrate one feature path at a time and retain characterization tests around lifecycle behavior.
+
+## Verification and enforcement
+
+The architecture rules above are executable, not only prose:
+
+- `tests/architectureBoundaries.test.ts` resolves every import under `src/` and
+  fails on a layer inversion or an import cycle. Its exception list is the two
+  recorded edges (`components → features/setup/model`, `config →
+  services/storage/setupStorage`).
+- `tsconfig.tests.json` type-checks `tests/` together with `src/`, so a test
+  cannot keep compiling at runtime after its type moved. `bun run typecheck`
+  runs it, and `bun run check` runs typecheck.
+- Contract tests pin the public surfaces that code changes must not rename
+  silently: chat URL round-trip (`tests/chatUrlParams.test.ts`), setup
+  projection (`tests/setupConfig.test.ts`, `tests/formValues.test.ts`), locale
+  key sets (`tests/i18n.test.ts`) and setup storage addresses
+  (`tests/setupStorage.test.ts`).
 
 ## References
 

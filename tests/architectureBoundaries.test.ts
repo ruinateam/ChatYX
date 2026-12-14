@@ -41,7 +41,6 @@ const ALLOWED_LAYER_EDGES: Record<string, ReadonlySet<string>> = {
   ]),
   components: new Set([
     "components",
-    "features",
     "config",
     "services",
     "utils",

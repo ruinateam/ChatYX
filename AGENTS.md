@@ -146,10 +146,15 @@ tests, service-level tests. Do not add a component-render environment for its
 own sake, and do not snapshot generated class names. Never delete a valid test
 to make a refactor easier, and never claim green without running the commands.
 
+Tests are type-checked by `tsconfig.tests.json`, so they are part of the same
+type surface as `src/`. `tests/architectureBoundaries.test.ts` enforces the
+documented layer direction and rejects import cycles; extend its exception list
+only for a responsibility-level reason recorded in `documents/ARCHITECTURE.md`.
+
 Full validation before declaring work done:
 
 ```bash
-bun run check   # lint + typecheck + tests + build
+bun run check   # lint + typecheck (app, node, tests, youtube) + tests + build
 ```
 
 ## Commit Messages
